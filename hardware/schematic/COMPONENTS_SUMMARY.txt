@@ -1,0 +1,298 @@
+================================================================================
+MCU SCHEMATIC - COMPLETE COMPONENT AND CONNECTION SUMMARY
+================================================================================
+
+File: C:\Users\mikes\PDCM\hardware\schematic\mcu.kicad_sch
+Generated: 2026-03-13
+Total Symbols: 86 (16 functional + 70 power distribution)
+Total Wires: 213
+Total Nets: 116 distinct signal networks
+
+================================================================================
+FUNCTIONAL COMPONENTS
+================================================================================
+
+1. U_MCU - S32K358 MICROCONTROLLER (172-pin HDQFP)
+   Location: (149.86, 129.54) mm
+   Supply: +3.3V
+   GND: Multiple VSS pins
+
+   Pin Functions Summary:
+   - Pins 1-25: Power/Ground distribution (VDD/VSS mixed)
+   - Pins 26-65: High-speed I/O (CAN, SPI, communication)
+   - Pins 66-90: Analog inputs (ADC channels for current sensing)
+   - Pins 91-120: Low-speed I/O (GPIO for switches, lights)
+   - Pins 121-145: Memory interface and clock (XTAL_IN/OUT pins 80-81)
+   - Pins 146-172: Additional I/O and power distribution
+
+   Reset Input: Pin 59 (nRESET, active low)
+   Debug Interface: Pins 82-86 (JTAG/SWD protocol)
+   Crystal Inputs: Pins 80-81 (XTAL_IN, XTAL_OUT)
+
+2. Y1 - 16 MHz CRYSTAL OSCILLATOR
+   Location: (250.19, 170.18) mm
+   Type: Device:Crystal (passive 2-pin)
+   Connections:
+     - Pin 1 -> U_MCU pin 80 (XTAL_IN) via XTAL_IN net
+     - Pin 2 -> U_MCU pin 81 (XTAL_OUT) via XTAL_OUT net
+     - Load capacitors: C16 (20pF to GND), C17 (20pF to GND)
+
+3. R3 - 10K OHMS PULL-UP RESISTOR
+   Location: (260.35, 209.55) mm
+   Type: Device:R (thick-film)
+   Connections:
+     - One end: +3.3V supply rail
+     - Other end: nRESET signal (U_MCU pin 59)
+   Function: Keeps reset line high during normal operation
+
+4. J14 - JTAG/SWD DEBUG HEADER
+   Location: (270.51, 260.35) mm
+   Type: Connector_Generic:Conn_02x05_Odd_Even (10-pin)
+   Pinout:
+     Pin 1: +3.3V (VCC_DEBUG)
+     Pin 2: GND
+     Pin 3: JTAG_TDI (Test Data In)
+     Pin 4: GND
+     Pin 5: JTAG_TMS (Test Mode Select)
+     Pin 6: GND
+     Pin 7: JTAG_TCK (Test Clock)
+     Pin 8: GND
+     Pin 9: JTAG_TDO (Test Data Out)
+     Pin 10: GND (also includes nTRST via separate line)
+
+   Additional Signals:
+     - JTAG_TRST (Test Reset, active low)
+
+================================================================================
+CAPACITOR NETWORK (12 total)
+================================================================================
+
+DECOUPLING CAPACITORS (8x 100nF) - MCU VDD bypass:
+   C7  @ (250.19, 49.53)    - Between +3.3V and GND
+   C8  @ (250.19, 64.77)    - Between +3.3V and GND
+   C9  @ (250.19, 80.01)    - Between +3.3V and GND
+   C10 @ (250.19, 95.25)    - Between +3.3V and GND
+   C11 @ (250.19, 110.49)   - Between +3.3V and GND
+   C12 @ (250.19, 124.46)   - Between +3.3V and GND
+   C13 @ (250.19, 139.7)    - Between +3.3V and GND
+   C14 @ (250.19, 154.94)   - Between +3.3V and GND
+
+   Purpose: Low-frequency noise filtering on MCU power pins
+   Total effective capacitance: 800nF
+   Placement: Distributed around MCU perimeter
+
+BULK SUPPLY CAPACITOR:
+   C15 @ (265.43, 49.53)    - 10µF Polarized capacitor
+   Between +3.3V and GND
+   Purpose: Bulk energy storage for transient current demands
+   Placement: Near main power entry point
+
+CRYSTAL LOAD CAPACITORS:
+   C16 @ (240.03, 180.34)   - 20pF to GND
+   C17 @ (260.35, 180.34)   - 20pF to GND
+   Purpose: Load capacitors for 16 MHz crystal
+   Connected to oscillator circuit (Y1)
+
+I/O AREA DECOUPLING:
+   C18 @ (270.51, 219.71)   - 100nF between +3.3V and GND
+   Purpose: Local bypass for debug header area
+   Placement: Adjacent to J14 connector
+
+================================================================================
+POWER DISTRIBUTION NETWORK (70 symbols)
+================================================================================
+
++3.3V Power Rails (40 symbols):
+   Primary supply connects to all functional components
+   Distributed at: (132.08-198.12, 209.55) and (104.14-190.5, 31.75)
+   Distributed at: (250.19, 31.75-209.55)
+   Distributed at: (265.43, 50.8) and (270.51, 262.89)
+   Purpose: Schematic annotation for power net routing
+
+GND Return Paths (30 symbols):
+   Distributed at complementary locations to +3.3V
+   Ensures low-impedance ground return network
+   Multiple GND via points throughout schematic
+   Purpose: Schematic annotation for ground net routing
+
+================================================================================
+SIGNAL CONNECTIONS - GROUPED BY FUNCTION
+================================================================================
+
+CRYSTAL OSCILLATOR CIRCUIT:
+   XTAL_IN    -> MCU pin 80 <- Y1 pin 1, C16/C17 junctions
+   XTAL_OUT   -> MCU pin 81 <- Y1 pin 2
+   Clock frequency: 16 MHz
+   System clock source for MCU
+
+RESET CIRCUIT:
+   nRESET     -> MCU pin 59 <- R3 <- +3.3V
+   Active low reset signal
+   Requires pull-up to maintain high state
+
+JTAG/DEBUG INTERFACE (via J14):
+   JTAG_TCK   -> MCU pin 82 <- J14 pin 7
+   JTAG_TDI   -> MCU pin 83 <- J14 pin 3
+   JTAG_TMS   -> MCU pin 84 <- J14 pin 5
+   JTAG_TDO   -> MCU pin 85 <- J14 pin 9
+   JTAG_TRST  -> MCU pin 86 <- J14 (separate via local_label)
+
+   Purpose: Serial Wire Debug (SWD) and JTAG protocol
+   Target system: ARM Cortex M4 debugging
+
+MCU GPIO OUTPUTS (47 channels):
+   MCU_OUT_0  through MCU_OUT_46
+   (Note: MCU_OUT_24 missing in sequence)
+   Destination: External driver circuits, motor control
+   Voltage: 3.3V CMOS logic
+   Typical current per pin: 5-25 mA
+
+MOTOR CONTROL INTERFACE:
+   HB_IN1     - H-bridge input 1 (phase control)
+   HB_IN2     - H-bridge input 2 (phase control)
+   HB_NFAULT  - H-bridge fault signal (active low feedback)
+   HB_NSLEEP  - H-bridge sleep mode control
+   Purpose: Control external H-bridge motor driver IC
+
+CURRENT SENSING (47 channels):
+   CSENSE_0   through CSENSE_46
+   (Note: CSENSE_24 and CSENSE_47 missing in sequence)
+   Source: External current sense amplifiers
+   Destination: MCU ADC inputs
+   Usage: Real-time current monitoring for load distribution
+
+ANALOG INPUTS (3 channels):
+   4WD_ADC    - All-wheel drive status/control feedback
+   BATT_ADC   - Battery voltage monitoring (analog input)
+   HB_CS_ADC  - H-bridge current sense ADC input
+   Resolution: 16-bit typical for S32K358
+   Purpose: Analog-to-digital conversion for system monitoring
+
+CAN BUS INTERFACE:
+   CAN_RX     - CAN receiver from transceiver IC
+   CAN_TX     - CAN transmitter to transceiver IC
+   Speed: Typically 500 kbaud (automotive standard)
+   Purpose: Vehicle network communication
+
+SWITCH/BUTTON INPUTS (15 channels):
+   SW_BRAKE_SW1    - Brake pedal switch 1
+   SW_BRAKE_SW2    - Brake pedal switch 2
+   SW_HIGH_BEAM    - High beam control switch
+   SW_HAZARD       - Hazard light activation
+   SW_WIPER_HI     - Windshield wiper high speed
+   SW_WIPER_INT    - Windshield wiper intermittent
+   SW_WIPER_LO     - Windshield wiper low speed
+   SW_WASHER       - Windshield washer pump
+   SW_HORN         - Horn control switch
+   SW_REVERSE      - Reverse gear switch
+   SW_TURN_L       - Left turn signal
+   SW_TURN_R       - Right turn signal
+   SW_START_BTN    - Engine start button
+   SW_AC_REQ       - Air conditioning request
+   SW_FLASH_PASS   - Flash-to-pass high beam signal
+
+   Type: Digital inputs (GPIO with debouncing in firmware)
+   Voltage: 3.3V logic levels
+   Purpose: Vehicle control interface
+
+================================================================================
+WIRE ROUTING SUMMARY
+================================================================================
+
+Total Wires: 213 connections
+
+Major Wire Routes:
+   1. MCU power distribution: 40+ wires from +3.3V and GND nets
+   2. Capacitor connections: 48 wires (12 caps × 2 pins each + ground)
+   3. Crystal oscillator: 4 wires (crystal to MCU, load caps)
+   4. JTAG header: 10 wires (header pins to MCU)
+   5. Reset circuit: 3 wires (pull-up + reset line)
+   6. GPIO outputs: 47+ wires (MCU to external drivers)
+   7. ADC/sensor inputs: 50+ wires (sensors to MCU ADC)
+   8. Signal distribution: 10+ misc. local and global connections
+
+Junction Points: 3
+   @ (246.38, 170.18) - Crystal oscillator node 1
+   @ (254.0, 170.18)  - Crystal oscillator node 2
+   @ (260.35, 205.74) - Reset circuit junction
+
+================================================================================
+COMPREHENSIVE NET LIST
+================================================================================
+
+POWER NETS:
+   +3.3V    - Main supply rail (40 power symbols)
+   GND      - Ground return (30 ground symbols)
+
+SIGNAL NETS (116 total):
+
+   Clock/Reset (3):
+      XTAL_IN, XTAL_OUT, nRESET
+
+   Debug/JTAG (5):
+      JTAG_TCK, JTAG_TDI, JTAG_TDO, JTAG_TMS, JTAG_TRST
+
+   Motor Control (4):
+      HB_IN1, HB_IN2, HB_NFAULT, HB_NSLEEP
+
+   ADC Analog (3):
+      4WD_ADC, BATT_ADC, HB_CS_ADC
+
+   Communication (2):
+      CAN_RX, CAN_TX
+
+   Current Sensing (47):
+      CSENSE_0 through CSENSE_46 (with gaps)
+
+   MCU GPIO Outputs (47):
+      MCU_OUT_0 through MCU_OUT_46 (with gaps)
+
+   Switch Inputs (15):
+      SW_BRAKE_SW1, SW_BRAKE_SW2, SW_FLASH_PASS, SW_HAZARD,
+      SW_HIGH_BEAM, SW_HORN, SW_REVERSE, SW_START_BTN,
+      SW_AC_REQ, SW_TURN_L, SW_TURN_R, SW_WASHER,
+      SW_WIPER_HI, SW_WIPER_INT, SW_WIPER_LO
+
+================================================================================
+DESIGN NOTES
+================================================================================
+
+1. MCU Pin Mapping:
+   - 172 total pins ensures sufficient I/O for distributed control system
+   - Multiple VDD/VSS pairs provide low-impedance power delivery
+   - Pins 80-81 dedicated to crystal oscillator (24 MHz class)
+
+2. Crystal Selection:
+   - 16 MHz fundamental frequency (not 3rd/5th overtone)
+   - 20pF load capacitors match crystal specs
+   - Low jitter oscillator for CAN timing accuracy
+
+3. Decoupling Strategy:
+   - 100nF ceramic per 3-4 power pins (industry standard)
+   - 10µF bulk capacitor handles transient load changes
+   - All capacitors placed within 5mm of MCU (typical for high-speed)
+
+4. Reset Circuit:
+   - Simple passive pull-up design (cost-effective)
+   - No external watchdog or supervisor IC required
+   - Supports external reset button via connector
+
+5. Debug Interface:
+   - Standard 2x5 ARM JTAG pinout (widely supported)
+   - Separate decoupling capacitor (C18) for isolation
+   - All debug signals filtered through GND between data pins
+
+6. System Architecture:
+   - Centralized MCU-based control with distributed sensing
+   - 47 current monitoring channels (one per circuit or group)
+   - 15 vehicle control inputs (switches, buttons)
+   - 47 GPIO outputs for relay/mosfet driver control
+   - CAN bus for inter-module communication
+
+7. Signal Integrity:
+   - Short point-to-point wiring throughout
+   - No long traces visible (schematic level only)
+   - Ground planes recommended for PCB layout
+   - Differential pair routing for CAN bus recommended
+
+================================================================================

@@ -264,6 +264,72 @@ SYMBOL_MAP = {
     "Connector_Generic:Conn_02x05_Odd_Even": ("Connector_Generic.kicad_sym", "Conn_02x05_Odd_Even"),
 }
 
+# ============================================================
+# Footprint Assignment Map
+# ============================================================
+FOOTPRINT_MAP = {
+    # ICs
+    "PDCM:S32K358":                   "PDCM:S32K358_HDQFP172",
+    "PDCM:DRV8876":                   "Package_SON:WSON-8-1EP_3x3mm_P0.5mm_EP1.45x2.4mm",
+    "Driver_FET:TC4427xOA":           "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "Amplifier_Current:INA180A1":     "Package_TO_SOT_SMD:SOT-23-5",
+    "Interface_CAN_LIN:MCP2562-E-SN": "Package_SO:SOIC-8_3.9x4.9mm_P1.27mm",
+    "Regulator_Switching:LM2596S-5":  "Package_TO_SOT_SMD:TO-263-5_TabPin3",
+    "Regulator_Linear:AMS1117-3.3":   "Package_TO_SOT_SMD:SOT-223-3_TabPin2",
+    # Transistors
+    "Transistor_FET:IRLZ44N":         "Package_TO_SOT_THT:TO-220-3_Vertical",
+    "Transistor_FET:IRF9540N":        "Package_TO_SOT_THT:TO-220-3_Vertical",
+    # Passives (defaults — value-based overrides below)
+    "Device:R":            "Resistor_SMD:R_0603_1608Metric",
+    "Device:C":            "Capacitor_SMD:C_0603_1608Metric",
+    "Device:C_Polarized":  "Capacitor_THT:CP_Radial_D8.0mm_P3.50mm",
+    "Device:L":            "Inductor_THT:L_Radial_D8.7mm_P5.00mm_Fastron_07HCP",
+    "Device:D_TVS":        "Diode_SMD:D_SMA",
+    "Device:D":            "Diode_SMD:D_SOD-123",
+    "Device:D_Zener":      "Diode_SMD:D_SOD-123",
+    "Device:D_Schottky":   "Diode_SMD:D_SMA",
+    "Device:LED":          "LED_SMD:LED_0603_1608Metric",
+    "Device:Fuse":         "Fuse:Fuse_1812_4532Metric",
+    "Device:Crystal":      "Crystal:Crystal_SMD_HC49-SD",
+    # Connectors (pin headers as Deutsch placeholders)
+    "Connector_Generic:Conn_01x02": "Connector_PinHeader_2.54mm:PinHeader_1x02_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x03": "Connector_PinHeader_2.54mm:PinHeader_1x03_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x04": "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x05": "Connector_PinHeader_2.54mm:PinHeader_1x05_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x06": "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x08": "Connector_PinHeader_2.54mm:PinHeader_1x08_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x10": "Connector_PinHeader_2.54mm:PinHeader_1x10_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x12": "Connector_PinHeader_2.54mm:PinHeader_1x12_P2.54mm_Vertical",
+    "Connector_Generic:Conn_01x16": "Connector_PinHeader_2.54mm:PinHeader_1x16_P2.54mm_Vertical",
+    # JTAG
+    "Connector_Generic:Conn_02x05_Odd_Even": "Connector_PinHeader_2.54mm:PinHeader_2x05_P2.54mm_Vertical",
+}
+
+# Value-based overrides for passives where package size depends on value
+VALUE_FOOTPRINT_OVERRIDES = {
+    "10m":   "Resistor_SMD:R_2512_6332Metric",    # shunt resistors
+    "50m":   "Resistor_SMD:R_2512_6332Metric",    # shunt resistors
+    "100u":  "Capacitor_SMD:C_1206_3216Metric",   # bulk bypass
+    "22u":   "Capacitor_SMD:C_0805_2012Metric",   # medium bulk
+    "10u":   "Capacitor_SMD:C_0805_2012Metric",   # medium bypass
+    "4700u": "Capacitor_THT:CP_Radial_D10.0mm_P5.00mm",  # main bulk
+    "33uH":  "Inductor_THT:L_Radial_D8.7mm_P5.00mm_Fastron_07HCP",
+}
+
+
+def get_footprint(lib_id, value):
+    """Look up footprint for a component. Value-based overrides for R/C/L."""
+    if lib_id.startswith("power:"):
+        return ""  # Power symbols have no footprint
+    # Value overrides only for generic passives (not C_Polarized which is always THT)
+    if lib_id in ("Device:R", "Device:C", "Device:L"):
+        val_lower = value.lower().strip()
+        for pattern, fp in VALUE_FOOTPRINT_OVERRIDES.items():
+            if val_lower.startswith(pattern.lower()):
+                return fp
+    return FOOTPRINT_MAP.get(lib_id, "")
+
+
 POWER_SYMBOLS = {
     "power:+5V": ("power.kicad_sym", "+5V"),
     "power:+12V": ("power.kicad_sym", "+12V"),
@@ -345,7 +411,8 @@ def symbol_instance(lib_id, ref, value, x, y, angle=0, unit=1,
     lines.append(f'\t\t(property "Value" "{value}"')
     lines.append(f'\t\t\t(at {g(x)} {g(y+2)} 0)')
     lines.append(f'\t\t\t(effects (font (size 1.27 1.27)){val_hide}))')
-    lines.append(f'\t\t(property "Footprint" ""')
+    fp = get_footprint(lib_id, value)
+    lines.append(f'\t\t(property "Footprint" "{fp}"')
     lines.append(f'\t\t\t(at {x} {y} 0)')
     lines.append(f'\t\t\t(effects (font (size 1.27 1.27)) (hide yes)))')
     lines.append(f'\t\t(property "Datasheet" "~"')
@@ -1113,19 +1180,18 @@ def _wire_switch_input(sb, bx, by, sw_name):
 
 def gen_power_input():
     """Power input: 12V TVS + reverse polarity P-FET + LM2596S-5 (5V) + AMS1117 (3.3V)."""
-    reset_refs()
     sb = SheetBuilder("power_input", SHEET_UUIDS["power_input"])
     sb.note("POWER INPUT — TVS + Reverse Polarity + 5V + 3.3V Regulators", 30, 15)
 
     # --- Input section ---
     bx, by = 40, 50
-    f1 = sb.place("Device:Fuse", "F1", "10A", bx, by)
+    f1 = sb.place("Device:Fuse", next_ref("F"), "10A", bx, by)
     f1_top = f1.pin("1"); f1_bot = f1.pin("2")
     sb.glabel("+12V_BAT", f1_top[0] - 10, f1_top[1], 180, "input")
     sb.wire(f1_top[0] - 10, f1_top[1], f1_top[0], f1_top[1])
 
     # TVS (bidirectional, 90° → vertical: pin 2 top, pin 1 bottom)
-    tvs = sb.place("Device:D_TVS", "D1", "SMBJ16A", bx + 12, by + 10, 90)
+    tvs = sb.place("Device:D_TVS", next_ref("D"), "SMBJ16A", bx + 12, by + 10, 90)
     tvs_top = tvs.pin("2"); tvs_bot = tvs.pin("1")
     # Horizontal bus wire from fuse to TVS X position
     sb.wire(f1_bot[0], f1_bot[1], tvs_top[0], f1_bot[1])
@@ -1138,12 +1204,12 @@ def gen_power_input():
     sb.wire(tvs_bot[0], tvs_bot[1], tvs_bot[0], tvs_bot[1] + 3)
 
     # P-FET reverse polarity
-    fet = sb.place("Transistor_FET:IRF9540N", "Q1", "IRF9540N", bx + 35, by)
+    fet = sb.place("Transistor_FET:IRF9540N", next_ref("Q"), "IRF9540N", bx + 35, by)
     gate = fet.pin("1"); drain = fet.pin("2"); src = fet.pin("3")
     sb.wire(tvs_top[0], f1_bot[1], src[0], f1_bot[1])
     if abs(f1_bot[1] - src[1]) > 0.1:
         sb.wire(src[0], f1_bot[1], src[0], src[1])
-    rg = sb.R("R1", "100k", bx + 25, by - 12, 90)
+    rg = sb.R(next_ref("R"), "100k", bx + 25, by - 12, 90)
     rg_l = rg.pin("1"); rg_r = rg.pin("2")
     sb.wire(gate[0], gate[1], gate[0], rg_l[1])
     sb.wire(gate[0], rg_l[1], rg_l[0], rg_l[1])
@@ -1163,7 +1229,7 @@ def gen_power_input():
     sb.junction(drain[0] + 15, drain[1])
 
     # Bulk cap
-    c1 = sb.CP("C1", "100u/25V", bx + 60, by + 10)
+    c1 = sb.CP(next_ref("C"), "100u/25V", bx + 60, by + 10)
     sb.wire(c1.pin("2")[0], c1.pin("2")[1], c1.pin("2")[0], drain[1])
     sb.wire(c1.pin("2")[0], drain[1], drain[0], drain[1])
     sb.gnd(c1.pin("1")[0], c1.pin("1")[1] + 3)
@@ -1172,13 +1238,13 @@ def gen_power_input():
     # --- LM2596S-5 Buck (12V → 5V) ---
     rx, ry = 40, 120
     sb.note("5V Buck — LM2596S-5", 30, 105)
-    reg = sb.place("Regulator_Switching:LM2596S-5", "U1", "LM2596S-5", rx + 30, ry)
+    reg = sb.place("Regulator_Switching:LM2596S-5", next_ref("U"), "LM2596S-5", rx + 30, ry)
     vin = reg.pin("1"); out = reg.pin("2"); rgnd = reg.pin("3")
     fb = reg.pin("4"); onoff = reg.pin("5")
 
     sb.v12(vin[0] - 10, vin[1])
     sb.wire(vin[0] - 10, vin[1], vin[0], vin[1])
-    c2 = sb.C("C2", "100n", rx + 10, ry + 10)
+    c2 = sb.C(next_ref("C"), "100n", rx + 10, ry + 10)
     sb.wire(c2.pin("2")[0], c2.pin("2")[1], c2.pin("2")[0], vin[1])
     sb.wire(c2.pin("2")[0], vin[1], vin[0], vin[1])
     sb.junction(vin[0], vin[1])
@@ -1192,14 +1258,14 @@ def gen_power_input():
     sb.wire(onoff[0], onoff[1], onoff[0], onoff[1] + 5)
 
     # Inductor
-    l1 = sb.place("Device:L", "L1", "33uH", rx + 55, ry, 90)
+    l1 = sb.place("Device:L", next_ref("L"), "33uH", rx + 55, ry, 90)
     l1_l = l1.pin("1"); l1_r = l1.pin("2")
     sb.wire(out[0], out[1], l1_l[0], out[1])
     if abs(out[1] - l1_l[1]) > 0.1:
         sb.wire(l1_l[0], out[1], l1_l[0], l1_l[1])
 
     # Schottky
-    d2 = sb.place("Device:D_Schottky", "D2", "SS54", rx + 48, ry + 12, 90)
+    d2 = sb.place("Device:D_Schottky", next_ref("D"), "SS54", rx + 48, ry + 12, 90)
     sb.wire(d2.pin("1")[0], d2.pin("1")[1], d2.pin("1")[0], out[1])
     sb.wire(d2.pin("1")[0], out[1], out[0], out[1])
     sb.junction(out[0], out[1])
@@ -1213,7 +1279,7 @@ def gen_power_input():
     sb.junction(out_rail_x, out_rail_y)
 
     # Output caps
-    c3 = sb.CP("C3", "220u/10V", rx + 75, ry + 10)
+    c3 = sb.CP(next_ref("C"), "220u/10V", rx + 75, ry + 10)
     sb.wire(c3.pin("2")[0], c3.pin("2")[1], c3.pin("2")[0], out_rail_y)
     sb.wire(c3.pin("2")[0], out_rail_y, out_rail_x, out_rail_y)
     sb.gnd(c3.pin("1")[0], c3.pin("1")[1] + 3)
@@ -1233,7 +1299,7 @@ def gen_power_input():
     sb.note("3.3V LDO — AMS1117-3.3", 30, 185)
 
     try:
-        ldo = sb.place("Regulator_Linear:AMS1117-3.3", "U2", "AMS1117-3.3", lx + 30, ly)
+        ldo = sb.place("Regulator_Linear:AMS1117-3.3", next_ref("U"), "AMS1117-3.3", lx + 30, ly)
         ldo_in = ldo.pin("3")   # VIN
         ldo_out = ldo.pin("2")  # VOUT
         ldo_gnd = ldo.pin("1")  # GND
@@ -1282,7 +1348,6 @@ def gen_power_input():
 
 def gen_can_bus():
     """Single MCP2562FD CAN transceiver + termination."""
-    reset_refs()
     sb = SheetBuilder("can_bus", SHEET_UUIDS["can_bus"])
     sb.note("CAN BUS — MCP2562FD Transceiver", 30, 15)
 
@@ -1330,7 +1395,7 @@ def gen_can_bus():
     sb.wire(cb.pin("1")[0], cb.pin("1")[1], cb.pin("1")[0], vss[1])
     sb.wire(cb.pin("1")[0], vss[1], vss[0], vss[1])
     # Termination resistor
-    rt = sb.R("R_TERM", "120", 80, 130, 90)
+    rt = sb.R(next_ref("R"), "120", 80, 130, 90)
     sb.glabel("CAN_H", rt.pin("1")[0] - 3, rt.pin("1")[1], 180, "bidirectional")
     sb.wire(rt.pin("1")[0], rt.pin("1")[1], rt.pin("1")[0] - 3, rt.pin("1")[1])
     sb.glabel("CAN_L", rt.pin("2")[0] + 3, rt.pin("2")[1], 0, "bidirectional")
@@ -1341,7 +1406,6 @@ def gen_can_bus():
 
 def gen_mcu():
     """S32K358 MCU with decoupling, crystal, reset, JTAG, all pin labels."""
-    reset_refs()
     sb = SheetBuilder("mcu", SHEET_UUIDS["mcu"], paper="A1")
     sb.note("S32K358 MCU — HDQFP-172", 30, 15)
 
@@ -1514,7 +1578,6 @@ def gen_mcu():
 
 def gen_gate_drivers_a():
     """TC4427A ICs #1-12 for channels 0-23 (Tier 1)."""
-    reset_refs()
     sb = SheetBuilder("gate_drivers_a", SHEET_UUIDS["gate_drivers_a"], paper="A2")
     sb.note("GATE DRIVERS A — TC4427A #1-12 (Channels 0-23)", 30, 15)
 
@@ -1534,7 +1597,6 @@ def gen_gate_drivers_a():
 
 def gen_gate_drivers_b():
     """TC4427A ICs #13-23 for channels 25-46 (Tier 2-3)."""
-    reset_refs()
     sb = SheetBuilder("gate_drivers_b", SHEET_UUIDS["gate_drivers_b"], paper="A2")
     sb.note("GATE DRIVERS B — TC4427A #13-23 (Channels 25-46)", 30, 15)
 
@@ -1556,7 +1618,6 @@ def gen_gate_drivers_b():
 
 def gen_output_stage_a():
     """MOSFET + shunt + INA180 for channels 0-23."""
-    reset_refs()
     sb = SheetBuilder("output_stage_a", SHEET_UUIDS["output_stage_a"], paper="A1")
     sb.note("OUTPUT STAGE A — Channels 0-23 (MOSFET + Shunt + INA180)", 30, 15)
 
@@ -1574,7 +1635,6 @@ def gen_output_stage_a():
 
 def gen_output_stage_b():
     """MOSFET + shunt + INA180 for channels 25-46."""
-    reset_refs()
     sb = SheetBuilder("output_stage_b", SHEET_UUIDS["output_stage_b"], paper="A1")
     sb.note("OUTPUT STAGE B — Channels 25-46 (MOSFET + Shunt + INA180)", 30, 15)
 
@@ -1591,7 +1651,6 @@ def gen_output_stage_b():
 
 def gen_hbridge():
     """DRV8876 H-bridge for 4WD encoder motor."""
-    reset_refs()
     sb = SheetBuilder("hbridge", SHEET_UUIDS["hbridge"])
     sb.note("H-BRIDGE — DRV8876 (4WD Encoder Motor, Ch 24)", 30, 15)
 
@@ -1678,7 +1737,6 @@ def gen_hbridge():
 
 def gen_switch_inputs():
     """Switch conditioning circuits + battery divider + 4WD pot."""
-    reset_refs()
     sb = SheetBuilder("switch_inputs", SHEET_UUIDS["switch_inputs"], paper="A2")
     sb.note("SWITCH INPUTS + SENSOR ADC", 30, 15)
 
@@ -1711,7 +1769,6 @@ def gen_connectors():
     See docs/connector_pinout.md for full pin assignments and part numbers.
     Connector series: HD (battery), DT (loads 14-18 AWG), DTM (signals 20-24 AWG).
     """
-    reset_refs()
     sb = SheetBuilder("connectors", SHEET_UUIDS["connectors"], paper="A1")
     sb.note("CONNECTORS — Deutsch HD / DT / DTM", 30, 15)
     sb.note("Grouped by truck routing zone — see docs/connector_pinout.md", 30, 22)
@@ -1896,7 +1953,6 @@ def gen_connectors():
 
 def gen_root():
     """Root schematic with 10 hierarchical sheet blocks."""
-    reset_refs()
     lines = []
     lines.append(sch_header(ROOT_UUID, "A3"))
     lines.append('\t(lib_symbols\n\t)\n')
@@ -1979,7 +2035,10 @@ def gen_sym_lib_table():
             '(descr "PDCM custom symbols"))\n)\n')
 
 def gen_fp_lib_table():
-    return "(fp_lib_table\n  (version 7)\n)\n"
+    return ('(fp_lib_table\n  (version 7)\n'
+            '  (lib (name "PDCM")(type "KiCad")'
+            '(uri "${KIPRJMOD}/PDCM.pretty")(options "")'
+            '(descr "PDCM custom footprints"))\n)\n')
 
 
 # ============================================================
@@ -2002,6 +2061,11 @@ def main():
         return 1
 
     print("Generating files...")
+
+    # Reset ref counters once for global uniqueness across all sheets
+    reset_refs()
+    # Pre-seed J counter past J13 (hardcoded Deutsch connectors in gen_connectors)
+    _ref_counters["J"] = 13
 
     # Project files
     write_file("PDCM.kicad_pro", gen_kicad_pro())

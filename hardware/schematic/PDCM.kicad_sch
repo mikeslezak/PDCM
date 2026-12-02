@@ -10,17 +10,17 @@
 
 	(text "PDCM — Power Distribution & Control Module" (at 50 20 0)
 		(effects (font (size 2 2)))
-		(uuid "d5b546a5-f4f9-4c84-9084-9966fc897201")
+		(uuid "dd2fedc5-1f8a-4d0e-81d2-6dd66e2b5150")
 	)
 
 	(text "Black Frog Built — 1998 Chevy Silverado" (at 50 30 0)
 		(effects (font (size 2 2)))
-		(uuid "80e5304c-9240-43e7-8a1f-319c8eab560e")
+		(uuid "b9388749-ad3c-4a97-afcd-d6b241d2aecd")
 	)
 
 	(text "47 TC4427A Channels + 1 DRV8876 H-Bridge" (at 50 40 0)
 		(effects (font (size 2 2)))
-		(uuid "33b87d14-9bea-4b52-bef7-6a92d0f21478")
+		(uuid "5234a754-fa9b-4766-a152-ba8c29561db2")
 	)
 
 	(sheet (at 30 60) (size 80 40)
