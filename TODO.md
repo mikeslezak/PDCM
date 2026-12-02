@@ -128,6 +128,13 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [ ] Get TE customer drawings for AS222-21, AS220-16, AS218-32, AS214-35, AS208-35 PCB receptacles (insert contact coordinates + PCB tail pattern)
 - [ ] Build EasyEDA symbols + footprints for the AS receptacles; Connectors sheet with contact-letter assignment
 - [ ] OWNER: buy AS crimp tooling (ADR-018 table: M22520/2-01, M22520/1-01, positioners, M81969/14 tools)
+- [x] Connector geometry captured: MIL-STD-1560C coordinates for 8-35/14-35/18-32/20-16/22-21 + TE drawing 603592 tail dims → `hardware/connectors/as_insert_arrangements.json`
+- [x] ADR-019 Power Bank Module decided (CAN slave + hardwired CRANK_EN interlock). PDCM: heavy blocks removed, CRANK_EN added, MCU pins renamed — verified.
+- [ ] **RESUME HERE:** PWM command output drivers for FAN1_PWM / FAN2_PWM / BLOWER_PWM (protected low-side, check Infineon BSP75N on LCSC) → nets FAN1_CMD / FAN2_CMD / BLOWER_CMD
+- [ ] Allocator: rename FAN1_IN→FAN1_PWM, FAN2_IN→FAN2_PWM, BLOWER_IN→BLOWER_PWM, FUT_EXT_IN→CRANK_EN_IN, LIGHTBAR_IN/ACC_IN/PH1-4,6_ADC→spare (keep list positions), re-run + diff
+- [ ] Update `__verifyPF` expectations (no _SW/fuse; ADC nets include MCU pin) and re-verify all output blocks
+- [ ] Build AS footprints (J4–J8) + ASHD battery/ground; Connectors sheet
+- [ ] Power Bank Module: new EasyEDA project — high-current switch selection, S32K3x MCU, CAN, connectors, CRANK_EN input
 - [ ] Firmware: software fuse (I²t per channel, config-over-CAN), role/instance/bus_end config, UID commissioning
 - [ ] silverado-platform: CAN ID blocks per PDCM instance + same scheme for all modules; daisy-chain connector standard
 - [x] DECIDED: switch inputs are switch-to-ground (active-low), PDCM supplies pull-up (owner will rewire switches)

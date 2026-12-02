@@ -598,9 +598,9 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 
 | Tier | Part (LCSC) | Devices | Channels |
 |---|---|---|---|
-| High | BTS7002-1EPP, 1×21 A (C534824) | PH1–PH9 (U6–U14) | FAN1, FAN2, BLOWER, LIGHTBAR, FUELPUMP, ACC, WIPER, HORN, HTR_MASTER |
+| High | BTS7002-1EPP, 1×21 A (C534824) | PH5, PH7–PH9 (U10, U12–U14) | FUELPUMP, WIPER, HORN, HTR_MASTER — *FAN1/FAN2/BLOWER/LIGHTBAR/ACC moved to the Power Bank Module (ADR-019)* |
 | Medium | BTS7008-2EPA, 2×7.5 A (C534830) | PM1–PM7 (U15–U21) | LOBEAM_L/R, HIBEAM_L/R, TURN_L/R, BRAKE_L/R, REVERSE/AC_CLUTCH, FRONT_AXLE/ROCK_LT, SEATHTR_L/R |
-| Low | BTS7040-2EPA, 2×3.5 A (C534839) | PL1–PL12 (U22–U33) | DRL/INTERIOR, COURTESY/BED_LT, PUDDLE/FUT_EXT, AMP1/AMP2, HU_EN/GCM, CAM_FRONT/CAM_REAR, CAM_SIDE/PARK_SENS, RADAR/GPS_CELL, DASHCAM/FUT_MOD, EXP1–EXP6 |
+| Low | BTS7040-2EPA, 2×3.5 A (C534839) | PL1–PL12 (U22–U33) | DRL/INTERIOR, COURTESY/BED_LT, PUDDLE/CRANK_EN (was FUT_EXT, ADR-019), AMP1/AMP2, HU_EN/GCM, CAM_FRONT/CAM_REAR, CAM_SIDE/PARK_SENS, RADAR/GPS_CELL, DASHCAM/FUT_MOD, EXP1–EXP6 |
 
 - 46 loads + HTR_MASTER = 47 switches (+ DRV8876-Q1 H-bridge). **Seat-heater redundancy (ADR-005 L3):** HTR_MASTER output (via its fuse) is the VS supply (`VS_SEATHTR`) of PM7 — either device failing short still leaves one way to cut the heaters.
 - Per-device network per Infineon datasheet Ch. 10: 4.7 kΩ on every IN/DEN/DSEL (loss-of-ground), RGND 47 Ω, CVS 100 nF, CVSGND 47 nF, COUT 10 nF per output, IS → RSENSE 1.2 kΩ → RIS_PROT 4.7 kΩ → 6.8 V zener (SZMM3Z6V8T1G) → RADC 4.7 kΩ → 220 pF → MCU ADC. k_ILIS ≈ 5450 → 1.65 V at 7.5 A.
@@ -657,10 +657,10 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 |---|---|---|---|
 | J1 | M8 sealed stud | — | VBAT main feed (external fuse at battery) |
 | J2 | M6 sealed stud | — | PDCM GND (logic, PROFET bias, H-bridge motor return, TVS return) |
-| J3 | AS222-21 (shell 22) | 21 × #16 | High tier: FAN1, FAN2, BLOWER, LIGHTBAR, ACC on 2 × #16 each; FUELPUMP, WIPER, HORN 1 × #16; TC_MOTOR_A/B — 15 used, 6 spare |
-| J4 | AS220-16 (shell 20) | 16 × #16 | Medium tier, 14 outputs ≤7.5 A — 14 used, 2 spare |
+| ~~J3~~ | — | — | **Removed 2026-12-01 (ADR-019):** no 20 A+ loads on the PDCM, no paralleled contacts |
+| J4 | **AS222-21** (shell 22) | 21 × #16 | FUELPUMP, WIPER, HORN (1 × #16 each), 14 medium outputs, TC_MOTOR_A/B — 19 used, 2 spare |
 | J5 | AS218-32 (shell 18) | 32 × #20 | Low tier, 24 outputs ≤3.5 A — 24 used, 8 spare |
-| J6 | AS214-35 (shell 14) | 37 × #22D | 15 SWIN_*, SENS_5V / TC_POS_SIG / sensor GND, BTN_LED_P/N, KEY_WAKE_N, switch-return GNDs — ~25 used |
+| J6 | AS214-35 (shell 14) | 37 × #22D | 15 SWIN_*, SENS_5V / TC_POS_SIG / sensor GND, BTN_LED_P/N, KEY_WAKE_N, FAN1/FAN2/BLOWER PWM commands, CRANK_EN, switch-return GNDs — ~29 used |
 | J7 | AS208-35 (shell 08) | 6 × #22D | CAN IN: CAN0_H, CAN0_L, CAN GND/shield + 3 spare |
 | J8 | AS208-35 (shell 08) | 6 × #22D | CAN OUT — identical to J7, same keyway (daisy chain pass-through) |
 
@@ -679,3 +679,24 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 mm, 20: 1.02–2.11 mm, 16: 1.65–2.77 mm), so use thin-wall motorsport wire (e.g. M22759/32 "spec 55").
 
 **Open:** get TE customer drawings (insert contact coordinates + PCB tail pattern) → build EasyEDA symbols/footprints → assign nets to contact letters (paralleled pins adjacent); enclosure wall layout.
+
+---
+
+## ADR-019: Power Bank Module (PBM) — Heavy Loads Off the PDCM
+
+**Date**: 2026-12-01
+**Status**: Accepted (owner). PDCM-side changes in progress; PBM is a new, separate module design.
+
+**Decision:** No load ≥ ~15 A is switched by the PDCM. Heavy loads are switched by a separate **solid-state Power Bank Module** mounted near the battery / main power distribution and controlled by the master PDCM.
+
+- **Control:** CAN FD slave on the ADR-017 daisy chain (same AS208-35 CAN IN/OUT). Master PDCM commands channels; PBM reports current, temperature and faults.
+- **Starter interlock:** the starter channel needs BOTH the CAN command AND a hardwired `CRANK_EN` line from the PDCM (PDCM PROFET channel, formerly FUT_EXT, PL3/U24 OUT1). A CAN fault can never crank the engine.
+- **Fail-safe on CAN loss:** fan power ON (matches ADR-005 fans → 100%), starter forced OFF, light bar / accessory OFF.
+- **PBM channels (initial):** FAN1_PWR, FAN2_PWR, BLOWER_PWR, LIGHTBAR, ACC, STARTER + ~2 spares — automotive high-current smart switches (30–60 A class, digital fuse per channel), proper heavy power connectors, own S32K3-family MCU (same toolchain).
+- **Fans and blower:** brushless units with integrated controllers. PBM switches their power feed; the PDCM sends low-current PWM speed commands (`FAN1_PWM`, `FAN2_PWM`, `BLOWER_PWM` — MCU eMIOS pads 83/81/71).
+
+**Why:** owner: no heavy current (20 A+) through the PDCM. Removes the need for 20 A+ contacts/paralleled pins and ~10 W of switch dissipation from the PDCM box; keeps heavy wiring short; solid-state keeps digital fuse + diagnostics that bare relays would lose.
+
+**PDCM changes (2026-12-01):** removed PH1–PH4 and PH6 (FAN1, FAN2, BLOWER, LIGHTBAR, ACC BTS7002 blocks, U6–U9, U11); FUT_EXT → CRANK_EN; MCU stubs renamed (FAN1/FAN2/BLOWER_IN → *_PWM) and freed stubs removed (LIGHTBAR_IN, ACC_IN, PH1/2/3/4/6_ADC). High tier now FUELPUMP, WIPER, HORN, HTR_MASTER (~10 A class).
+
+**Open:** PWM command output stage (protected low-side, e.g. Infineon HITFET BSP75N — verify), allocator rename, connector re-allocation (J3 merges into AS222-21), PBM design (new EasyEDA project).

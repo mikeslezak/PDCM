@@ -5,29 +5,24 @@
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
 ## Last Session
-- **Date**: 2026-12-01
-- **Summary**: Environmental qualification + architecture rework (ADR-014/015/016) and first build of the new EasyEDA project **PDCM Rev B**, driven by Claude through the EasyEDA Pro `eda.*` API via Claude-in-Chrome.
-  - ADR-014: mount-anywhere −40/+125 °C; 24 V jump start out of scope; load dump revised to ISO 16750-2 Test B (vehicle provides central clamp for Test A).
-  - ADR-015: BLE moves to a cab-mounted Key Node (TI CC2744R7-Q1, CAN FD + wake line, CMAC-authenticated frames).
-  - ADR-016: outputs move to Infineon PROFET+2 smart high-side switches.
-  - Single +5V logic rail (TPS55165-Q1 buck-boost); S32K358 V15 via on-chip SMPS.
-  - Found & fixed: S32K358 RESET_b is PTA5/pad 167 (old notes said pad 124 — wrong); LCSC symbol name typos (PTD0/EXTAL/PTB5) fixed in a personal-library copy.
+- **Date**: 2026-12-01 (long session — paused for the night mid-task)
+- **Summary**: Rev B architecture (ADR-014…019) and a 10-sheet EasyEDA schematic "PDCM Rev B" built by Claude through the EasyEDA `eda.*` API via Claude-in-Chrome.
 
-## EasyEDA "PDCM Rev B" — state
-- Sheets built, saved, netlist-verified: **MCU** (A2), **Power** (A3), **CAN** (A3), **H-Bridge** (A3), **Out-High** (A2, 9× BTS7002-1EPP), **Out-Med** (A2, 7× BTS7008-2EPA), **Out-Low-A/B** (A2, 12× BTS7040-2EPA). MCU fully hooked up per `pin_allocation_revb.json` (115 signals). See TODO.md Phase 3d.
-- Also built: **Inputs** (A2). Per-channel fuse holders removed (digital fuse). Switchable CAN termination (ADR-017). VBAT hybrid-polymer bulk caps.
-- Remaining schematic: **connectors only** (system decision pending: connector family, daisy-chain CAN IN/OUT, board/enclosure). Then ERC/DRC, then PCB layout.
-- Old V2 project "PDCM - 3-13-2026" left untouched (read-only in EasyEDA V4).
-- Automation recipe: see memory `easyeda-quirks` (Run Script → `top.__eda = eda`, then drive `window.__eda.*`; always verify with `sch_Netlist.getNetlist()`).
+## EasyEDA "PDCM Rev B" (project uuid b728d5e4cc084ed9adcc90cea92c3540) — state
+Sheets (all saved, netlist-verified): MCU, Power, CAN, H-Bridge, Out-High, Out-Med, Out-Low-A, Out-Low-B, Inputs.
+- Digital fuse (no per-channel fuse holders). Switchable CAN termination (ADR-017). Hybrid-polymer VBAT bulk caps.
+- **ADR-019 in progress:** heavy loads moved to a separate Power Bank Module. Done: 5 heavy PROFET blocks deleted, FUT_EXT→CRANK_EN, MCU stubs renamed (FAN1/FAN2/BLOWER_PWM on pads 83/81/71) and freed stubs removed. Verified after save.
 
-## What Needs To Be Done Next
-1. ~~PROFET+2 mapping + output sheets~~ DONE. Next: switch-input sheet (needs polarity decision), sensors, connectors. Get PROFET+2 datasheet (VS max / load dump, GND network for reverse battery, PWM limit) — Infineon mirror fetch failed; use Chrome tab like LTC4380.
-2. Decide VBAT bus transient strategy for 40 V parts (bulk cap type), see TODO.
-3. Switch-input sheet, connector sheet (Deutsch, ADR-012 re-check for high-side), sensor inputs (BATT_ADC, 4WD position).
-4. Re-run pin allocator (reserve PTA5=RESET_b, PTE13=VRC_CTRL NC; add PWR_PS, PG_5V, SURGE_FLT, CAN0_STBY, KEY_WAKE_MCU (WKPU-capable), HB_* nets, PROFET IN/DEN/DSEL/IS).
-5. Then PCB layout.
+## RESUME HERE (morning)
+1. Add 3 PWM command output drivers (protected low-side; check Infineon BSP75N HITFET on LCSC) — new small sheet or Inputs sheet.
+2. Update pin allocator signal names in place (see TODO), re-run, diff (no pad may move).
+3. Build AS connector footprints from `hardware/connectors/as_insert_arrangements.json` (socket inserts = mirror X), then the Connectors sheet (J4 AS222-21, J5 AS218-32, J6 AS214-35, J7/J8 AS208-35, ASHD battery/ground).
+4. Start the Power Bank Module project.
+5. Then ERC across all sheets → PCB layout.
+
+## How to drive EasyEDA again
+Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Helpers (`__place`, `__twoPin`, `__bank`, `__pfDevice`…) live only in page memory — re-create from memory notes `easyeda-quirks` if the tab reloads. Always save (Ctrl+S) before `sch_Netlist.getNetlist()`.
 
 ## Open questions for Mike
-- Is the PDCM a physical end of the CAN bus (termination)?
-- NP246 encoder motor current (DRV8876 limit 3.5 A)?
-- What alternator is on the truck (load-dump suppression)?
+- NP246 encoder-motor current (DRV8876 limit 3.5 A)?
+- Alternator type / load-dump suppression on the truck?
