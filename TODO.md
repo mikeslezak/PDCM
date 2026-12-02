@@ -149,7 +149,9 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] Design rules: JLC preset forked into a custom config through the API (pass the config object alone); `OUT_1MM` / `OUT_VIA` rules on the 24 routed outputs
 - [x] **8-layer stack-up** (owner-approved, ADR-022): Inner5 signals, Inner6 GND plane added; DRC 0
 - [x] J6 inner GND contacts: 37 → contact 18 up the 90° channel; 24 (TC position sensor return) = own unbranched 0.2–0.3 mm trace down the 270° channel to C207's GND pad (ADC filter cap = analog ground point). Input-diode GND row (D51/D47, D48/D44) linked to accepted vias without touching the sensor trace. **GND/VBAT/VS_SEATHTR fully connected, all 41 outputs connected, DRC 0 clearance errors.**
-- [ ] **RESUME HERE:** signal routing — 332 nets / 1001 connections: MCU fan-out first, then MCU ↔ PROFET control/sense lines (IN/IND, DEN_x, PF_DSEL, IS), inputs, CAN, +5V/V15/V11 — Top / Inner2 / Inner5 / Bottom; then Top/Bottom GND fill + stitching; final DRC
+- [x] MCU fan-out (U1 HDQFP-172): 68 inner-row escape vias (rows A/B), 2 corner escapes, 17 bottom decoupling caps under the pin rows on a bottom GND ring, outer V15/V25/V11 caps on Top, crystal X1 re-laid (no crossing), DRC 0 clearance errors (ADR-021 "MCU fan-out")
+- [ ] **RESUME HERE:** signal routing — 329 nets / 984 connections: +5V/V15/V11 power first, then MCU ↔ PROFET control/sense lines (IN/IND, DEN_x, PF_DSEL, IS), inputs, CAN — Top / Inner2 / Inner5 / Bottom (4-layer grid A* with through vias, driven by `pcb_Document.getRatlines()`); then Top/Bottom GND fill + stitching; final DRC
+- [ ] Silkscreen: re-place designators of the parts moved by the MCU fan-out (C1–C30, X1, C6, C10)
 - [ ] OWNER: JLC quote 6 vs 8 layers before ordering (ADR-022); order 1 oz inner copper
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)

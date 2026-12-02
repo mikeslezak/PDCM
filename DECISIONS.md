@@ -799,6 +799,22 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 
 - **J6 inner GND contacts** (inside the contact field, which the planes can't enter): contact 37 runs up the field's 90° channel to GND contact 18. Contact 24, the TC position sensor return, is its own unbranched trace down the 270° channel to the GND pad of C207, the ADC filter capacitor. That is the analog ground point, so switch-return current never flows in the sensor's reference.
 
+**MCU fan-out (U1, S32K358 HDQFP-172, 2026-12-02):**
+- **Inner pad row escapes inward.** The two staggered rows are 0.65 mm pitch each, and the 0.35 mm gap between outer-row pads can't pass a track at 0.152 mm pad clearance. So every inner-row signal/supply pin drops on a 0.5/0.3 mm via in the 3 mm band between the inner row and the exposed pad, in two staggered rows: A at 6.55 mm and B at 5.40 mm from centre, alternating by pin.
+  - The 1.15 mm row offset keeps ≥ 0.29 mm plane copper between antipads, so the GND planes under the EP stay joined to the rest of the plane all round. Verified by a flood fill with 0.15 mm erosion; the no-connect and GND pin columns give wider gaps.
+  - The two corner pins that would cross (SW, SE) escape on Top through the empty package corner instead.
+- **Inner GND pins** (W side, pins 26/24/22): 0.25 mm Top tracks straight into the EP. The EP keeps its 36 thermal vias. A via that had been placed inside pin 24's pad was removed, because it would wick solder from a 0.3 mm lead.
+- **Decoupling for the 17 inner-row supply pins** (+5V ×9, V15 ×3, V11 ×3, VREFH, plus the RESET_B cap): 0402s on the bottom, directly under the pin rows (no vias can go there — the Top pads fill that ring).
+  - Each cap is radial: supply pad inward, joined to its pin's via by a 0.3 mm bottom track; GND pad outward.
+  - All the GND pads land on a solid **bottom GND ring** (fill, 7.85–10.3 mm from centre). The ring is tied to the planes by the outer GND-pin vias, stitching vias at no-connect outer pins, and tabs to GND vias at the inner NC/GND columns.
+- **Outer-row supply pins:** V15 pins 148/105/60 each sit beside an outer GND pin (150/107/58). Their 100 nF caps lie on Top across the pair, which gives the smallest possible loop, with the GND via just beyond. V25 (pin 19) is bridged the same way to GND pin 17. V11 (pin 21) has a radial Top cap whose GND joins that via.
+- **Crystal X1 re-laid:** rotated 180° and moved 2.8 mm out, so EXTAL and XTAL no longer cross.
+  - EXTAL: straight 4 mm to the near pad.
+  - XTAL: 7 mm, passing between the crystal's pad rows to the far pad.
+  - C28/C29 sit at their pads. No vias in either crystal trace, and the crystal is away from the V15 SMPS switch node.
+- The +5V bulk caps C6/C10 moved 2 mm out to make room. VREFH bulk C26 sits at FB1's output.
+- Planned and clearance-checked offline: 278 new objects against every pad, via, track and fill within 24 mm. EasyEDA DRC: 0 clearance errors. GND/VBAT fully connected.
+
 **Open:** signal routing (8 layers — ADR-022); Top/Bottom GND fill + stitching; final DRC.
 
 ## ADR-022: PCB — 8-Layer Stack-up
