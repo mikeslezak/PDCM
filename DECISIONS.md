@@ -741,3 +741,22 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 **PCB rules that hold for every option:** keep the bottom side under PROFET clusters free of components, with thermal vias under each exposed pad, so a thermal pad can press the board onto a metal floor; GND-ringed mounting holes for chassis bonding; nothing taller than ~10 mm under the connector panel.
 
 **Open:** owner to choose the print material/process (recommendation: printed aluminum for the real unit, PA12 for fit checks).
+
+---
+
+## ADR-021: PCB — 6-Layer Stack-up, Two-Sided Placement, First-Pass Floorplan
+
+**Date**: 2026-12-02
+**Status**: Accepted (first pass placed; refinement + routing next)
+
+**Stack-up:** 6 copper layers, 1.6 mm (REDCUBE needs 1.6–2.0 mm; AS #16/#20/#22 tails 2.5 mm). Planned roles: Top = components, routing, VBAT pours under the PROFET exposed pads · Inner1 = GND · Inner2 = signals · Inner3 = **VBAT plane** · Inner4 = GND · Bottom = signals + small passives. Copper weights to confirm with the fab (target 2 oz on the VBAT-carrying layers).
+**Why 6:** ~120 MCU signals fan out to 23 PROFET cells across the board; VBAT carries ≈ 60 A continuous; two GND reference planes keep EMC sane in a box that may be plastic (ADR-020). A 4-layer board would need a larger outline for the same routing.
+
+**Placement rules:**
+- Top: ICs, connectors, power parts, anything tall. Bottom: only 0402/0603 passives and small diodes (≲ 1 mm) — the bottom faces the enclosure floor through a soft gap pad.
+- Each PROFET cell: device + VS decoupling + clamp zener on top; IN/DEN/DSEL/RGND resistors and output caps on the bottom **outside the exposed-pad zone** (kept clear for thermal vias); outputs face the cell's connector.
+- No bottom parts over IC thermal-via fields (U2, U5, U34).
+
+**First-pass floorplan (120 × 105 mm):** J4 + J5 across the top, J1/J2 terminals top-right (studs in the right wall), J6/J7/J8 along the bottom; J4's 11 PROFET cells in a bank below/beside J4, J5's 12 beside the MCU; MCU centre; power column on the right; input conditioning + BSP75N command cells between J6 and J7; CAN between J7 and J8; H-bridge at the left edge near J4. Connector flanges assumed lozenge A × L with hole axes horizontal (TE dwg 603592) — confirm against the real flange outline before the lid is drawn. Placement packed by script (cell templates + region packer); 549 parts on board (137 top / 412 bottom); PCB DRC: 0 clearance errors (unrouted only).
+
+**Open:** per-block placement refinement (MCU SMPS/crystal/decoupling, power path J1 → TVS → bulk → VBAT plane, CAN, inputs), net classes and trace widths, planes, routing; shrink the outline where refinement frees space.
