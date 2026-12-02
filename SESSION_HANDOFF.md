@@ -15,7 +15,7 @@
 - ERC: 0 errors; remaining warnings are cosmetic (off-grid PROFET passives, repeated labels) — see TODO.
 
 ## RESUME HERE
-1. PCB (PCB1, uuid e14f7b38c5753209): first-pass placement done (ADR-021). Next: refine block by block (MCU, power path, CAN, inputs, H-bridge), then net classes, planes, routing.
+1. PCB (PCB1, uuid e14f7b38c5753209): placement refined block by block (ADR-021), DRC 0 clearance errors. Next: net classes/widths, planes, fanout, routing.
 2. Enclosure print material (ADR-020) — owner.
 3. Power Bank Module — parked until the heavy loads are known.
 4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).

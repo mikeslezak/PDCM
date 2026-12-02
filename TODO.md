@@ -139,7 +139,8 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] J1/J2 power entry: enclosure studs + internal lead → Würth 74650195R REDCUBE THR (M5) on PCB; on Connectors sheet, all 9 pins VBAT / GND verified (ADR-018)
 - [ ] Enclosure print material (ADR-020: printed aluminum vs PA12 vs hybrid) — owner
 - [x] PCB started (ADR-021): 6 layers, schematic imported (549 parts, nets verified: only the 108 NC/spare pads are netless), 120 × 105 mm outline, first-pass two-sided placement (137 top / 412 bottom), DRC 0 clearance errors
-- [ ] **RESUME HERE:** PCB placement refinement per block — MCU (SMPS L1/Q1/caps at PMOS_CTRL/VDD_DCDC, crystal at EXTAL/XTAL, decoupling under the QFP), power path (J1 → TVS → bulk → VBAT plane), CAN, inputs, H-bridge; silkscreen cleanup
+- [x] PCB placement refinement (ADR-021): PROFET slot optimisation, MCU decoupling/SMPS/crystal/JTAG, power column in flow order, CAN, input rows, H-bridge pocket, mounting holes, silkscreen → assembly layers. DRC 0 clearance errors.
+- [ ] **RESUME HERE:** routing prep — net classes + widths (VBAT, PROFET outputs by current, motor, CAN pair), plane assignment (Inner1/Inner4 GND, Inner3 VBAT), fanout (MCU, PROFET exposed-pad thermal vias), then route
 - [ ] PCB: net classes / trace widths (VBAT + outputs by current), plane assignment (Inner1/4 GND, Inner3 VBAT), then routing
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)
