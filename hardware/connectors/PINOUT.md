@@ -20,6 +20,8 @@ Spare contacts are flagged no-connect in the schematic; fit cavity filler plugs 
 
 ## J4 — AS222-21SN (shell 22, 21 × #16, 20 A/contact)
 
+Inner-ring contacts (P–W, X) can only be reached through the ~2 mm gaps between outer-ring pads, so they carry ≤ 3.5 A loads; the 5 A seat heaters sit on the outer ring (swapped with the turn signals 2026-12-02).
+
 | Contact | Net | Load / note |
 |---|---|---|
 | A | FUELPUMP | PH5 BTS7002 |
@@ -29,16 +31,16 @@ Spare contacts are flagged no-connect in the schematic; fit cavity filler plugs 
 | E | LOBEAM_R | PM1 |
 | F | HIBEAM_L | PM2 |
 | G | HIBEAM_R | PM2 |
-| H | TURN_L | PM3 |
-| J | TURN_R | PM3 |
+| H | SEATHTR_L | PM7 (fed via HTR_MASTER cascade) |
+| J | SEATHTR_R | PM7 (fed via HTR_MASTER cascade) |
 | K | BRAKE_L | PM4 |
 | L | BRAKE_R | PM4 |
 | M | REVERSE | PM5 |
 | N | AC_CLUTCH | PM5 |
 | P | FRONT_AXLE | PM6 |
 | R | ROCK_LT | PM6 |
-| S | SEATHTR_L | PM7 (fed via HTR_MASTER cascade) |
-| T | SEATHTR_R | PM7 (fed via HTR_MASTER cascade) |
+| S | TURN_L | PM3 |
+| T | TURN_R | PM3 |
 | U | TC_MOTOR_A | DRV8876 OUT1 — NP246 encoder motor |
 | V | TC_MOTOR_B | DRV8876 OUT2 (adjacent to U) |
 | W, X | — | spare |

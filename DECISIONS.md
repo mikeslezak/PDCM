@@ -769,4 +769,11 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - **Mechanical:** 4 plated M3 mounting holes at the corners (no net yet — DC vs capacitive chassis bond depends on the ADR-020 material); J1 moved to (105.5, 95.5) to clear the top-right hole.
 - **Silkscreen:** passive designators (R/C/D/FB, 497) moved to the assembly layers (fab drawing keeps them); 51 component designators stay on silk at 1.0 mm.
 
-**Open:** net classes and trace widths (VBAT + outputs by current), plane assignment, fanout, routing; outline shrink once routing shows the real density.
+**Copper / power distribution (2026-12-02):**
+- Copper 1 oz outer (the MCU's 0.5 mm-pitch pads have 0.2 mm gaps — below typical 2 oz etch limits) and 1 oz inner. Rule set: JLC preset (min track 0.127 mm, default 0.254, vias 0.3/0.61 mm, 0.15 mm spacing).
+- Inner planes as solid pours: Inner1 GND, Inner3 VBAT, Inner4 GND; Inner2 = signal layer.
+- 12 vias (0.3 mm, 0.9 mm pitch) under every PROFET exposed VS pad to the VBAT plane (PM7's on VS_SEATHTR); 36 GND vias under the MCU pad. **Fab note: specify filled + capped vias (via-in-pad) so the exposed pads don't wick solder.**
+- PROFET outputs to be carried as per-net copper pours on Top and Bottom (current through three 0.4 mm pins can't be done with a single routed track), signals by the router on Top/Inner2/Bottom.
+- J4 pinout: seat heaters (5 A) moved to outer-ring contacts H/J, turn signals to inner S/T — every inner-ring contact now ≤ 3.5 A.
+
+**Open:** output pours + stitching, power fan-out vias for SMD VBAT/GND pads, signal routing, top/bottom GND fill, outline shrink once routing shows the real density.
