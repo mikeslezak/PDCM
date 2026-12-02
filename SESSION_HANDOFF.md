@@ -6,7 +6,7 @@
 
 ## Last Session
 - **Date**: 2026-12-02
-- **Summary**: J1/J2 power entry (Würth REDCUBE) added; ADR-020 enclosure; ADR-021 PCB 6-layer, imported + first-pass placement 120 × 105 mm. Earlier: ADR-019 PDCM side finished (BSP75N PWM command outputs with readback, allocator renamed in place); AS connector library built (4 devices) and Connectors sheet wired; ERC clean (0 errors).
+- **Summary**: PCB output routing finished — all 41 outputs connected (22 low-current outputs + motor pair as 1.0 mm tracks from a custom A* router, twin vias at the two layer changes), seat-heater supply link done, power fan-out done (DRC-verified vias), board moved to **8 layers** (ADR-022, owner-approved). DRC: 0 clearance errors. Earlier the same day: ring floorplan (132 × 112 mm), J4/J5 pinout re-optimised, high-current corridors, J1/J2 REDCUBE power entry, ADR-020 enclosure, ADR-021 PCB.
 
 ## EasyEDA "PDCM Rev B" (project uuid b728d5e4cc084ed9adcc90cea92c3540) — state
 10 sheets, all saved and netlist-verified: MCU, Power, CAN, H-Bridge, Out-High (now incl. FAN1/FAN2/BLOWER command outputs U35–U37), Out-Med, Out-Low-A, Out-Low-B, Inputs, Connectors (J4–J8).
@@ -15,17 +15,17 @@
 - ERC: 0 errors; remaining warnings are cosmetic (off-grid PROFET passives, repeated labels) — see TODO.
 
 ## RESUME HERE
-1. PCB (PCB1, uuid e14f7b38c5753209): placement refined, inner planes + EP via arrays in, DRC 0. Re-floorplanned to rings (132 × 112, ADR-021 v2); J4/J5 pinout re-optimised; 19/41 outputs routed (all high-current), DRC 0. Next: route the 22 low-current outputs + motor + seat-heater link, power fan-out, signals, GND fill.
+1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (Top / GND / Sig / VBAT / GND / Sig / GND / Bottom, ADR-022); all 41 outputs routed; power fan-out done; DRC 0 clearance errors. Next: J6 contacts 24/37 to GND (24 = sensor return, own trace) + the 3 DRC flags in the J6 corner, then signal routing (~330 nets, MCU fan-out first) on Top / Inner2 / Inner5 / Bottom, Top/Bottom GND fill, final DRC.
 2. Enclosure print material (ADR-020) — owner.
 3. Power Bank Module — parked until the heavy loads are known.
 4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).
 5. Before fab: check AS footprints against TE's AS insert drawings; confirm AS flange outline.
 
 ## How to drive EasyEDA again
-Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Page helpers live only in page memory — recipes in memory note `easyeda-quirks`. Save with `eda.sch_Document.save()`; ERC with `eda.sch_Drc.check(true, false, true)`.
+Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Page helpers live only in page memory — recipes in memory note `easyeda-quirks`. Save with `eda.sch_Document.save()`; ERC with `eda.sch_Drc.check(true, false, true)`. PCB: `eda.pcb_Document.save()`, DRC `eda.pcb_Drc.check(true, false, true)` after Shift+B on the canvas. The output router (`window.__RT`: clearance-distance map + A*) lives only in page memory — the approach is in memory note `easyeda-quirks`.
 
 ## Open questions for Mike
-- J1/J2 power entry approach (see RESUME HERE 1).
+- JLC price for 6 vs 8 layers (8 chosen; confirm the cost is acceptable before ordering).
 - Fan / blower / light bar / accessory currents for the PBM.
 - NP246 encoder-motor current (DRV8876 limit 3.5 A)?
 - Alternator type / load-dump suppression on the truck?

@@ -109,7 +109,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-016).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-022).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
@@ -135,4 +135,4 @@ firmware/
 ## Current Phase
 **Phase 2 — Firmware Architecture** (complete)
 **Phase 3 — Hardware Design (S32K358)** (complete — KiCad schematic, PCB layout, pin allocation, ERC pass)
-**Phase 3b — EasyEDA Pro Schematic** (current — parallel build for LCSC/JLCPCB fab path)
+**Phase 3b — EasyEDA Pro build** (current — parallel build for LCSC/JLCPCB fab path: schematic done, ERC clean; PCB 132 × 112 mm, 8 layers (ADR-021/022), placement done, all 41 outputs routed — signal routing next)

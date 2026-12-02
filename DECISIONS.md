@@ -744,7 +744,7 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 
 ---
 
-## ADR-021: PCB — 6-Layer Stack-up, Two-Sided Placement, First-Pass Floorplan
+## ADR-021: PCB — 6-Layer Stack-up (now 8 layers, ADR-022), Two-Sided Placement, First-Pass Floorplan
 
 **Date**: 2026-12-02
 **Status**: Accepted (first pass placed; refinement + routing next)
@@ -770,7 +770,7 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - **Silkscreen:** passive designators (R/C/D/FB, 497) moved to the assembly layers (fab drawing keeps them); 51 component designators stay on silk at 1.0 mm.
 
 **Copper / power distribution (2026-12-02):**
-- Copper 1 oz outer (the MCU's 0.5 mm-pitch pads have 0.2 mm gaps — below typical 2 oz etch limits) and 1 oz inner. Rule set: JLC preset (min track 0.127 mm, default 0.254, vias 0.3/0.61 mm, 0.15 mm spacing).
+- Copper 1 oz outer (the MCU's 0.5 mm-pitch pads have 0.2 mm gaps — below typical 2 oz etch limits) and 1 oz inner. Rule set: JLC preset (min track 0.127 mm, default 0.254, vias 0.3/0.61 mm, 0.15 mm spacing), forked into a document-local custom configuration so net rules can be added (see Output routing).
 - Inner planes as solid pours: Inner1 GND, Inner3 VBAT, Inner4 GND; Inner2 = signal layer.
 - 12 vias (0.3 mm, 0.9 mm pitch) under every PROFET exposed VS pad to the VBAT plane (PM7's on VS_SEATHTR); 36 GND vias under the MCU pad. **Fab note: specify filled + capped vias (via-in-pad) so the exposed pads don't wick solder.**
 - PROFET outputs to be carried as per-net copper pours on Top and Bottom (current through three 0.4 mm pins can't be done with a single routed track), signals by the router on Top/Inner2/Bottom.
@@ -785,6 +785,42 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 **Output routing (2026-12-02):**
 - J4/J5 pinout re-optimised against the ring layout (Hungarian min-total-path matching, ≥ 4 A outputs restricted to outer-ring contacts, then pairwise-swap crossing removal: 5 crossing pairs → 1, the motor path). Schematic, PCB and `PINOUT.md` updated.
 - Each output: solid **fill** over its pin group (pours only join SMD pins through thermal-relief spokes — unacceptable at 3–10 A), pad-hugging fills on its connector contact (Top + Bottom), stitching vias just past the pin tips, a 0.5 mm bottom track from the output capacitor to a stitching via, and a corridor **pour** (1.2 mm first 2 mm so sibling outputs keep 1.4 mm apart, then 1.6–3.5 mm by current) on Top and Bottom.
-- **Status: 19/41 outputs fully connected, all 10 high-current ones included** (FUELPUMP, WIPER, HORN, LOBEAM ×2, HIBEAM ×2, SEATHTR ×2, AC_CLUTCH); DRC 0 clearance errors. The 22 remaining outputs (≤ 3.5 A, incl. inner-ring contacts and the cross-ring EXP paths) need obstacle-aware routing — straight tracks collided with neighbouring cells' bottom-side parts and shared gaps → router, then widen.
+- The 10 high-current outputs (FUELPUMP, WIPER, HORN, LOBEAM ×2, HIBEAM ×2, SEATHTR ×2, AC_CLUTCH) are carried by those corridor pours.
+- **All 41 outputs connected (2026-12-02), DRC 0 clearance errors.** The 22 low-current outputs (≤ 3.5 A, incl. inner-ring contacts and the cross-ring EXP paths) and TC_MOTOR_A/B (DRV8876, ≤ 3.5 A) are **1.0 mm tracks** on Top/Bottom:
+  - Net rule `OUT_1MM` (min 0.3, default 1.0 mm) and via rule `OUT_VIA` (0.8/0.4 mm) on these 24 nets.
+  - Narrower only where geometry forces it: ≤ 1.5 mm long at 0.6 mm; 0.4 mm only for the last ~1.7 mm into the DRV8876 OUT2 pin and a 1.4 mm stretch on RADAR. A neck that short heats < 1 K at 3.5 A — the wide copper either side conducts the heat away. 355 of the 407 mm of output track is full width.
+  - Only EXP4 and TC_MOTOR_B change layer; each layer change is a **twin via** (two 0.4 mm vias linked on both layers) for current sharing and vibration redundancy.
+  - Each cell's output stitching vias are tied to its pin fill by a solid Top **bridge fill**; the earlier corridor pours for these 24 nets were removed (obstacles had broken them).
+  - Routed by a custom grid A* (0.1 mm clearance-distance map, Top/Bottom only, width levels 1.0/0.8/0.6/0.4 mm with rising cost). EasyEDA's autorouter ignored the net-rule width (routed at 0.36 mm) and stalled when the rule forced 1 mm.
+  - **Firmware limit:** no software fuse on these 24 channels may be set above 3.5 A (contact rating and copper sizing).
+- **Seat-heater supply link** VS_SEATHTR (PH9/U14 → PM7/U21): solid fills over the pins, 4 stitching vias, pours on Top and Inner2.
+- **Power fan-out:** every SMD VBAT/GND pad has its own 0.3/0.61 mm via to the planes on a 0.3–0.4 mm stub.
+- **EasyEDA DRC quirk:** the connection check sometimes reports a GND via as "disconnected" although it sits in solid plane copper. Checked against the pour fill data; one flagged via even overlapped an accepted one. Via sites are therefore kept only once the DRC accepts them; where none is accepted, a short track runs to an accepted GND via.
 
-**Open:** route the 22 low-current outputs + TC_MOTOR (router, then widen to ≥ 1.0 mm), VS_SEATHTR link (PH9 → PM7), power fan-out vias for SMD VBAT/GND pads, signal routing, top/bottom GND fill.
+**Open:** J6 contacts 24 (sensor return — own trace) and 37 sit inside the contact field where the planes can't reach — tracks out to GND; 3 DRC flags in the J6 corner (D47, D51, one via); signal routing (now 8 layers — ADR-022); Top/Bottom GND fill + stitching; final DRC.
+
+## ADR-022: PCB — 8-Layer Stack-up
+
+**Status:** Accepted (owner-approved 2026-12-02). Supersedes the 6-layer count in ADR-021; everything else there stands.
+
+**Context:** With 6 layers (Top / GND / Sig / VBAT / GND / Bottom) the board had one clear inner signal layer. After output routing about 330 signal nets remain — chiefly ~100 MCU ↔ PROFET control and current-sense lines fanning out from the 0.5 mm-pitch S32K358 to 23 cells around two connector rings — while Top and Bottom are crowded with parts (412 on the bottom) and output copper around both rings.
+
+**Decision:** 8 copper layers, 1.6 mm board.
+
+| Layer | EasyEDA | Use |
+|---|---|---|
+| L1 | Top | parts, outputs, short escapes |
+| L2 | Inner1 | GND plane |
+| L3 | Inner2 | signals (+ VS_SEATHTR link pours) |
+| L4 | Inner3 | VBAT plane |
+| L5 | Inner4 | GND plane |
+| L6 | Inner5 | signals |
+| L7 | Inner6 | GND plane |
+| L8 | Bottom | parts, outputs, short escapes |
+
+- Every signal layer has a ground plane next to it; L6 sits between two.
+- All vias are through-vias, so nothing done on 6 layers changed: Inner5/Inner6 were added under the existing inner layers.
+- Copper 1 oz on every layer (ADR-021). Specify 1 oz inner copper on the order — the VBAT plane carries up to ~60 A continuous.
+- EasyEDA's physical stack-up definition is left at its default (the API offers no presets); use JLC's standard 8-layer 1.6 mm stack at order time. No controlled-impedance requirement (CAN FD runs are short).
+
+**Consequences:** higher board cost per piece (not yet quoted — compare JLC prices for 6 vs 8 before ordering); a second clear signal layer for the MCU fan-out; three ground planes for return currents around the PROFET switching.

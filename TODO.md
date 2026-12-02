@@ -144,10 +144,13 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] Ring floorplan (owner chose it): 132 × 112 mm, J4/J5 rings, high-current outputs 12–17 mm from contacts, DRC 0 (ADR-021 floorplan v2)
 - [x] J4/J5 pinout re-optimised for the ring (matching + crossing removal) — schematic/PCB/PINOUT.md
 - [x] Output corridors: 19/41 connected incl. all 10 high-current outputs; DRC 0
-- [ ] **RESUME HERE:** route the remaining 22 low-current outputs + TC_MOTOR_A/B + VS_SEATHTR link (router on Top/Bottom with these nets only, then widen tracks to ≥ 1.0 mm where clearance allows; re-DRC)
-- [ ] Power fan-out: vias next to every SMD pad on VBAT/GND (Inner3/Inner1/4 planes); then autoroute all signals (Top/Inner2/Bottom, ignore GND/VBAT); Top/Bottom GND fill + stitching; final DRC
-- [ ] Design-rule config: API refuses edits — if net-class widths are needed for the router, set them in the Design Rules dialog (UI)
-- [ ] PCB: net classes / trace widths (VBAT + outputs by current), plane assignment (Inner1/4 GND, Inner3 VBAT), then routing
+- [x] Remaining 22 low-current outputs + TC_MOTOR_A/B: 1.0 mm tracks (custom A* router, `OUT_1MM` net rule), twin vias at the 2 layer changes, bridge fills pin-fill → stitching vias; VS_SEATHTR link (PH9 → PM7). **All 41 outputs connected, DRC 0** (ADR-021)
+- [x] Power fan-out: every SMD VBAT/GND pad via'd to the planes, DRC-verified (EasyEDA's DRC false-flags some plane vias — workaround in ADR-021)
+- [x] Design rules: JLC preset forked into a custom config through the API (pass the config object alone); `OUT_1MM` / `OUT_VIA` rules on the 24 routed outputs
+- [x] **8-layer stack-up** (owner-approved, ADR-022): Inner5 signals, Inner6 GND plane added; DRC 0
+- [ ] **RESUME HERE:** J6 contacts 24 (sensor return — own trace) and 37 — tracks out of the contact field to GND; clear the 3 DRC flags in the J6 corner (D47, D51, one via)
+- [ ] Signal routing (~330 nets): MCU fan-out first, then MCU ↔ PROFET control/sense lines, inputs, CAN, +5V/V15/V11 — Top / Inner2 / Inner5 / Bottom; then Top/Bottom GND fill + stitching; final DRC
+- [ ] OWNER: JLC quote 6 vs 8 layers before ordering (ADR-022); order 1 oz inner copper
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)
 - [x] ERC (strict, all 10 sheets): 0 errors. Fixed: 2 dangling stubs left from the PH6 delete (ACC_IN, PH6_GND); 83 intentional open pins flagged NC (20 unallocated + 4 spare + VRC_CTRL MCU pads, J9 key pin 7, TPS55165 SS_EN = spread-spectrum on, PROFET n.c. pins 5/6/7/11, TPS7B4253 NC 2/7 — each checked against its datasheet)
