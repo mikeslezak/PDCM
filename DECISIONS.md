@@ -655,8 +655,8 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 
 | Ref | Part (receptacle) | Contacts | Carries |
 |---|---|---|---|
-| J1 | M8 sealed stud | — | VBAT main feed (external fuse at battery) |
-| J2 | M6 sealed stud | — | PDCM GND (logic, PROFET bias, H-bridge motor return, TVS return) |
+| J1 | M8 sealed stud (enclosure) → **Würth 74650195R** on PCB | — | VBAT main feed (external fuse at battery) |
+| J2 | M6 sealed stud (enclosure) → **Würth 74650195R** on PCB | — | PDCM GND (logic, PROFET bias, H-bridge motor return, TVS return) |
 | ~~J3~~ | — | — | **Removed 2026-12-01 (ADR-019):** no 20 A+ loads on the PDCM, no paralleled contacts |
 | J4 | **AS222-21** (shell 22) | 21 × #16 | FUELPUMP, WIPER, HORN (1 × #16 each), 14 medium outputs, TC_MOTOR_A/B — 19 used, 2 spare |
 | J5 | AS218-32 (shell 18) | 32 × #20 | Low tier, 24 outputs ≤3.5 A — 24 used, 8 spare |
@@ -681,7 +681,9 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 
 **Footprints (2026-12-02):** built in EasyEDA (personal library) from MIL-STD-1560C coordinates (raw table re-checked against the parse) and TE dwg 603592 tails: #22D/#20 tails 0.72 max → 1.0 mm drill (1.6 mm pad #22D, 2.0 mm #20); #16 tail 1.57 max → 1.85 mm drill, 3.0 mm pad. Silk = rear-body ØG + master-key mark at 12 o'clock; courtyard ØG + 0.5 mm; panel cut-out ØH on the mechanical layer. Socket footprints mirrored. EasyEDA pad numbers are case-insensitive → lowercase 38999 contacts entered as doubled letters (AA = a).
 
-**Open:** cross-check against TE's AS insert drawings before fab; power-entry terminal (J1/J2) selection; enclosure wall layout.
+**Power entry (owner-approved 2026-12-02):** sealed bulkhead studs live in the enclosure wall (M8 VBAT, M6 GND); a short internal lead with ring lugs runs to a PCB-mounted **Würth WP-THRBU REDCUBE 74650195R** per stud — THR, 9 pins (3×3, 8.87 mm span, Ø3.2 mm pads / Ø1.85–1.90 mm holes), M5 blind thread 4.0 mm deep, 2.2 N·m, 85 A max @ 20 °C (Würth: operating current depends on PCB, lug and cable), −55…+150 °C, PCB 1.6–2.0 mm. Battery-cable torque and vibration stay in the enclosure, never on the PCB. Not stocked at LCSC → DigiKey/Mouser/Farnell. Layout requirement: heavy copper at the entry so the terminal rises < 25 K at 125 °C ambient (worst-case PDCM load ≈ 60 A continuous / 75 A peak after ADR-019). Internal screw length = lug thickness + ≤ 4 mm.
+
+**Open:** cross-check against TE's AS insert drawings before fab; enclosure wall layout (ADR-020).
 
 ---
 
@@ -712,3 +714,30 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 **Pins (allocator, no pad moved):** FAN1/FAN2/BLOWER_PWM pads 83/81/71; FAN1/FAN2/BLOWER_CMD_FB pads 1/4/145; CRANK_EN_IN pad 101; spares: SPARE_ADC1 pad 2, SPARE_ADC2 pad 146, SPARE_DO1 pad 56, SPARE_DO2 pad 61.
 
 **Open:** connector pins for FAN1/FAN2/BLOWER_CMD + CRANK_EN (J6, Connectors sheet); PBM design (new EasyEDA project).
+
+---
+
+## ADR-020: Enclosure — Custom 3D-Printed, Tight Around the PCB
+
+**Date**: 2026-12-02
+**Status**: Accepted (owner: custom 3D-printed, as tight as possible). Print material/process open — see below.
+
+**Decision:** the PDCM enclosure is custom-designed around the PCB and 3D printed, minimizing volume. Geometry follows from the AS box-mount receptacles: they stand on the PCB and exit through the panel parallel to the board, with the flange 13.6–14.5 mm above the PCB top (TE dwg 603592) → the connector panel sits ~14 mm over the board, so parts under it must be ≲ 10 mm tall. Studs (ADR-018) go in a wall with an internal lead to the REDCUBE terminals.
+
+**Requirements the enclosure must meet (from ADR-014/016/018):**
+- Temperature: −40…+125 °C ambient if mounted in the engine bay (mount-anywhere); ≈ −40…+85 °C in the cab.
+- Heat: ~5–8 W internal worst case (PROFETs, buck-boost, MCU). PROFET heat leaves through their exposed pads into PCB copper — needs a path out of the box.
+- EMC: the AS connectors' metal shells are meant to bond to a metal panel.
+- Mechanics: connector flange screws and coupling torque; M8/M6 stud torque (≈ 10–15 N·m on M8); vibration; sealing.
+
+**Material options:**
+| Option | Temp | Heat path | EMC | Notes |
+|---|---|---|---|---|
+| Printed aluminum (SLM/DMLS AlSi10Mg) | ✓ engine bay | ✓ box is the heatsink | ✓ shell bonding | Thin walls → tightest; costlier; sealing faces need a gasket |
+| Printed nylon (MJF PA12) | cab only (softens under load ~95 °C) | ✗ | ✗ | Cheap — ideal for fit-check prototypes |
+| Nylon body + aluminum base/connector plate | ✓ with care | ✓ via base plate | ✓ via plate | Middle ground |
+| PLA / PETG / ABS / ASA | ✗ | ✗ | ✗ | Not suitable |
+
+**PCB rules that hold for every option:** keep the bottom side under PROFET clusters free of components, with thermal vias under each exposed pad, so a thermal pad can press the board onto a metal floor; GND-ringed mounting holes for chassis bonding; nothing taller than ~10 mm under the connector panel.
+
+**Open:** owner to choose the print material/process (recommendation: printed aluminum for the real unit, PA12 for fit checks).
