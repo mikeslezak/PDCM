@@ -5,24 +5,27 @@
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
 ## Last Session
-- **Date**: 2026-12-01 (long session — paused for the night mid-task)
-- **Summary**: Rev B architecture (ADR-014…019) and a 10-sheet EasyEDA schematic "PDCM Rev B" built by Claude through the EasyEDA `eda.*` API via Claude-in-Chrome.
+- **Date**: 2026-12-02
+- **Summary**: ADR-019 PDCM side finished (BSP75N PWM command outputs with readback, allocator renamed in place); AS connector library built (4 devices) and Connectors sheet wired; ERC clean (0 errors).
 
 ## EasyEDA "PDCM Rev B" (project uuid b728d5e4cc084ed9adcc90cea92c3540) — state
-Sheets (all saved, netlist-verified): MCU, Power, CAN, H-Bridge, Out-High, Out-Med, Out-Low-A, Out-Low-B, Inputs.
-- Digital fuse (no per-channel fuse holders). Switchable CAN termination (ADR-017). Hybrid-polymer VBAT bulk caps.
-- **ADR-019 in progress:** heavy loads moved to a separate Power Bank Module. Done: 5 heavy PROFET blocks deleted, FUT_EXT→CRANK_EN, MCU stubs renamed (FAN1/FAN2/BLOWER_PWM on pads 83/81/71) and freed stubs removed. Verified after save.
+10 sheets, all saved and netlist-verified: MCU, Power, CAN, H-Bridge, Out-High (now incl. FAN1/FAN2/BLOWER command outputs U35–U37), Out-Med, Out-Low-A, Out-Low-B, Inputs, Connectors (J4–J8).
+- 547 parts; Unique IDs and designators unique. JTAG header is J9.
+- Personal library: TE AS208-35PN / AS214-35SN / AS218-32SN / AS222-21SN (symbol + footprint + device).
+- ERC: 0 errors; remaining warnings are cosmetic (off-grid PROFET passives, repeated labels) — see TODO.
 
-## RESUME HERE (morning)
-1. Add 3 PWM command output drivers (protected low-side; check Infineon BSP75N HITFET on LCSC) — new small sheet or Inputs sheet.
-2. Update pin allocator signal names in place (see TODO), re-run, diff (no pad may move).
-3. Build AS connector footprints from `hardware/connectors/as_insert_arrangements.json` (socket inserts = mirror X), then the Connectors sheet (J4 AS222-21, J5 AS218-32, J6 AS214-35, J7/J8 AS208-35, ASHD battery/ground).
-4. Start the Power Bank Module project.
-5. Then ERC across all sheets → PCB layout.
+## RESUME HERE
+1. J1/J2 power entry (VBAT/GND) — waiting on owner decision (PCB-side terminal + how the sealed stud meets the board).
+2. Board outline / enclosure concept → PCB layout.
+3. Power Bank Module project — needs load currents (fans especially) from the owner.
+4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).
+5. Before fab: check AS footprints against TE's AS insert drawings.
 
 ## How to drive EasyEDA again
-Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Helpers (`__place`, `__twoPin`, `__bank`, `__pfDevice`…) live only in page memory — re-create from memory notes `easyeda-quirks` if the tab reloads. Always save (Ctrl+S) before `sch_Netlist.getNetlist()`.
+Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Page helpers live only in page memory — recipes in memory note `easyeda-quirks`. Save with `eda.sch_Document.save()`; ERC with `eda.sch_Drc.check(true, false, true)`.
 
 ## Open questions for Mike
+- J1/J2 power entry approach (see RESUME HERE 1).
+- Fan / blower / light bar / accessory currents for the PBM.
 - NP246 encoder-motor current (DRV8876 limit 3.5 A)?
 - Alternator type / load-dump suppression on the truck?

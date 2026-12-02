@@ -137,7 +137,9 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] Connectors sheet (page 10): 77 contacts wired + verified (all 69 nets reach their circuits), 25 spares flagged NC; pinout → `hardware/connectors/PINOUT.md`
 - [x] JTAG header renamed J1 → J9; Unique IDs + designators unique across all 547 parts
 - [ ] **RESUME HERE:** J1/J2 power-entry terminal (VBAT / GND) — PCB-side part + enclosure approach (owner decision)
-- [ ] ERC across all 10 sheets → fix → PCB layout
+- [x] ERC (strict, all 10 sheets): 0 errors. Fixed: 2 dangling stubs left from the PH6 delete (ACC_IN, PH6_GND); 83 intentional open pins flagged NC (20 unallocated + 4 spare + VRC_CTRL MCU pads, J9 key pin 7, TPS55165 SS_EN = spread-spectrum on, PROFET n.c. pins 5/6/7/11, TPS7B4253 NC 2/7 — each checked against its datasheet)
+- [ ] Cosmetic ERC: 759 NETOBJECTONGRID (PROFET-block passives on a 52-unit pitch, off the 0.05" snap grid — connectivity verified; fix = move part + redraw its stubs, then re-verify) and 14 ONENETNAME (repeated same-name labels in MCU decoupling banks)
+- [ ] PCB layout (after J1/J2 power entry + board outline/enclosure decisions)
 - [ ] Before fab: cross-check AS footprints against TE's AS insert drawings
 - [ ] Spare MCU pads (2, 146, 56, 61 + 20 unallocated): no-connect flags or test pads — decide at ERC
 - [ ] Power Bank Module: new EasyEDA project — high-current switch selection, S32K3x MCU, CAN, connectors, CRANK_EN input
