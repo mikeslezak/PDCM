@@ -115,8 +115,8 @@ MCU GPIO ──→ TC4427A IN ──→ TC4427A OUT ──→ [100Ω] ──→ 
 
 | Component | Qty | Notes |
 |-----------|-----|-------|
-| NXP S32K358 | 1 | HDQFP-172, on hand |
-| TC4427A gate driver | 24 | Dual channel, on hand |
+| NXP S32K358 | 1 | HDQFP-172, S32K358GHT1MPCST (Grade 1) — to purchase |
+| TC4427A gate driver | 24 | Dual channel, TC4427AVOA (V-grade, −40/+125 °C) — to purchase |
 | IRFZ44N MOSFET | ~46 | TO-220 |
 | DRV8876 H-bridge | 1 | WSON-8, 4WD motor |
 | INA180A1 current sense amp | 46 | SOT-23-5 |

@@ -1,6 +1,6 @@
 # TODO — PDCM Project
 
-## Current Phase: Phase 3 — Hardware Design (S32K358)
+## Current Phase: Phase 3c — Environmental Qualification + Architecture Rework (ADR-014/015/016)
 
 ---
 
@@ -10,7 +10,7 @@
 - [x] Initial firmware skeleton
 
 ### Phase 2 — Firmware Architecture ✅
-- [x] Architecture decisions (ADR-001 through ADR-009)
+- [x] Architecture decisions (ADR-001 through ADR-013)
 - [x] PDCMTypes.h — Enums, structs, timing constants
 - [x] HAL interface (HAL.h) — Platform abstraction
 - [x] GateDriver — TC4427A output control (47 channels)
@@ -25,7 +25,7 @@
 - [x] FourWDController — NP246 state machine
 - [x] FaultManager — Per-channel + system fault tracking
 - [x] LoadShedder — 4-tier voltage priority shedding
-- [x] CANManager — 9 published + 6 consumed messages
+- [x] CANManager — 9 published + 6 consumed messages (pre-ADR-013, needs update)
 - [x] main.cpp — Init sequence + scheduler
 - [x] Platform structs — VehicleMessages.h updated with all PDCM message structs
 
@@ -36,8 +36,8 @@
 - [x] Schematic — Power input (12V, TVS, reverse polarity, LM2596S-5 → AMS1117-3.3)
 - [x] Schematic — S32K358 MCU (HDQFP-172, 15× decoupling, crystal, reset, JTAG)
 - [x] Schematic — CAN FD transceiver (MCP2562FD)
-- [x] Schematic — TC4427A gate driver circuits (23 ICs × 2 channels)
-- [x] Schematic — IRFZ44N MOSFET output stages (46 channels + shunts + INA180)
+- [x] Schematic — TC4427A gate driver circuits (23 ICs × 2 channels) — *superseded by ADR-016*
+- [x] Schematic — IRFZ44N MOSFET output stages (46 channels + shunts + INA180) — *superseded by ADR-016*
 - [x] Schematic — DRV8876 H-bridge (4WD encoder motor)
 - [x] Schematic — Switch input conditioning (15 switches incl. START_BTN, direct GPIO)
 - [x] Schematic — Connectors (power, CAN, loads, switches, sensors)
@@ -53,32 +53,214 @@
   - [x] Report: `hardware/schematic/pin_allocation_report.txt`
 - [x] Schematic review — all 232 inter-sheet labels verified, 0 mismatches
 - [x] ERC pass in KiCad 9 (0 errors, 2 warnings — custom symbols only)
-- [ ] PCB layout
+- [x] PCB layout (initial placement — `generate_pcb.py`, 280×200mm 4-layer, zones placed, user routes in KiCad)
 - [x] Connector pinout documentation (Deutsch connectors, ADR-012, 13 connectors by routing zone)
 - [ ] BOM finalization
+- [ ] ~~ESP32-C3 on PDCM schematic~~ — superseded by ADR-015 (BLE on separate Key Node)
+- [ ] Allocate 1 S32K358 STANDBY-wake-capable pin for Key Node wake line
+
+### Phase 3c — Environmental Qualification + Architecture Rework (ADR-014/015/016) — blocks BOM + EasyEDA
+Mount-anywhere: −40 °C to +125 °C ambient, cold crank to 4.5 V, 18 V sustained overvoltage, load dump. (24 V jump start out of scope.)
+
+Decisions made 2026-12-01:
+- [x] BLE placement → cab-mounted Key Node, CC2744R7-Q1, CAN FD + wake line (ADR-015)
+- [x] Output stage → Infineon PROFET+2 smart high-side switches (ADR-016)
+- [x] Logic supply → TPS55165-Q1 5 V buck-boost → Grade 1 3.3 V LDO (ADR-014)
+
+Output stage (ADR-016):
+- [ ] Per-load PROFET+2 part mapping (current class per channel, 1-ch vs 2-ch parts) — confirm Grade 1 per part
+- [ ] Confirm PROFET PWM frequency OK for fans/blower; if not, document discrete exception for those channels
+- [ ] Thermal budget for highest-current channels at 125 °C ambient
+- [ ] Re-run S32K358 pin allocator for PROFET IN/DEN/DSEL/IS (replaces 46 gate GPIO + 46 shunt ADC)
+- [ ] Re-check Deutsch connector pin ratings + J1 feed for high-side sourcing (ADR-012)
+- [ ] Re-specify per-channel fuses (blade, battery-bus side of each PROFET), no PTC
+
+Power / passives:
+- [x] Logic rail: single +5V (no 3.3 V LDO) — NXP HDG supports VDD_HV_A/B = VREFH = 5 V
+- [x] S32K358 V15 via on-chip SMPS (PMV48XPA, PMEG3020EPA, XGL4030-472MEC) — crank budget est. 0.32 A < 0.4 A
+- [ ] Verify 5 V crank-time load on hardware (≤ 0.4 A at 4.5 V input)
+- [ ] Replace IRF9540N RPP with AEC-Q101 P-FET or ideal-diode controller
+- [x] Input protection redesigned: bidirectional SMCJ33CA bus TVS + fused/Schottky-protected LTC4380 surge stopper ahead of TPS55165-Q1 (Power sheet, PDCM Rev B)
+- [ ] VEHICLE: verify 1998 alternator load-dump suppression; if none, fit central suppressor or protected alternator (PDCM is Test B rated)
+- [ ] Check PROFET+2 VS load-dump / max ratings against bus TVS clamp (≤ ~53 V on ISO 7637 pulses, ≤ 35 V Test B)
+- [ ] Re-specify main input fuse (no 10 A 1812 part exists)
+- [ ] Replace crystal C326538 with AEC-Q200 16 MHz, −40/+125 °C
+- [ ] Replace all aluminum electrolytics with AEC-Q200 polymer / hybrid polymer
+- [ ] Specify MLCC dielectrics (X7R min, C0G for crystal load caps)
+- [ ] Swap to DRV8876-Q1
+
+Key Node (ADR-015):
+- [ ] Add Key Node module ID + CAN range to silverado-platform
+- [ ] Define Key Node ↔ PDCM CAN messages (auth event, RSSI, pairing mgmt, config)
+- [ ] Define CMAC + freshness-counter scheme (S32K358 HSE ↔ CC2744 HSM), key provisioning
+- [ ] Key Node board: CC2744R7-Q1, CAN FD transceiver, Grade 1 regulator, antenna, wake-line driver, connector
+
+Schematic rework:
+- [ ] KiCad: regenerate power_input (TPS55165-Q1), gate_drivers_a/b + output_stage_a/b → PROFET sheets
+- [ ] EasyEDA power page: rebuild — LM2596/AMS1117/SMBJ16A/IRF9540N picks and topology no longer valid
+
+### Phase 3d — EasyEDA Pro: new project "PDCM Rev B" (CURRENT — built by Claude via EasyEDA API; project uuid b728d5e4cc084ed9adcc90cea92c3540)
+Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). New project in EasyEDA Pro V4.1.
+- [x] MCU sheet (A2): S32K358 (personal-lib copy with PTD0/EXTAL/PTB5 name fixes), 20× 100 nF + bulk per NXP Fig. 25, V25 220 nF, V11 2.2 µF,
+      VREFH ferrite filter, V15 SMPS (Q1/D1/L1/C22), 16 MHz ABM8AIG crystal + 2× 10 pF C0G, RESET_B (pad 167) 10k/10nF, TMS pull-up, TCK pull-down,
+      Samtec FTSH-105 Cortex 10-pin debug (J1). Netlist verified: all 44 used MCU pads on intended nets, no unconnected passives.
+- [ ] MCU sheet: assign remaining GPIO/ADC after PROFET pin allocation; NC flags on unused pins
+- [x] Power sheet (A3): VBAT bus TVS D3, F1 → D4 → LTC4380 (U3) + Q2 surge stopper → VIN_PROT → TPS55165-Q1 (U2) → +5V. Netlist verified.
+      MCU control/status nets still to allocate: PWR_PS (TPS55165 low-power mode, 100k pull-down = normal), PG_5V, SURGE_FLT
+- [x] CAN sheet (A3): MCP2562FD-H/SN (U4, +5V VDD/VIO), CAN0_TX/RX ↔ U1 pads 49/50, STBY 10k pull-up (standby default), split termination 2×60.4 Ω + 4.7 nF,
+      PESD2CANFD24VT-QR ESD, Key Node wake input (KEY_WAKE_N: PESD1IVN24L ESD, 10k pull-up, 10k series, 100 nF → KEY_WAKE_MCU). Netlist verified.
+- [x] CAN termination: software-switchable per ADR-017 (any position in the chain)
+- [x] H-Bridge sheet (A3): DRV8876QPWPRQ1 (U5), VM via F2 5 A + 100 nF + 2×10 µF, VCP 100 nF, CFLY 22 nF, PMODE=+5V (PWM/IN-IN mode),
+      IMODE 20k (cycle-by-cycle chop, auto-retry), R_IPROPI 750 Ω + VREF 2.5 V → I_TRIP ≈ 3.3 A, IPROPI→HB_CS_ADC (1k/10nF), nFAULT 10k pull-up. Netlist verified.
+- [ ] VERIFY NP246 encoder-motor running/stall current vs DRV8876 3.5 A limit (ADR-008)
+- [x] VBAT transient strategy: Infineon-recommended 33 V TVS (D3 SMCJ33CA) + 2× Panasonic EEHZC1H101P 100 µF/50 V hybrid polymer (AEC-Q200, −55/+125 °C) on VBAT + 1× on HB_VM. ISO 7637-2 pulse 2a (49 A, 50 µs) → ~12 V rise → ~26 V peak, below TVS breakdown, PROFET 28 V and DRV8876 40 V.
+- [x] Output sheets: Out-High (9× BTS7002-1EPP), Out-Med (7× BTS7008-2EPA), Out-Low-A/B (12× BTS7040-2EPA) — 28 devices, 47 channels, Infineon Ch.10 network, per-channel mini-blade fuse. All 28 blocks netlist-verified.
+- [x] Pin allocation Rev B: `hardware/schematic/s32k358_pin_allocator_revb.py` → `pin_allocation_revb.json` / `_report.txt`. 115/115 signals, 21 spare pads (all ADC-capable).
+      Reserved: PTA5 RESET_b, PTE13 VRC_CTRL (NC). 8 WKPU wake inputs, 16 eMIOS_1 PWM, 31 ADC (10/10/11 per instance).
+- [x] MCU hookup in EasyEDA: 108 labelled stubs on U1; cross-sheet nets verified (47 IN, 28 ADC, DEN_H/M/L, PF_DSEL, HB_*, CAN0_STBY, CAN0_RX wake, KEY_WAKE_MCU, PWR_PS, PG_5V, SURGE_FLT) — 0 errors.
+- [ ] Firmware: regenerate PDCMConfig_S32K358.h from pin_allocation_revb.json (old header is stale — discrete topology)
+- [x] Inputs sheet (A2): 15 active-low switch channels (4.7k pull-up to +5V ≈1 mA wetting, PESD1IVN24L ESD, 10k series, 10 nF), BATT_ADC divider 100k/33k (20 V → 4.96 V),
+      transfer-case position input with TPS7B4253-Q1 protected tracking sensor supply (SENS_5V tracks +5V/VREFH, short-to-battery proof), START_LED low-side driver (2N7002KQBZ, LED fed from +5V via 220 Ω short-proof). Verified.
+- [ ] Connector sheet: re-check ADR-012 Deutsch PCB headers for high-side outputs + fuse-holder access
+- [x] Per-channel fuse holders REMOVED (digital fuse = PROFET + firmware I²t software fuse; ADR-005 updated). Outputs verified: every load net = all PROFET OUT pins + 10 nF.
+- [x] ADR-017 hardware: switchable split CAN termination (K1/K2 TLX9185A, Q3 2N7002KQBZ, CAN0_TERM_EN on PTA2/pad 124). Verified.
+- [x] Connector system decided: TE Deutsch Autosport AS (ADR-018) — J1 VBAT stud, J2 GND stud, J3 AS222-21, J4 AS220-16, J5 AS218-32, J6 AS214-35, J7/J8 AS208-35 CAN IN/OUT
+- [ ] Get TE customer drawings for AS222-21, AS220-16, AS218-32, AS214-35, AS208-35 PCB receptacles (insert contact coordinates + PCB tail pattern)
+- [ ] Build EasyEDA symbols + footprints for the AS receptacles; Connectors sheet with contact-letter assignment
+- [ ] OWNER: buy AS crimp tooling (ADR-018 table: M22520/2-01, M22520/1-01, positioners, M81969/14 tools)
+- [ ] Firmware: software fuse (I²t per channel, config-over-CAN), role/instance/bus_end config, UID commissioning
+- [ ] silverado-platform: CAN ID blocks per PDCM instance + same scheme for all modules; daisy-chain connector standard
+- [x] DECIDED: switch inputs are switch-to-ground (active-low), PDCM supplies pull-up (owner will rewire switches)
+- [ ] H-bridge (DRV8876-Q1), switch inputs, connectors
+- [ ] Verify J1 FTSH-105 footprint pad numbering vs Samtec odd/even before layout
+
+### Phase 3b — EasyEDA Pro Schematic (SUPERSEDED by Phase 3d — V2 project, read-only)
+Parallel schematic build in EasyEDA Pro (browser-based EDA, LCSC/JLCPCB integration).
+Same circuit design as KiCad reference, different tool for PCB fabrication path.
+
+- [x] Schematic1 — Power input ✅
+  - [x] All 10 components placed (Q1, R1, U1, U2, D1, D2, L1, C1-C3) with LCSC parts
+  - [x] Designators verified (Q1, R1, U1, U2, D1, D2, L1, C1, C2, C3)
+  - [x] Main power chain wired (Q1 RPP → U1 buck → U2 LDO, all caps, catch diode)
+  - [x] Power port symbols (VBATT, +12V, +5V, +3.3V, GND) on all rails
+  - [x] U1 fully wired (VIN, OUT, FB, ON#/OFF, both GND pins)
+  - [x] U2 fully wired (INPUT, OUTPUT, ADJ/GND)
+  - [x] D1 (SMBJ16A TVS) wired on +12V rail to GND
+  - [x] R1 (100kΩ, LCSC# C149504) gate resistor — Q1 gate to drain
+  - [x] VBATT net label on battery input (separate from +12V protected rail)
+- [ ] Schematic2 — MCU (S32K358GHT1MPCST, HDQFP-172) — **in progress**
+  - [x] S32K358 placed (LCSC# C26402870), symbol edited to add missing nRESET (pad 124)
+  - [ ] FIX: pad 124 is PTA2, not nRESET (NXP IOMUX). Rename pin in device; RESET_b is PTA5 = pad 167 — move R/C reset network to pad 167
+  - [ ] Pin allocator: reserve PTA5/pad 167 for RESET_b (currently assigned to GATE_GPS_CELL)
+  - [x] Crystal circuit — X1 (CITIZEN 16MHz passive, C326538) + C11/C12 20pF load caps wired
+  - [x] Reset circuit — R1 (10kΩ) pull-up to +3.3V + C1 (100nF) filter cap to GND wired
+  - [x] All 16 components placed (U3, X1, C1-C12, R1, H1)
+  - [ ] Decoupling caps wired to MCU power/ground pins
+  - [ ] Power port symbols on VDD_HV_A/B (+3.3V) and VSS (GND)
+  - [ ] Net labels on internal regulator pins (V25, V15, V11, VDD_DCDC, VREFH)
+  - [ ] JTAG header (H1) wired to PTC4/PTC5/PTA10/PTA4
+  - [ ] Designator audit (C1 may conflict between reset filter and decoupling)
+- [ ] Key Node wake-line input (BLE itself is off-board — ADR-015)
+- [ ] CAN bus transceiver (MCP2562FD)
+- [ ] Output stages (PROFET+2 smart high-side switches — ADR-016)
+- [ ] H-bridge (DRV8876)
+- [ ] Switch inputs
+- [ ] Connectors
 
 ### Phase 4 — S32K358 Toolchain & HAL
-- [ ] Push-button start firmware module (state machine: OFF→ACC→RUN→CRANK)
-- [ ] Authentication CAN message definition (HeadUnit → PDCM auth grant)
-- [ ] Starter solenoid output channel assignment + crank timeout logic
 - [ ] Set up NXP S32 Design Studio + RTD SDK
 - [ ] Acquire PEmicro Multilink or Lauterbach JTAG debugger
-- [ ] Implement S32KHAL.cpp (GPIO, ADC, PWM, CAN FD, SWT watchdog)
 - [ ] CMake build system
+- [ ] Implement S32KHAL.cpp (GPIO, ADC, PWM, CAN FD, SWT watchdog, HSE CMAC, STANDBY)
 - [ ] Simplify CurrentSense — direct ADC reads (remove MUX stepping)
 - [ ] Simplify GateDriver — all direct GPIO (remove expander path)
 - [ ] Simplify SwitchInput — all direct GPIO (remove expander reads)
-- [ ] Clean HAL interface — remove SPI/expander/MUX functions
+- [ ] Clean HAL interface — remove SPI/expander/MUX functions, add HSE CMAC + low-power
 - [ ] Build verification (all modules compile for S32K358)
 - [ ] Lockstep mode validation for brake monitoring
 
+### Phase 4b — Vehicle State Machine & Auth (ADR-013)
+Design doc: `docs/plans/2026-03-25-vehicle-state-design.md`
+
+#### Step 1: Foundation — Types, Config, HAL extensions
+- [ ] Add VehicleStateEnum, AuthLevel enums to PDCMTypes.h
+- [ ] Add VehicleConfig struct (all tunable params with defaults) to PDCMTypes.h
+- [ ] Add PDCMTiming constants for new rates (vehicle state CAN, battery status, BLE poll)
+- [ ] Add PDCMVoltage::DEEP_SLEEP_MV (11800) and WAKE_VOLTAGE_MV (12400) thresholds
+- [ ] Add HAL interface: CMAC verify/generate via S32K358 HSE (authenticated Key Node / DDM / HMI frames)
+- [ ] Add HAL interface: low-power (enter_standby, configure_wake_gpio, configure_rtc_wake)
+- [ ] Add HAL interface: flash config (read_config, write_config) for tunable parameters
+- [ ] Allocate 1 STANDBY-wake-capable S32K358 pin for Key Node wake line in PDCMConfig_S32K358.h
+
+#### Step 2: BatteryMonitor extensions
+- [ ] Add deep-sleep threshold check: `is_deep_sleep_low()` (below DEEP_SLEEP_MV)
+- [ ] Add sustained-low-voltage timer (must stay below threshold for DEEP_SLEEP_HOLD_MIN)
+- [ ] Add `voltage_recovered()` check (above WAKE_VOLTAGE_MV)
+- [ ] Remove hardcoded 12600mV placeholder in S32K358 path (implement real ADC read)
+
+#### Step 3: VehicleState module — core state machine
+- [ ] Create VehicleState.h — public API: init(), update(), state(), auth_level(), is_start_authorized()
+- [ ] Create VehicleState.cpp — 7-state machine (DEEP_SLEEP → LISTENING → AUTHENTICATED → ACCESSORY → RUN → CRANKING → SHUTDOWN)
+- [ ] Implement LISTENING → AUTHENTICATED transition (BLE wake GPIO interrupt)
+- [ ] Implement AUTHENTICATED → ACCESSORY transition (door open from DDM CAN or button press)
+- [ ] Implement ACCESSORY → RUN transition (button press + brake)
+- [ ] Implement RUN → CRANKING transition (button press + brake, momentary with timeout)
+- [ ] Implement any → SHUTDOWN transition (long press or normal off)
+- [ ] Implement SHUTDOWN sequence (send 0x358, wait for HMI ACK 0x415, timeout, → LISTENING)
+- [ ] Implement LISTENING → DEEP_SLEEP transition (sustained low voltage timer)
+- [ ] Implement DEEP_SLEEP → LISTENING transition (voltage recovery or RTC periodic check)
+- [ ] Implement AUTHENTICATED → LISTENING timeout (AUTH_TIMEOUT_S, no action taken)
+- [ ] Implement ACCESSORY → SHUTDOWN timeout (ACC_TIMEOUT_MIN, prevent dead battery)
+
+#### Step 4: Key Node CAN protocol (ADR-015)
+- [ ] Define Key Node ↔ PDCM CAN FD protocol (commands, responses, auth events) — CMAC + freshness on auth frames
+- [ ] Implement BLE message parser in VehicleState (parse auth complete, RSSI, device ID)
+- [ ] Implement BLE command sender (start scan, stop scan, pair device, unpair)
+- [ ] Handle BLE module not responding (fault, fallback to NFC/PIN only)
+
+#### Step 5: Config-over-CAN
+- [ ] Implement config flash storage (read defaults → override from flash on boot)
+- [ ] Implement 0x35D Config Update CAN handler (param_id + value → validate → store → apply)
+- [ ] Implement config read-back CAN response (tuning app can query current values)
+- [ ] Define all 12 tunable parameter IDs (AUTH_TIMEOUT_S through DEEP_SLEEP_CHECK_MIN)
+
+#### Step 6: Update existing modules to use VehicleState
+- [ ] PowerManager — replace key_position() checks with VehicleState::state() checks
+- [ ] PowerManager — HeadUnit enable controlled by VehicleState (not key switch)
+- [ ] PowerManager — fuel pump prime triggered by RUN entry, not key edge detection
+- [ ] LightController — welcome/goodbye triggered by VehicleState transitions
+- [ ] LoadShedder — add DEEP_SLEEP cascade tier (shed DDM/PDM at critical battery)
+- [ ] CANManager — add 6 new publish functions (0x358–0x35D)
+- [ ] CANManager — add 4 new consume callbacks (0x415, 0x416, 0x417, DDM messages)
+- [ ] CANManager — update publish_power_state() to include vehicle state in payload
+- [ ] main.cpp — add VehicleState to init (Layer 2, after BatteryMonitor) and scheduler
+- [ ] main.cpp — remove Arduino.h include, prepare for bare-metal main()
+
+#### Step 7: Platform submodule updates
+- [ ] Add new CAN IDs to VehicleCAN.h (0x358–0x35D, 0x415–0x417)
+- [ ] Add new message structs to VehicleMessages.h (VehMsgVehicleState, VehMsgBattStatus, etc.)
+- [ ] Add DDM/PDM module IDs and CAN ranges to ModuleIDs.h and BusAllocation.md
+- [ ] Update BusAllocation.md with all new PDCM and HMI messages
+
+#### Step 8: Key Node firmware — CC2744R7-Q1 (separate build, TI SimpleLink SDK)
+- [ ] CC2744R7-Q1 project setup (TI SimpleLink SDK)
+- [ ] BLE scanning + device filtering (whitelist by bonded device)
+- [ ] Challenge-response auth protocol (nonce exchange, ECDSA or AES-CMAC)
+- [ ] RSSI threshold reporting (configurable from PDCM over CAN)
+- [ ] Wake GPIO assertion on auth complete
+- [ ] Low-power scan mode (~15mA target)
+- [ ] CAN command interface (pair, unpair, scan start/stop, status query)
+- [ ] Paired device storage in CC2744 flash, keys in HSM (up to 8 devices)
+
 ### Phase 5 — Prototype Build
-- [ ] Order remaining components (INA180, DRV8876, fuses, connectors)
-- [ ] PCB fabrication
+- [ ] Order remaining components (all parts — none on hand; AEC-qualified per ADR-014)
+- [ ] PCB fabrication (PDCM + Key Node boards)
 - [ ] Component assembly
 - [ ] Power-on smoke test
-- [ ] Individual channel verification (each MOSFET + gate driver)
-- [ ] Current sense calibration (per-channel shunt + amplifier)
+- [ ] Individual channel verification (each PROFET channel + diagnostics)
+- [ ] Current sense calibration (per-channel PROFET kILIS ratio)
+- [ ] Key Node CAN + wake-line test, CMAC verification
+- [ ] BLE pairing and proximity detection bench test
 - [ ] CAN bus integration test with ECM
 
 ### Phase 6 — Firmware Integration
@@ -88,13 +270,26 @@
 - [ ] 4WD bring-up (H-bridge, position sensor calibration)
 - [ ] Current sense calibration and overcurrent threshold tuning
 - [ ] Brake state validation (50ms BOP path latency)
-- [ ] CAN message validation (all 9 published messages)
-- [ ] CAN callback validation (all 6 consumed messages)
-- [ ] Load shedding testing
+- [ ] CAN message validation (all 15 published messages)
+- [ ] CAN callback validation (all 10 consumed messages)
+- [ ] Load shedding testing (including DEEP_SLEEP cascade)
 - [ ] Welcome/goodbye lighting sequence tuning
 - [ ] Fuel pump prime-and-timeout validation
+- [ ] VehicleState full lifecycle test (DEEP_SLEEP → LISTENING → AUTH → ACC → RUN → CRANK → SHUTDOWN → LISTENING)
+- [ ] BLE walk-up-and-drive latency measurement (target: doors unlock before hand on handle)
+- [ ] HeadUnit preemptive boot timing (SC7 resume < 3s, cold boot splash < 5s)
+- [ ] Dead phone NFC backup flow test (NFC tap → door open → PIN → start)
+- [ ] Deep sleep entry/exit test (sustained low voltage → sleep → recovery → wake)
+- [ ] Config-over-CAN test (PC tuning app → change param → verify behavior change)
+- [ ] S32K358 STANDBY wake latency measurement (target: <10ms to full run)
+- [ ] ACC timeout test (30 min sitting in ACC → auto shutdown)
+- [ ] DDM/PDM CAN integration (lock/unlock commands, door ajar, NFC auth)
 
 ### Phase 7 — Production
 - [ ] Environmental testing (-40°C to +85°C)
 - [ ] Production BOM and cost analysis
 - [ ] Vehicle installation
+- [ ] BLE range tuning in-truck (RSSI threshold for reliable unlock distance)
+- [ ] Welcome/goodbye light timing tuning in-truck
+- [ ] Deep sleep threshold tuning (real-world battery drain characterization)
+- [ ] PC tuning app — PDCM config page (all 12 tunable parameters)

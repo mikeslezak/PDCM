@@ -1,17 +1,21 @@
 # PDCM — Claude Code Instructions
 
 ## What This Is
-Full solid-state Power Distribution & Control Module for a 1998 Chevy Silverado custom electronics platform. 46 TC4427A-driven MOSFET channels + 1 DRV8876 H-bridge = 47 switched outputs. Per-channel current sensing, software overcurrent protection, 4-tier load shedding. Push-button start (ADR-011).
+Full solid-state Power Distribution & Control Module for a 1998 Chevy Silverado custom electronics platform. 46 smart high-side switch channels (Infineon PROFET+2, ADR-016) + 1 DRV8876-Q1 H-bridge = 47 switched outputs. Mount-anywhere: −40 to +125 °C (ADR-014). Per-channel current sensing, software overcurrent protection, 4-tier load shedding. Push-button start with BLE phone-as-key authentication (ADR-013).
 
-Passive executor — receives commands and reports states but does not make engine control decisions.
+Vehicle gatekeeper — manages full power lifecycle (DEEP_SLEEP → LISTENING → AUTHENTICATED → ACCESSORY → RUN → CRANKING), BLE proximity auth, module wake/sleep orchestration. Passive executor for engine decisions (never controls ignition timing, fuel, etc.).
 
 ## Architecture
-- **Output topology**: GPIO → TC4427A dual gate driver → 100Ω → IRFZ44N gate, 10kΩ pulldown
-- **Current sensing**: Low-side shunt (10mΩ ×36 + 50mΩ ×10) → INA180A1 (gain 20) → direct ADC (no MUX)
+- **Environmental**: −40 to +125 °C ambient, cold crank to 4.5 V, 18 V sustained, load dump. AEC-Q100/Q101/Q200 parts only (ADR-014). No parts on hand — everything purchased to spec.
+- **Output topology**: High-side — GPIO → Infineon PROFET+2 smart switch (IN/DEN/DSEL) → load → chassis GND (ADR-016)
+- **Current sensing**: PROFET IS pin → direct ADC (no shunts, no INA180)
+- **Logic supply**: TPS55165-Q1 5 V buck-boost (holds through crank) → single +5V logic rail (S32K358 VDD_HV_A/B, VREFH via ferrite). S32K358 V15 from its on-chip SMPS controller (PMV48XPA + PMEG3020EPA + 4.7 µH). No 3.3 V rail.
 - **Switch inputs**: All direct GPIO (no port expanders)
-- **Safety**: 3-layer protection (upstream fuse + firmware stuck-on detection + redundant switching on fire-risk channels)
-- **46+1 channels**: 24 switched + 3 enable + 19 sub-loads (TC4427A) + 1 H-bridge (DRV8876)
+- **Safety**: 3-layer protection (upstream fuse + silicon overcurrent/overtemp + firmware diagnostics; redundant switching on fire-risk channels)
+- **46+1 channels**: 24 switched + 3 enable + 19 sub-loads + 1 H-bridge (DRV8876-Q1)
 - **Zero mechanical relays**
+- **BLE auth**: Separate cab-mounted Key Node (TI CC2744R7-Q1) on CAN FD + wake line; CMAC-authenticated CAN frames (ADR-015)
+- **Vehicle state**: 7-state power lifecycle managed by VehicleState module (ADR-013)
 
 ## MCU
 - **NXP S32K358** (dual CM7 @ 240MHz, AEC-Q100 Grade 1, lockstep, 6× CAN FD, HDQFP-172)
@@ -36,7 +40,7 @@ This repo includes `silverado-platform` as a git submodule at `firmware/platform
 - **Heartbeat**: `0x36F` @ 500ms
 
 ## CAN Contract
-### Publishes (9 messages)
+### Publishes (15 messages)
 | ID | Message | Rate |
 |----|---------|------|
 | 0x350 | Switch States | 100ms |
@@ -47,9 +51,15 @@ This repo includes `silverado-platform` as a git submodule at `firmware/platform
 | 0x355 | 4WD State | 500ms |
 | 0x356 | Brake State | 50ms |
 | 0x357 | Faults | 1000ms |
+| 0x358 | Vehicle State | on-change |
+| 0x359 | Battery Status | 5000ms |
+| 0x35A | Deep Sleep Cmd | on-demand |
+| 0x35B | Lock Command | on-demand |
+| 0x35C | Auth/HMI Trigger | on-demand |
+| 0x35D | Config Update | on-demand |
 | 0x36F | Heartbeat | 500ms |
 
-### Consumes (6 messages)
+### Consumes (10 messages)
 | ID | Source | Message |
 |----|--------|---------|
 | 0x310 | ECM | Drive Mode |
@@ -58,6 +68,10 @@ This repo includes `silverado-platform` as a git submodule at `firmware/platform
 | 0x361 | HMI | Light Command |
 | 0x362 | HMI | 4WD Command |
 | 0x363 | ECM | Relay Command |
+| 0x415 | HMI | Shutdown ACK |
+| 0x416 | HMI | HMI Power State |
+| 0x417 | HMI | PIN Auth |
+| TBD | DDM | NFC Auth + Door Status |
 
 ## Firmware Module Layout
 ```
@@ -71,9 +85,9 @@ firmware/
 │   └── PDCMTypes.h            (enums, structs, timing)
 ├── src/
 │   ├── main.cpp               (init + scheduler)
-│   ├── GateDriver.h/.cpp      (TC4427A output control — all direct GPIO)
-│   ├── CurrentSense.h/.cpp    (shunt current measurement — direct ADC)
-│   ├── HBridge.h/.cpp         (DRV8876 4WD motor)
+│   ├── GateDriver.h/.cpp      (PROFET+2 IN/DEN/DSEL control — all direct GPIO)
+│   ├── CurrentSense.h/.cpp    (PROFET IS-pin current sense — direct ADC)
+│   ├── HBridge.h/.cpp         (DRV8876-Q1 4WD motor)
 │   ├── SwitchInput.h/.cpp     (switch reading + debounce — direct GPIO)
 │   ├── BrakeMonitor.h/.cpp    (dual brake + BOP)
 │   ├── BatteryMonitor.h/.cpp  (voltage monitoring)
@@ -81,9 +95,10 @@ firmware/
 │   ├── PowerManager.h/.cpp    (fuel pump, A/C, horn, wiper, blower, heaters)
 │   ├── FanController.h/.cpp   (PWM fans + CAN timeout failsafe)
 │   ├── FourWDController.h/.cpp(NP246 state machine)
+│   ├── VehicleState.h/.cpp    (7-state power lifecycle + BLE auth — ADR-013)
 │   ├── FaultManager.h/.cpp    (per-channel + system faults)
 │   ├── LoadShedder.h/.cpp     (4-tier voltage shedding)
-│   └── CANManager.h/.cpp      (9 published + 6 consumed messages)
+│   └── CANManager.h/.cpp      (15 published + 10 consumed messages)
 └── platform/                  (silverado-platform submodule)
 ```
 
@@ -94,26 +109,30 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-011).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-016).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
 - Build: CMake + NXP S32 Design Studio
 - Debug: JTAG (PEmicro or Lauterbach)
 - CAN: S32K358 native FlexCAN FD (no external library)
-- H-bridge: TI DRV8876 (4WD encoder motor)
-- Gate driver: TC4427A (×24 ICs, dual channel)
-- MOSFET: IRFZ44N (×~46)
+- H-bridge: TI DRV8876-Q1 (4WD encoder motor)
+- Output switches: Infineon PROFET+2 12 V smart high-side (e.g. BTS7002-1EPP, BTS7008-2EPA) — per-load mapping TBD
+- BLE: separate Key Node, TI CC2744R7-Q1, on CAN FD (phone-as-key, ADR-015)
+- Logic supply: TPS55165-Q1 buck-boost → single +5V rail (no LDO); S32K358 V15 via on-chip SMPS
 - No SPI peripherals (no MCP23S17, no CD74HC4067 — S32K358 has enough pins)
 
 ## Dependencies
 - **Required**: ECM (fan commands, relay commands, heartbeat)
-- **Optional**: HMI (lighting/4WD commands), TCU (transfer case feedback)
+- **Required**: DDM (door unlock/lock actuation, NFC auth, door ajar)
+- **Required**: Key Node (BLE phone-as-key, CAN FD + wake line — ADR-015)
+- **Optional**: HMI (lighting/4WD commands, PIN auth backup), PDM (passenger door), TCU (transfer case feedback)
 
 ## Session Protocol
-**Start**: Read CLAUDE.md → DECISIONS.md → TODO.md → ask what we're working on.
-**End**: Update TODO.md, DECISIONS.md, CLAUDE.md if needed. Commit with meaningful message.
+**Start**: Read CLAUDE.md → DECISIONS.md → TODO.md → SESSION_HANDOFF.md → ask what we're working on.
+**End**: Update TODO.md, SESSION_HANDOFF.md, DECISIONS.md, CLAUDE.md if needed. Commit with meaningful message.
 
 ## Current Phase
 **Phase 2 — Firmware Architecture** (complete)
-**Phase 3 — Hardware Design (S32K358)** (current)
+**Phase 3 — Hardware Design (S32K358)** (complete — KiCad schematic, PCB layout, pin allocation, ERC pass)
+**Phase 3b — EasyEDA Pro Schematic** (current — parallel build for LCSC/JLCPCB fab path)

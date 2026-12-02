@@ -1,0 +1,582 @@
+{
+ "CAN0_TX": {
+  "pin": "PTC3",
+  "pad": 49,
+  "func": "CAN0_TX"
+ },
+ "CAN0_RX": {
+  "pin": "PTC2",
+  "pad": 50,
+  "func": "CAN0_RX"
+ },
+ "JTAG_TMS": {
+  "pin": "PTA4",
+  "pad": 170,
+  "func": "JTAG_TMS/SWD_DIO"
+ },
+ "JTAG_TCK": {
+  "pin": "PTC4",
+  "pad": 166,
+  "func": "JTAG_TCK/SWD_CLK"
+ },
+ "JTAG_TDI": {
+  "pin": "PTC5",
+  "pad": 165,
+  "func": "JTAG_TDI"
+ },
+ "JTAG_TDO": {
+  "pin": "PTA10",
+  "pad": 161,
+  "func": "JTAG_TDO/SWO"
+ },
+ "RESET_B": {
+  "pin": "PTA5",
+  "pad": 167,
+  "func": "RESET_b"
+ },
+ "KEY_WAKE_MCU": {
+  "pin": "PTA25",
+  "pad": 15,
+  "func": "GPIO in + WKPU[34]"
+ },
+ "CAN0_RX_WAKE": {
+  "pin": "PTA30",
+  "pad": 33,
+  "func": "GPIO in + WKPU[37]"
+ },
+ "SW_START_BTN": {
+  "pin": "PTD13",
+  "pad": 41,
+  "func": "GPIO in + WKPU[24]"
+ },
+ "SW_BRAKE_SW1": {
+  "pin": "PTB19",
+  "pad": 43,
+  "func": "GPIO in + WKPU[38]"
+ },
+ "SW_BRAKE_SW2": {
+  "pin": "PTB21",
+  "pad": 45,
+  "func": "GPIO in + WKPU[39]"
+ },
+ "SW_HAZARD": {
+  "pin": "PTB23",
+  "pad": 69,
+  "func": "GPIO in + WKPU[40]"
+ },
+ "SW_HORN": {
+  "pin": "PTB26",
+  "pad": 73,
+  "func": "GPIO in + WKPU[41]"
+ },
+ "SW_FLASH_PASS": {
+  "pin": "PTB28",
+  "pad": 76,
+  "func": "GPIO in + WKPU[42]"
+ },
+ "FAN1_IN": {
+  "pin": "PTC12",
+  "pad": 83,
+  "func": "eMIOS_1_CH[2]_H"
+ },
+ "FAN2_IN": {
+  "pin": "PTC13",
+  "pad": 81,
+  "func": "eMIOS_1_CH[3]_H"
+ },
+ "BLOWER_IN": {
+  "pin": "PTC14",
+  "pad": 71,
+  "func": "eMIOS_1_CH[4]_H"
+ },
+ "FUELPUMP_IN": {
+  "pin": "PTE12",
+  "pad": 29,
+  "func": "eMIOS_1_CH[5]_H"
+ },
+ "LOBEAM_L_IN": {
+  "pin": "PTC28",
+  "pad": 96,
+  "func": "eMIOS_1_CH[7]_H"
+ },
+ "LOBEAM_R_IN": {
+  "pin": "PTC16",
+  "pad": 66,
+  "func": "eMIOS_1_CH[9]_H"
+ },
+ "HIBEAM_L_IN": {
+  "pin": "PTB4",
+  "pad": 48,
+  "func": "eMIOS_1_CH[10]_H"
+ },
+ "HIBEAM_R_IN": {
+  "pin": "PTA28",
+  "pad": 30,
+  "func": "eMIOS_1_CH[11]_H"
+ },
+ "DRL_IN": {
+  "pin": "PTA29",
+  "pad": 32,
+  "func": "eMIOS_1_CH[12]_H"
+ },
+ "INTERIOR_IN": {
+  "pin": "PTD15",
+  "pad": 35,
+  "func": "eMIOS_1_CH[14]_H"
+ },
+ "COURTESY_IN": {
+  "pin": "PTD16",
+  "pad": 34,
+  "func": "eMIOS_1_CH[15]_H"
+ },
+ "SEATHTR_L_IN": {
+  "pin": "PTB20",
+  "pad": 44,
+  "func": "eMIOS_1_CH[16]_X"
+ },
+ "SEATHTR_R_IN": {
+  "pin": "PTB22",
+  "pad": 67,
+  "func": "eMIOS_1_CH[18]_Y"
+ },
+ "HB_IN1": {
+  "pin": "PTB24",
+  "pad": 70,
+  "func": "eMIOS_1_CH[20]_Y"
+ },
+ "HB_IN2": {
+  "pin": "PTB25",
+  "pad": 72,
+  "func": "eMIOS_1_CH[21]_Y"
+ },
+ "START_LED": {
+  "pin": "PTB27",
+  "pad": 75,
+  "func": "eMIOS_1_CH[23]_X"
+ },
+ "PH1_ADC": {
+  "pin": "PTA18",
+  "pad": 1,
+  "func": "ADC2_P0"
+ },
+ "PH2_ADC": {
+  "pin": "PTE16",
+  "pad": 4,
+  "func": "ADC0_P4"
+ },
+ "PH3_ADC": {
+  "pin": "PTA15",
+  "pad": 145,
+  "func": "ADC1_P7"
+ },
+ "PH4_ADC": {
+  "pin": "PTA19",
+  "pad": 2,
+  "func": "ADC2_P1"
+ },
+ "PH5_ADC": {
+  "pin": "PTE15",
+  "pad": 5,
+  "func": "ADC0_P3"
+ },
+ "PH6_ADC": {
+  "pin": "PTE6",
+  "pad": 146,
+  "func": "ADC1_P6"
+ },
+ "PH7_ADC": {
+  "pin": "PTA20",
+  "pad": 3,
+  "func": "ADC2_P2"
+ },
+ "PH8_ADC": {
+  "pin": "PTD1",
+  "pad": 7,
+  "func": "ADC0_P0"
+ },
+ "PH9_ADC": {
+  "pin": "PTE2",
+  "pad": 147,
+  "func": "ADC1_P5"
+ },
+ "PM1_ADC": {
+  "pin": "PTD0",
+  "pad": 8,
+  "func": "ADC0_P1"
+ },
+ "PM2_ADC": {
+  "pin": "PTA14",
+  "pad": 152,
+  "func": "ADC1_P4"
+ },
+ "PM3_ADC": {
+  "pin": "PTE21",
+  "pad": 153,
+  "func": "ADC2_P3"
+ },
+ "PM4_ADC": {
+  "pin": "PTE11",
+  "pad": 9,
+  "func": "ADC0_P6"
+ },
+ "PM5_ADC": {
+  "pin": "PTE22",
+  "pad": 154,
+  "func": "ADC2_P4"
+ },
+ "PM6_ADC": {
+  "pin": "PTA13",
+  "pad": 155,
+  "func": "ADC1_P1"
+ },
+ "PM7_ADC": {
+  "pin": "PTE10",
+  "pad": 10,
+  "func": "ADC0_P5"
+ },
+ "PL1_ADC": {
+  "pin": "PTE23",
+  "pad": 156,
+  "func": "ADC2_P5"
+ },
+ "PL2_ADC": {
+  "pin": "PTA12",
+  "pad": 159,
+  "func": "ADC1_P0"
+ },
+ "PL3_ADC": {
+  "pin": "PTE25",
+  "pad": 158,
+  "func": "ADC2_P7"
+ },
+ "PL4_ADC": {
+  "pin": "PTE1",
+  "pad": 162,
+  "func": "ADC1_P3"
+ },
+ "PL5_ADC": {
+  "pin": "PTA9",
+  "pad": 171,
+  "func": "ADC0_P7"
+ },
+ "PL6_ADC": {
+  "pin": "PTE0",
+  "pad": 163,
+  "func": "ADC1_P2"
+ },
+ "PL7_ADC": {
+  "pin": "PTE26",
+  "pad": 164,
+  "func": "ADC2_P6"
+ },
+ "PL8_ADC": {
+  "pin": "PTA8",
+  "pad": 172,
+  "func": "ADC0_P2"
+ },
+ "PL9_ADC": {
+  "pin": "PTA21",
+  "pad": 6,
+  "func": "ADC2_S12"
+ },
+ "PL10_ADC": {
+  "pin": "PTC25",
+  "pad": 89,
+  "func": "ADC0_S20"
+ },
+ "PL11_ADC": {
+  "pin": "PTB1",
+  "pad": 94,
+  "func": "ADC1_S15"
+ },
+ "PL12_ADC": {
+  "pin": "PTE5",
+  "pad": 12,
+  "func": "ADC2_S8"
+ },
+ "HB_CS_ADC": {
+  "pin": "PTC11",
+  "pad": 90,
+  "func": "ADC0_S17"
+ },
+ "BATT_ADC": {
+  "pin": "PTB0",
+  "pad": 95,
+  "func": "ADC1_S14"
+ },
+ "TC_POS_ADC": {
+  "pin": "PTE4",
+  "pad": 13,
+  "func": "ADC2_S9"
+ },
+ "SW_HIGH_BEAM": {
+  "pin": "PTA24",
+  "pad": 14,
+  "func": "GPIO in"
+ },
+ "SW_WIPER_HI": {
+  "pin": "PTD17",
+  "pad": 31,
+  "func": "GPIO in"
+ },
+ "SW_WIPER_INT": {
+  "pin": "PTA31",
+  "pad": 39,
+  "func": "GPIO in"
+ },
+ "SW_WIPER_LO": {
+  "pin": "PTD14",
+  "pad": 40,
+  "func": "GPIO in"
+ },
+ "SW_WASHER": {
+  "pin": "PTB18",
+  "pad": 42,
+  "func": "GPIO in"
+ },
+ "SW_REVERSE": {
+  "pin": "PTE8",
+  "pad": 46,
+  "func": "GPIO in"
+ },
+ "SW_TURN_L": {
+  "pin": "PTB5",
+  "pad": 47,
+  "func": "GPIO in"
+ },
+ "SW_TURN_R": {
+  "pin": "PTD7",
+  "pad": 51,
+  "func": "GPIO in"
+ },
+ "SW_AC_REQ": {
+  "pin": "PTD6",
+  "pad": 52,
+  "func": "GPIO in"
+ },
+ "HB_NFAULT": {
+  "pin": "PTD5",
+  "pad": 53,
+  "func": "GPIO in"
+ },
+ "PG_5V": {
+  "pin": "PTD12",
+  "pad": 54,
+  "func": "GPIO in"
+ },
+ "SURGE_FLT": {
+  "pin": "PTD11",
+  "pad": 55,
+  "func": "GPIO in"
+ },
+ "LIGHTBAR_IN": {
+  "pin": "PTD10",
+  "pad": 56,
+  "func": "GPIO out"
+ },
+ "ACC_IN": {
+  "pin": "PTC1",
+  "pad": 61,
+  "func": "GPIO out"
+ },
+ "WIPER_IN": {
+  "pin": "PTC0",
+  "pad": 62,
+  "func": "GPIO out"
+ },
+ "HORN_IN": {
+  "pin": "PTD9",
+  "pad": 63,
+  "func": "GPIO out"
+ },
+ "HTR_MASTER_IN": {
+  "pin": "PTD8",
+  "pad": 64,
+  "func": "GPIO out"
+ },
+ "TURN_L_IN": {
+  "pin": "PTC17",
+  "pad": 65,
+  "func": "GPIO out"
+ },
+ "TURN_R_IN": {
+  "pin": "PTC15",
+  "pad": 68,
+  "func": "GPIO out"
+ },
+ "BRAKE_L_IN": {
+  "pin": "PTB3",
+  "pad": 74,
+  "func": "GPIO out"
+ },
+ "BRAKE_R_IN": {
+  "pin": "PTB29",
+  "pad": 80,
+  "func": "GPIO out"
+ },
+ "REVERSE_IN": {
+  "pin": "PTC18",
+  "pad": 82,
+  "func": "GPIO out"
+ },
+ "AC_CLUTCH_IN": {
+  "pin": "PTC19",
+  "pad": 84,
+  "func": "GPIO out"
+ },
+ "FRONT_AXLE_IN": {
+  "pin": "PTC20",
+  "pad": 85,
+  "func": "GPIO out"
+ },
+ "ROCK_LT_IN": {
+  "pin": "PTC21",
+  "pad": 86,
+  "func": "GPIO out"
+ },
+ "BED_LT_IN": {
+  "pin": "PTC27",
+  "pad": 93,
+  "func": "GPIO out"
+ },
+ "PUDDLE_IN": {
+  "pin": "PTC29",
+  "pad": 99,
+  "func": "GPIO out"
+ },
+ "FUT_EXT_IN": {
+  "pin": "PTC30",
+  "pad": 101,
+  "func": "GPIO out"
+ },
+ "AMP1_IN": {
+  "pin": "PTC23",
+  "pad": 87,
+  "func": "GPIO out"
+ },
+ "AMP2_IN": {
+  "pin": "PTC24",
+  "pad": 88,
+  "func": "GPIO out"
+ },
+ "HU_EN_IN": {
+  "pin": "PTC26",
+  "pad": 91,
+  "func": "GPIO out"
+ },
+ "GCM_IN": {
+  "pin": "PTC10",
+  "pad": 92,
+  "func": "GPIO out"
+ },
+ "CAM_FRONT_IN": {
+  "pin": "PTC9",
+  "pad": 97,
+  "func": "GPIO out"
+ },
+ "CAM_REAR_IN": {
+  "pin": "PTC8",
+  "pad": 98,
+  "func": "GPIO out"
+ },
+ "CAM_SIDE_IN": {
+  "pin": "PTA7",
+  "pad": 100,
+  "func": "GPIO out"
+ },
+ "PARK_SENS_IN": {
+  "pin": "PTA6",
+  "pad": 102,
+  "func": "GPIO out"
+ },
+ "RADAR_IN": {
+  "pin": "PTC31",
+  "pad": 103,
+  "func": "GPIO out"
+ },
+ "GPS_CELL_IN": {
+  "pin": "PTE7",
+  "pad": 104,
+  "func": "GPIO out"
+ },
+ "DASHCAM_IN": {
+  "pin": "PTA17",
+  "pad": 109,
+  "func": "GPIO out"
+ },
+ "FUT_MOD_IN": {
+  "pin": "PTB17",
+  "pad": 110,
+  "func": "GPIO out"
+ },
+ "EXP1_IN": {
+  "pin": "PTD20",
+  "pad": 111,
+  "func": "GPIO out"
+ },
+ "EXP2_IN": {
+  "pin": "PTB16",
+  "pad": 112,
+  "func": "GPIO out"
+ },
+ "EXP3_IN": {
+  "pin": "PTB15",
+  "pad": 113,
+  "func": "GPIO out"
+ },
+ "EXP4_IN": {
+  "pin": "PTB14",
+  "pad": 114,
+  "func": "GPIO out"
+ },
+ "EXP5_IN": {
+  "pin": "PTD21",
+  "pad": 115,
+  "func": "GPIO out"
+ },
+ "EXP6_IN": {
+  "pin": "PTB13",
+  "pad": 116,
+  "func": "GPIO out"
+ },
+ "DEN_H": {
+  "pin": "PTB12",
+  "pad": 117,
+  "func": "GPIO out"
+ },
+ "DEN_M": {
+  "pin": "PTD22",
+  "pad": 118,
+  "func": "GPIO out"
+ },
+ "DEN_L": {
+  "pin": "PTD4",
+  "pad": 119,
+  "func": "GPIO out"
+ },
+ "PF_DSEL": {
+  "pin": "PTD3",
+  "pad": 120,
+  "func": "GPIO out"
+ },
+ "HB_NSLEEP": {
+  "pin": "PTD2",
+  "pad": 121,
+  "func": "GPIO out"
+ },
+ "CAN0_STBY": {
+  "pin": "PTD23",
+  "pad": 122,
+  "func": "GPIO out"
+ },
+ "PWR_PS": {
+  "pin": "PTA3",
+  "pad": 123,
+  "func": "GPIO out"
+ },
+ "CAN0_TERM_EN": {
+  "pin": "PTA2",
+  "pad": 124,
+  "func": "GPIO out"
+ }
+}

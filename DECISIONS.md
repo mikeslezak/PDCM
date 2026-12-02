@@ -7,7 +7,7 @@ All significant technical decisions are logged here in ADR format.
 ## ADR-001: Full Discrete Solid-State Power Distribution
 
 **Date**: 2026-03-11
-**Status**: Accepted
+**Status**: Superseded by ADR-016 (2026-12-01) — "zero mechanical relays" and solid-state intent retained; discrete low-side TC4427A + IRFZ44N topology replaced by smart high-side switches
 
 All 47 output channels use TC4427A dual gate driver + N-channel MOSFET. Same proven circuit topology as ECM (ADR-025): GPIO → TC4427A → 100Ω gate resistor → MOSFET gate, 10kΩ pulldown to GND.
 
@@ -23,7 +23,8 @@ All 47 output channels use TC4427A dual gate driver + N-channel MOSFET. Same pro
 - Mechanical relays have limited cycle life, arc, corrode contacts, and fail mechanically
 - Solid-state is silent, instant, PWM-capable, and infinitely cycleable
 - TC4427A is AEC-Q100, automotive-grade, proven in ECM gate driver circuits
-- 50× TC4427A already on hand
+- Must be ordered as the V-grade part (TC4427AVOA, −40 to +125 °C) per ADR-014 — E-grade (−40 to +85 °C) is not acceptable
+- *(Correction 2026-12-01: no TC4427A parts are on hand — all components are to be purchased. Discrete topology is re-opened for review under ADR-014.)*
 
 ---
 
@@ -42,11 +43,10 @@ All 47 output channels use TC4427A dual gate driver + N-channel MOSFET. Same pro
 **Decision:**
 - Build directly on S32K358 from day one — no Teensy 4.1 prototype phase
 - S32K358 is the only target MCU for PDCM
-- 50× S32K358 already on hand
+- *(Correction 2026-12-01: no S32K358 parts are on hand — to be purchased. The S32K358GHT1MPCST is AEC-Q100 Grade 1, −40 to +125 °C, and meets ADR-014 as-is.)*
 - Teensy HAL retained in repo for reference/testing but is not the build target
 
 **Rationale:**
-- 50 chips on hand — no reason to prototype on a different MCU and port later
 - Skipping Teensy eliminates an entire prototype→port cycle
 - S32K358 has enough GPIO and ADC channels to remove all SPI peripherals (MCP23S17, CD74HC4067) — drastically simpler hardware
 - AEC-Q100 Grade 1 automotive qualification
@@ -142,7 +142,7 @@ Channels are **generic pools** — any channel of the right shunt size can drive
 
 **Date**: 2026-03-11
 **Updated**: 2026-03-12
-**Status**: Accepted
+**Status**: Partially superseded by ADR-016 — per-channel sensing, direct ADC, and open-load/stuck-on/overcurrent detection retained; shunt + INA180 hardware replaced by PROFET IS (current-sense) pin
 
 Low-side shunt resistor on every output channel. Two shunt sizes (see ADR-010):
 - **10mΩ × 36 channels** — heavy loads (1–16A measurement range)
@@ -169,6 +169,8 @@ Low-side shunt resistor on every output channel. Two shunt sizes (see ADR-010):
 Every output channel has a fuse UPSTREAM of the MOSFET (PTC resettable or blade fuse). Protects against MOSFET fails-short: if MOSFET dies shorted, fuse limits current and prevents fire.
 
 Circuit: `12V → [fuse] → load → MOSFET drain → source → [shunt] → GND`
+
+*(Updated 2026-12-01 by ADR-016 — **digital fuse**: Layer 1 is now the PROFET+2 itself (silicon overcurrent trip + overtemperature shutdown per channel, µs response) plus a firmware **software fuse** per channel (I²t trip curve configured per load via config-over-CAN, measured on the IS current-sense line). No per-channel physical fuses. Physical fuses remain only where silicon can't protect the board: main PDCM battery feed (external, at the battery), F1 logic supply (2 A), F2 DRV8876 VM (5 A — guards against a motor-driver VM-GND failure). Residual double fault (switch fails short AND its wire shorts to chassis) is covered for the fire-risk loads by Layer 3 (seat-heater master switch; fuel pump ECM cutoff) and flagged by Layer 2 stuck-on detection. Layers 2 and 3 unchanged.)*
 
 ### Layer 2 — Firmware stuck-on detection
 If current sense reads >0 when output is commanded OFF → "stuck-on" fault. Log fault, report on CAN (0x357), alert via HeadUnit.
@@ -295,7 +297,6 @@ Skip the Teensy 4.1 prototype phase entirely. Build PDCM hardware directly aroun
 - Build system: CMake + NXP RTD SDK replaces PlatformIO
 
 **Rationale:**
-- 50× S32K358 already on hand — no cost barrier
 - Prototyping on Teensy then porting wastes a full development cycle
 - The hardware is dramatically simpler on S32K358 (fewer ICs, no SPI bus)
 - Firmware is HAL-abstracted — modules don't care which MCU runs them
@@ -305,7 +306,7 @@ Skip the Teensy 4.1 prototype phase entirely. Build PDCM hardware directly aroun
 ## ADR-010: Universal Output Circuit — Two Shunt Sizes
 
 **Date**: 2026-03-12
-**Status**: Accepted
+**Status**: Superseded by ADR-016 (2026-12-01) — "generic channel pools" philosophy retained; shunt tiers replaced by PROFET current-rating tiers
 
 All 46 TC4427A output circuits are identical: GPIO → TC4427A → 100Ω → IRFZ44N gate (10kΩ pulldown), low-side shunt → INA180A1 (gain 20) → ADC. The **only** variable is the shunt resistor value.
 
@@ -324,7 +325,7 @@ All 46 TC4427A output circuits are identical: GPIO → TC4427A → 100Ω → IRF
 **Channel philosophy:**
 - Channels are **generic pools** — any channel of the right shunt size can drive any matching load
 - Load-to-channel assignment happens at install time (firmware config + fuse selection)
-- Fuse in holder provides hard current limit, firmware provides soft protection
+- ~~Fuse in holder provides hard current limit~~ → superseded 2026-12-01: PROFET silicon trip + per-channel firmware software fuse (I²t curve set at install time via config-over-CAN) — see ADR-005/016
 - If more channels of a size are needed → build an expansion board (same circuit)
 
 **Door motors (windows, locks, mirrors):**
@@ -384,7 +385,7 @@ Replace key ignition switch with push-button start. PDCM reads a simple momentar
 ## ADR-012: Deutsch Connector Selection — Physical Routing Groups
 
 **Date**: 2026-03-13
-**Status**: Accepted
+**Status**: Superseded by ADR-018 (2026-12-01) — TE Deutsch Autosport (AS) circular connectors
 
 **Decision:**
 13 Deutsch automotive connectors grouped by truck routing zone, not by channel number. Three connector series matched to wire gauge requirements.
@@ -414,6 +415,7 @@ Replace key ignition switch with push-button start. PDCM reads a simple momentar
 **Key design decisions:**
 - **J10 brake switches isolated**: 50ms BOP path gets its own connector with per-switch dedicated GND returns. Eliminates ground-loop noise on safety-critical brake sensing.
 - **One wire per load**: Low-side switching means each connector pin carries the MOSFET drain only. Load +12V comes from upstream fuse panel, not from PDCM connectors.
+  - *(Updated 2026-12-01 by ADR-016: with high-side switching each output pin carries switched +12V and loads return to local chassis ground. Pin current ratings and J1 battery feed must be re-checked — PDCM now sources load current rather than sinking it.)*
 - **17 spare pins**: Distributed across connectors for future expansion without new harness runs.
 - **94 total pins**: 66 signals + 9 GND + 2 power + 17 spare.
 
@@ -422,3 +424,258 @@ Replace key ignition switch with push-button start. PDCM reads a simple momentar
 - Deutsch DT/DTM/HD are the automotive industry standard — IP67 sealed, vibration-rated, field-serviceable with crimped contacts.
 - Matching connector series to wire gauge eliminates reducers and oversized pins.
 - Spare pins on each connector allow adding loads to a zone without running new harness branches.
+
+---
+
+## ADR-013: Integrated Vehicle Power State Machine & BLE Authentication
+
+**Date**: 2026-03-25
+**Status**: Accepted
+**Supersedes**: ADR-011 auth hierarchy (previously "auth handled by HeadUnit, NOT by PDCM")
+
+**Decision:**
+PDCM becomes the vehicle's central gatekeeper — managing a 7-state power lifecycle (DEEP_SLEEP → LISTENING → AUTHENTICATED → ACCESSORY → RUN → CRANKING → SHUTDOWN), handling BLE proximity authentication, coordinating module wake/sleep, and orchestrating HeadUnit preemptive boot for seamless walk-up-and-drive UX.
+
+**Key changes from ADR-011:**
+- Authentication moved FROM HeadUnit TO PDCM (HeadUnit may be off/suspended when auth is needed)
+- BLE phone-as-key is primary auth (ESP32-C3 module on PDCM board, UART to S32K358)
+- NFC card at door handle is secondary auth (reader on DDM, CAN message to PDCM)
+- HeadUnit PIN is tertiary/backup only (dead phone scenario)
+- HeadUnit boots preemptively on BLE auth (before button press) for instant-feel UX
+- All timing/threshold parameters stored in flash, tunable via CAN from PC tuning app
+
+**New hardware on PDCM:**
+- ~~ESP32-C3-MINI-1 (BLE) — UART + 1 wake GPIO to S32K358 (~15mA scanning)~~
+- *(Superseded 2026-12-01 by ADR-015: BLE moves to a separate cab-mounted Key Node on CAN FD. PDCM keeps 1 wake input from the Key Node. State machine, auth hierarchy and config-over-CAN unchanged.)*
+
+**New firmware module:**
+- `VehicleState.h/.cpp` — central state machine, replaces key-position logic in PowerManager
+
+**New CAN messages:**
+- 0x358: Vehicle State (on-change)
+- 0x359: Battery Status (5000ms)
+- 0x35A: Deep Sleep Command (on-demand)
+- 0x35B: Lock Command (on-demand)
+- 0x35C: Auth/HMI Trigger (on-demand)
+- 0x35D: Config Update (on-demand)
+- Consumes: 0x415 (HMI Shutdown ACK), 0x416 (HMI Power State), 0x417 (HMI PIN Auth), DDM NFC/door messages
+
+**Config-over-CAN:**
+All UX-affecting parameters (auth timeout, splash trigger, BLE RSSI threshold, deep sleep voltage, etc.) are tunable via 0x35D config messages from a PC tuning app. State machine logic stays in firmware for reliability. Two tuning paths: direct USB-to-CAN adapter, or WiFi through HeadUnit bridge.
+
+**Rationale:**
+- PDCM is the only module guaranteed to be awake (or wake-able) when the driver approaches — it must own auth
+- HeadUnit in SC7 suspend or powered off cannot do BLE scanning
+- State machine in firmware = rock-solid reliability, never dependent on Linux uptime
+- DDM/PDM stay powered in LISTENING state for instant door unlock response
+- Configurable parameters let UX be tuned in the truck without reflashing firmware
+- Design target: better than OEM — zero perceptible lag from approach to engine start
+
+**Full design:** `docs/plans/2026-03-25-vehicle-state-design.md`
+
+---
+
+## ADR-014: Environmental Qualification — Mount-Anywhere, AEC Grade 1
+
+**Date**: 2026-12-01
+**Status**: Accepted — open items resolved 2026-12-01 (BLE → ADR-015, output stage → ADR-016, logic supply → below)
+
+**Decision:**
+The PDCM is designed to be mountable anywhere on the vehicle (cabin, firewall, engine bay), and operated in Canadian climate. Initial install is in the cab, but the design target is the engine-bay worst case.
+
+**Requirements:**
+- **Ambient operating range: −40 °C to +125 °C** (AEC-Q100 Grade 1 for ICs, AEC-Q101 for discretes, AEC-Q200 for passives — preferred wherever a qualified part exists)
+- **Cold crank:** logic stays alive and outputs stay fully enhanced down to 4.5 V battery (ISO 16750-2 starting profile). PDCM drives the starter — it must not reset mid-crank.
+- **Sustained overvoltage:** operate through 18 V continuous (failed alternator regulator). 24 V jump start is **out of scope** — owner decision, 12 V-only vehicle.
+- **Load dump (revised 2026-12-01):** PDCM is designed to **ISO 16750-2 Test B (centrally clamped, Us* ≤ 35 V, 400 ms)** plus ISO 7637-2 pulses 1/2a/3a/3b. Test A (unclamped, up to ~101 V) is handled at **vehicle level**: fit a load-dump-protected alternator (avalanche rectifiers / protected regulator) or one central SM8S-class suppressor at the alternator B+. Why: no board-level part can absorb an unclamped dump (tens of joules) while also staying off at the 18 V failed-regulator condition — this is the standard OEM split (module = Test B, vehicle = central clamp). Action: verify what the truck's alternator has.
+- No part is acceptable on the basis of being "on hand" — **no parts are on hand; everything is purchased to this spec**
+
+**Component audit (2026-12-01):**
+
+| Part | Status | Action |
+|---|---|---|
+| S32K358GHT1MPCST | ✅ Grade 1, −40/+125 °C | None |
+| MCP2562FD-E/SN | ✅ −40/+125 °C | None (H-grade to +150 °C available) |
+| DRV8876 | ✅ −40/+125 °C | Use DRV8876-Q1 (AEC-Q100) |
+| INA180A1 | ✅ −40/+125 °C | Use INA180A1-Q1 (AEC-Q100) |
+| TC4427A | ⚠️ grade-dependent | Must be **TC4427AVOA** (V = −40/+125 °C). E-grade rejected. |
+| 16 MHz crystal (Citizen C326538, HC-49) | ❌ consumer (sibling part −10/+60 °C) | Replace with AEC-Q200 crystal, −40/+125 °C |
+| ESP32-C3-MINI-1 | ❌ max +85 °C (N4) / +105 °C (H4X), not AEC | Replace — see Open Item 1 |
+| Aluminum electrolytics (100µ/25V, 220µ/10V, 100µ, 10µ) | ❌ ESR rises ~10× at −40 °C → regulator instability | AEC-Q200 polymer or −55/+125 °C hybrid polymer |
+| MLCCs (100n, 10µ, 22µ) | ⚠️ dielectric unspecified | X7R minimum (X8R near hot spots); C0G for crystal load caps. No X5R/Y5V. |
+| AMS1117-3.3 / LM2596S-5 | ⚠️ not AEC, clone-dependent, fail cold-crank | Replace with AEC-Q100 regulators — see Open Item 2 |
+| IRFZ44N | ⚠️ not AEC-Q101, standard-level gate, 17.5 mΩ | Replace — see Open Item 3 |
+| IRF9540N (RPP) | ⚠️ not AEC-Q101 | Replace with AEC-Q101 P-FET or ideal-diode controller |
+| SMBJ16A (input TVS) | ❌ breakdown 17.8 V — conducts and overheats on an 18 V failed-regulator condition | **Replaced (2026-12-01):** VBAT bus TVS = Vishay SMCJ33CAHE3_A/I (1500 W, **bidirectional** so reverse battery doesn't short through it, AEC-Q101, V_BR ≥ 36.7 V → stays off at Test B 35 V, clamps ISO 7637 pulses ≤ ~53 V). |
+| Logic-supply front end | — | **Added (2026-12-01):** 2 A fuse (Littelfuse 0885002.DR) → 60 V Schottky NRVBS260T3G (reverse battery) → **LTC4380HMS-2#WPBF surge stopper** (AEC-Q100) + IPD50N10S3L-16 (100 V logic-level, AEC-Q101): SEL=GND → 31.5 V gate clamp → VIN_PROT ≤ ~27 V into the TPS55165-Q1 (36 V max). R_SNS 33 mΩ (≈1.5 A limit), R_DRN 100 k, C_TMR 2.2 µF → rides through ~770 ms at Test B, trips in ~28 ms on a short. VCC fed 20 k / 2.2 µF 100 V → rides through a 3 V / 40 ms crank (ADI datasheet Fig. 4). |
+| 2512 shunts | ⚠️ power derating above 70 °C | Metal-strip AEC-Q200, sized at 125 °C derated power |
+| PTC fuses (if used) | ❌ hold current ~1.5× at −40 °C, ~0.5× at +85 °C | Blade fuses (ATO/mini) |
+| 1812 "10A" input fuse | ❌ no such 1812 part | Re-specify |
+| Thick-film resistors, SS54, PESD3V3, Deutsch connectors | ✅ −55/+125 °C or better | AEC-Q200/Q101 variants at BOM time |
+
+**Resolutions (2026-12-01):**
+1. BLE → **ADR-015** (cab-mounted Key Node, CC2744R7-Q1, CAN FD)
+2. Logic supply → **TPS55165-Q1** (TI, AEC-Q100 Grade 1, 2–36 V in, 5 V buck-boost; 1 A normal, ~0.4 A guaranteed during crank). Replaces LM2596S-5 + AMS1117-3.3.
+   - **Refined 2026-12-01 — single 5 V logic rail, no 3.3 V LDO.** NXP S32K3 HW Design Guidelines Rev E2 (Fig. 1/5) explicitly supports VDD_HV_A = VDD_HV_B = VREFH = 5.0 V. Removes a part, removes LDO dropout from the crank path, gives 5 V I/O noise margin. VREFH fed from +5V through an AEC-Q200 ferrite (BLM18AG601SH1D) + 1 µF + 100 nF.
+   - **S32K358 V15 (1.5 V core) generated by the on-chip SMPS controller** (PMOS_CTRL/VDD_DCDC, datasheet Fig. 25/32): PMOS PMV48XPA (NXP-recommended, AEC-Q101), Schottky PMEG3020EPA (30 V/2 A, AEC-Q101), inductor Coilcraft XGL4030-472MEC (4.7 µH, AEC-Q200 Grade 1), 22 µF X7R in/out. **Why not the NPN-ballast option:** V15 draws up to ~0.6 A at 125 °C (datasheet RUN max) — a linear ballast would dissipate ~1 W and push the 5 V load over the TPS55165-Q1's 0.4 A crank limit; the SMPS draws ~0.2 A from 5 V at the same load. VRC_CTRL (pad 11) is NC in SMPS mode — do not allocate PTE13.
+   - Crank budget (worst case, 125 °C): V15 SMPS ~0.21 A + S32K358 I/O/analog ~0.02 A + MCP2562FD ~0.07 A + misc ~0.02 A ≈ 0.32 A < 0.4 A. Verify on hardware.
+3. Output stage → **ADR-016** (Infineon PROFET+2 smart high-side switches)
+
+**Open items (original text, retained for history):**
+1. **BLE radio** — No Grade 1 BLE silicon exists. Best automotive parts (TI CC274xR-Q1) are AEC-Q100 Grade 2. Additionally, a BLE antenna inside an engine-bay box behind the firewall would have poor range to a phone approaching the cab. Leading option: move BLE off the PDCM onto a small cab-mounted "key node" (CC2744R7-Q1 has native CAN-FD), waking the PDCM via CAN wake or a dedicated wake line. Supersedes the "ESP32-C3 on PDCM board" hardware line in ADR-013 once decided.
+2. **Logic supply** — Must hold 3.3 V/5 V through a 4.5 V crank and survive 18 V sustained + load dump: AEC-Q100 buck-boost or wide-input buck + hold-up, replacing LM2596 + AMS1117.
+3. **Output stage** — With no parts on hand, ADR-001's discrete TC4427A + IRFZ44N + shunt + INA180 choice is re-opened. Options: (a) keep discrete topology with AEC-Q101 logic-level SMD MOSFETs (low single-digit mΩ, fixes cold-crank enhancement and heat), or (b) automotive smart high-side switches (e.g. Infineon PROFET) with integrated current sense, overcurrent and thermal shutdown.
+
+**Also noted:** phones commonly shut down near −20 °C. NFC (DDM) and HeadUnit PIN are routine winter paths, not rare fallbacks — the backup auth flow must be fast.
+
+**Rationale:**
+- Mount location may change over the life of the build; designing to the engine-bay worst case once avoids a second board revision
+- Canadian winters regularly reach −40 °C; cold crank, stiff electrolytics and consumer crystals are the classic no-start failures
+- PDCM controls the starter and fuel pump — a brownout during crank is a functional failure, not a nuisance
+
+---
+
+## ADR-015: BLE Key Node — Off-Board, Cab-Mounted, CAN FD
+
+**Date**: 2026-12-01
+**Status**: Accepted
+**Supersedes**: ADR-013 hardware line "ESP32-C3-MINI-1 on PDCM board"
+
+**Decision:**
+BLE phone-as-key moves off the PDCM onto a small dedicated **Key Node** mounted in the cab. MCU/radio: **TI CC2744R7-Q1** (AEC-Q100, Tj −40 to +125 °C, Bluetooth LE 6.0, integrated CAN-FD controller, HSM, 864 KB flash, VQFN-40). Key Node talks to PDCM over vehicle CAN FD and asserts a dedicated wake line to the PDCM.
+
+**Why:**
+- No Grade 1 BLE silicon exists — BLE cannot meet ADR-014 if it lives on a mount-anywhere board
+- A BLE antenna inside a sealed box in the engine bay / behind the firewall has poor range to a phone approaching the cab. The radio belongs where the phone is.
+- Production vehicles use the same split: key/access radio as a separate cabin module
+- CC2744R7-Q1 is purpose-built for Phone-as-a-Key (TI digital key / PEPS target), automotive-qualified, and has native CAN-FD — no UART bridge, no extra transceiver logic
+- Removes ESP32-C3 (consumer, max +85/105 °C) entirely
+
+**Interface:**
+- **CAN FD** (vehicle bus): auth events, RSSI, paired-device management, config — Key Node gets its own module ID and CAN range in silverado-platform
+- **Wake line** (dedicated wire, **active-low open-drain** — corrected 2026-12-01): PDCM supplies the 10 k pull-up to +5V (plus ESD, 10 k series, 100 nF filter) into a WKPU-capable S32K358 pad (PTA25, WKPU[34]); the Key Node only needs an open-drain transistor to pull it to ground on authenticated phone detection. No logic-level matching between modules.
+- **CAN wake:** CAN0_RX is also routed to a second WKPU pad (PTA30, WKPU[37]) because PTC2 cannot wake the MCU from STANDBY — needed for DDM NFC auth arriving over CAN while PDCM sleeps
+- **Power:** Key Node is always-on from battery (fused), own Grade 1 regulator; target ≤ 15 mA average while scanning
+
+**Security (non-negotiable):**
+The CAN bus is physically reachable. An unauthenticated "auth OK" frame would let anyone with a CAN tap unlock and start the truck. All Key Node → PDCM auth/lock/start-relevant messages carry an **AES-128 CMAC + monotonic freshness counter** (SecOC-style), keyed per-vehicle, verified in the S32K358 HSE. Key provisioning happens once at pairing/build time. Same scheme applies to DDM NFC auth and HMI PIN auth (0x417) messages.
+
+**Firmware impact:**
+- ADR-013 state machine, auth hierarchy and config-over-CAN unchanged
+- Phase 4b Step 4 (ESP32 UART protocol) → Key Node CAN protocol
+- Phase 4b Step 8 (ESP32-C3 firmware) → CC2744R7-Q1 firmware (TI SimpleLink SDK)
+- HAL: UART for BLE no longer needed; add CMAC verify via HSE
+- S32K358 pins: 1 wake input (was 3: UART TX/RX + wake)
+
+---
+
+## ADR-016: Output Stage — Smart High-Side Switches (Infineon PROFET+2)
+
+**Date**: 2026-12-01
+**Status**: Accepted — part-per-channel mapping pending
+**Supersedes**: ADR-001 (discrete topology), ADR-010 (shunt tiers); partially ADR-004, ADR-005, ADR-012 (see notes on those ADRs)
+
+**Decision:**
+Replace the per-channel discrete chain (GPIO → TC4427A → IRFZ44N, low-side, shunt → INA180) with **Infineon PROFET+2 12 V smart high-side switches**. The family is AEC-Q100 Grade 1 (some parts Grade 0) — confirm per part number in its datasheet. Each switch provides: integrated N-channel power stage with charge pump, analog current sense (IS pin, ≤4% at nominal), overcurrent limit, overtemperature shutdown, open-load and short-to-battery diagnostics.
+
+Example parts (sizing to be finalized per load):
+- BTS7002-1EPP — 1 ch, 2.6 mΩ, 21 A nominal — fans, light bar, blower, fuel pump class
+- BTS7008-2EPA — 2 ch, ~8–9 mΩ, 7.5 A nominal — lighting, heaters, modules, expansion
+
+DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
+
+**Why (in order of weight):**
+1. **Wiring-fault safety.** With low-side switching, a load's feed wire is permanently at +12 V and the PDCM switches ground. If the wire between the load and the PDCM chafes against the frame, the load turns ON and the PDCM cannot turn it off — and no fuse blows because the load itself limits the current (fuel pump runs with the engine off; lights stay on and flatten the battery). With high-side switching, a chafed output wire is a dead short that the PROFET detects and latches off in microseconds. This is why OEM body controllers switch high-side.
+2. **Meets ADR-014 natively.** Grade 1 silicon with integrated protection. Discrete path required AEC-Q101 MOSFET + V-grade TC4427A + AEC-Q200 shunt + INA180-Q1 per channel to get there.
+3. **Cold crank.** The internal charge pump keeps the switch fully enhanced at low battery voltage; the discrete TC4427A path dropped the gate drive to battery voltage during crank.
+4. **Part count.** ~46 × (driver ½ + MOSFET + shunt + amp + 2 resistors) → roughly 25–35 switch ICs. Fewer solder joints, fewer failure points, smaller board.
+5. **Hardware protection independent of firmware.** Overcurrent/overtemp shutdown happens in silicon even if the MCU is hung — firmware overcurrent (ADR-004) becomes a second layer, not the only one.
+
+**What stays the same:**
+- Zero mechanical relays, generic channel pools, per-channel current sense into direct ADC (IS pin → ADC), firmware open-load / stuck-on / overcurrent detection, 4-tier load shedding, upstream fuse per channel (ADR-005 Layer 1), seat heater redundant series switch (ADR-005 Layer 3)
+
+**Implemented 2026-12-01 (EasyEDA PDCM Rev B, sheets Out-High / Out-Med / Out-Low-A / Out-Low-B):**
+
+| Tier | Part (LCSC) | Devices | Channels |
+|---|---|---|---|
+| High | BTS7002-1EPP, 1×21 A (C534824) | PH1–PH9 (U6–U14) | FAN1, FAN2, BLOWER, LIGHTBAR, FUELPUMP, ACC, WIPER, HORN, HTR_MASTER |
+| Medium | BTS7008-2EPA, 2×7.5 A (C534830) | PM1–PM7 (U15–U21) | LOBEAM_L/R, HIBEAM_L/R, TURN_L/R, BRAKE_L/R, REVERSE/AC_CLUTCH, FRONT_AXLE/ROCK_LT, SEATHTR_L/R |
+| Low | BTS7040-2EPA, 2×3.5 A (C534839) | PL1–PL12 (U22–U33) | DRL/INTERIOR, COURTESY/BED_LT, PUDDLE/FUT_EXT, AMP1/AMP2, HU_EN/GCM, CAM_FRONT/CAM_REAR, CAM_SIDE/PARK_SENS, RADAR/GPS_CELL, DASHCAM/FUT_MOD, EXP1–EXP6 |
+
+- 46 loads + HTR_MASTER = 47 switches (+ DRV8876-Q1 H-bridge). **Seat-heater redundancy (ADR-005 L3):** HTR_MASTER output (via its fuse) is the VS supply (`VS_SEATHTR`) of PM7 — either device failing short still leaves one way to cut the heaters.
+- Per-device network per Infineon datasheet Ch. 10: 4.7 kΩ on every IN/DEN/DSEL (loss-of-ground), RGND 47 Ω, CVS 100 nF, CVSGND 47 nF, COUT 10 nF per output, IS → RSENSE 1.2 kΩ → RIS_PROT 4.7 kΩ → 6.8 V zener (SZMM3Z6V8T1G) → RADC 4.7 kΩ → 220 pF → MCU ADC. k_ILIS ≈ 5450 → 1.65 V at 7.5 A.
+- Control: DEN in 3 groups (DEN_H/DEN_M/DEN_L), one shared DSEL (PF_DSEL), one IN per channel, one dedicated ADC per device (28). DEN low + IN low = 0.6 µA sleep.
+- ~~Per-channel output fuse holders~~ — **removed 2026-12-01** (owner: "we're using the digital-fuse parts"). Outputs go PROFET OUT → 10 nF → connector. Install-time per-load protection is the firmware software fuse (ADR-005).
+- PROFET+2 limits: VS 28 V static, VBAT(LD) 35 V (Test B), 3.1 V crank operation; tON/tOFF ≈ 60/50 µs → PWM channels run 100–200 Hz.
+
+**Open items:**
+- **PWM on high-current motor channels.** PROFET switching losses limit practical PWM frequency (typically low hundreds of Hz). Confirm from datasheet that cooling fans / blower are acceptable at that frequency (audible whine, thermal). If not, those few channels get a dedicated automotive high-side gate driver + AEC-Q101 MOSFET exception — documented, not ad hoc.
+- **Per-load part mapping** and thermal budget at 125 °C ambient
+- **Connector re-check (ADR-012):** pins now carry switched +12 V; loads return to local chassis ground
+- **Firmware:** GateDriver → simple IN/DEN control; CurrentSense → IS-pin ratio (kILIS) scaling + DSEL mux on multi-channel parts + fault-current level detection
+- **Pin allocation:** each PROFET needs IN per channel, DEN (diag enable) and IS (→ ADC) per chip, DSEL on 2-ch parts — re-run allocator
+
+---
+
+## ADR-017: Multi-Module Daisy Chain, Master/Slave PDCMs, Role Set in Configuration
+
+**Date**: 2026-12-01
+**Status**: Accepted (hardware implemented on PDCM Rev B; protocol + platform work open)
+
+**Requirement (owner):** Multiple PDCMs — and every other module on the platform — must be daisy-chainable with any module at any position in the chain. One PDCM is the master; any others are slaves. Role/position must be **set in programming**, not by hardware straps, for every module type.
+
+**Decision:**
+1. **CAN FD bus is a physical daisy chain.** Every module has CAN IN + CAN OUT (pass-through on the PCB, transceiver stub < 30 mm). Same connector pinout on all platform modules.
+2. **Software-switchable split termination on every module.** CANH/CANL → 60.4 Ω → automotive photorelay (Toshiba TLX9185A, 80 V, AEC-Q101) → split node → 4.7 nF → GND; one relay per leg so an unterminated node stays symmetric. MCU GPIO `CAN0_TERM_EN` (PTA2, pad 124) drives both relay LEDs via 2N7002KQBZ. **Default at power-up: unterminated**; firmware enables it when the module's config says it is a bus end. Only the two physical end modules terminate.
+3. **Role and instance live in flash config**, set from the PC tuning app over CAN (extends ADR-013 config-over-CAN): `role` (master | slave), `instance` (0..7), `bus_end` (termination on/off). Identical hardware for every PDCM — no straps, no harness coding.
+4. **Commissioning by unique ID.** An unconfigured module stays silent except for a commissioning frame carrying its S32K358 128-bit UID; the tuning app addresses it by UID to assign role/instance/termination (address-claim style, like CANopen LSS). Prevents two fresh modules colliding on the same IDs.
+5. **Master/slave split:** master PDCM runs VehicleState (ADR-013), auth, load shedding and the Key Node interface; slave PDCMs are output/input expanders that execute master commands and report switch inputs, currents and faults. Same firmware image, behaviour selected by `role`.
+6. **Wake:** slaves wake on CAN traffic (CAN0_RX is routed to a WKPU pad — PTA30). Only the master needs the Key Node wake line.
+7. **CAN ID plan:** each instance needs its own ID block. Instance 0 (master) keeps PDCM 0x350–0x36F; slave instances get separate blocks — to be allocated in `silverado-platform` BusAllocation.md along with the same scheme for every other module type.
+
+**Why:** Fixed on-board termination only works when the module's position is known at build time. A harness termination plug works but makes position a wiring decision; the owner wants it in programming. A photorelay is the standard way to switch termination: it isolates the MCU from ±58 V bus faults and adds only a few pF.
+
+**Open:** commissioning/config protocol spec; CAN ID blocks per instance in silverado-platform; apply the same daisy-chain + switchable-termination block to ECM/HMI/DDM/PDM/Key Node designs.
+
+---
+
+## ADR-018: Connector System — TE Deutsch Autosport (AS), MIL-C-38999 Series 1.5
+
+**Date**: 2026-12-01
+**Status**: Accepted (owner chose AS + will buy crimp tooling). Contact-letter pinout pending TE insert drawings.
+**Supersedes**: ADR-012 (Deutsch DT/DTM/HD)
+
+**Decision:** All PDCM harness connections use TE Deutsch Autosport AS circular connectors (motorsport derivative of MIL-C-38999 Series 1.5 / LN29729). Board-side parts are **AS2xx PCB box-mount receptacles** (2-hole flange, supplied with contacts); harness side is AS6xx free plugs. Battery feed and module ground use sealed studs.
+
+**Why:** positive threaded lock that doesn't vibrate loose, interfacial wire seals, −55/+175 °C contacts (beyond ADR-014), metal shell for EMC, high density (6 connectors instead of 13), keyways stop mismating, and identical CAN IN/OUT shells make the ADR-017 daisy chain a plug-for-plug match on every module.
+
+**Contact ratings (TE AS catalog):** size 22D 5 A · size 20 7.5 A · size 16 20 A. No size 12 in standard AS layouts, so ≥20 A loads use **2 × #16 in parallel**.
+
+**Allocation (Rev B):**
+
+| Ref | Part (receptacle) | Contacts | Carries |
+|---|---|---|---|
+| J1 | M8 sealed stud | — | VBAT main feed (external fuse at battery) |
+| J2 | M6 sealed stud | — | PDCM GND (logic, PROFET bias, H-bridge motor return, TVS return) |
+| J3 | AS222-21 (shell 22) | 21 × #16 | High tier: FAN1, FAN2, BLOWER, LIGHTBAR, ACC on 2 × #16 each; FUELPUMP, WIPER, HORN 1 × #16; TC_MOTOR_A/B — 15 used, 6 spare |
+| J4 | AS220-16 (shell 20) | 16 × #16 | Medium tier, 14 outputs ≤7.5 A — 14 used, 2 spare |
+| J5 | AS218-32 (shell 18) | 32 × #20 | Low tier, 24 outputs ≤3.5 A — 24 used, 8 spare |
+| J6 | AS214-35 (shell 14) | 37 × #22D | 15 SWIN_*, SENS_5V / TC_POS_SIG / sensor GND, BTN_LED_P/N, KEY_WAKE_N, switch-return GNDs — ~25 used |
+| J7 | AS208-35 (shell 08) | 6 × #22D | CAN IN: CAN0_H, CAN0_L, CAN GND/shield + 3 spare |
+| J8 | AS208-35 (shell 08) | 6 × #22D | CAN OUT — identical to J7, same keyway (daisy chain pass-through) |
+
+- **Gender:** output connectors (J3–J5) use **socket** inserts on the PDCM (energized side recessed); J6–J8 per TE PCB-receptacle availability.
+- **Keyways:** N (red, standard) everywhere. Different insert arrangements already can't cross-mate. J7/J8 intentionally identical.
+- **Unused cavities:** must be plugged with filler plugs (600300-xx) to keep the seal.
+
+**Crimp tooling (owner to buy):**
+
+| Contact | Pin / Socket | Crimp tool | Positioner | Insert/extract |
+|---|---|---|---|---|
+| 22D | 38941-22 / 38943-22 | M22520/2-01 | M22520/2-09 (pin) · /2-07 (socket) | M81969/14-01 |
+| 20 | 38941-20 / 38943-20 | M22520/2-01 | M22520/2-10 | M81969/14-10 |
+| 16 | 38941-16 / 38943-16 | M22520/1-01 | M22520/1-04 | M81969/14-03 |
+
+Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 mm, 20: 1.02–2.11 mm, 16: 1.65–2.77 mm), so use thin-wall motorsport wire (e.g. M22759/32 "spec 55").
+
+**Open:** get TE customer drawings (insert contact coordinates + PCB tail pattern) → build EasyEDA symbols/footprints → assign nets to contact letters (paralleled pins adjacent); enclosure wall layout.
