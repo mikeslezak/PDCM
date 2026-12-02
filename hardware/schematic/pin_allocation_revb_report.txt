@@ -2,10 +2,10 @@ S32K358 Rev B pin allocation — 116/116 signals allocated
 free I/O pads remaining: 20  (ADC-capable: 20, GPI-only: 0)
 ADC instance load: {0: 10, 1: 10, 2: 11}
 
-  pad   1  PTA18   PH1_ADC          ADC2_P0
-  pad   2  PTA19   PH4_ADC          ADC2_P1
+  pad   1  PTA18   FAN1_CMD_FB      ADC2_P0
+  pad   2  PTA19   SPARE_ADC1       ADC2_P1
   pad   3  PTA20   PH7_ADC          ADC2_P2
-  pad   4  PTE16   PH2_ADC          ADC0_P4
+  pad   4  PTE16   FAN2_CMD_FB      ADC0_P4
   pad   5  PTE15   PH5_ADC          ADC0_P3
   pad   6  PTA21   PL9_ADC          ADC2_S12
   pad   7  PTD1    PH8_ADC          ADC0_P0
@@ -40,8 +40,8 @@ ADC instance load: {0: 10, 1: 10, 2: 11}
   pad  53  PTD5    HB_NFAULT        GPIO in
   pad  54  PTD12   PG_5V            GPIO in
   pad  55  PTD11   SURGE_FLT        GPIO in
-  pad  56  PTD10   LIGHTBAR_IN      GPIO out
-  pad  61  PTC1    ACC_IN           GPIO out
+  pad  56  PTD10   SPARE_DO1        GPIO out
+  pad  61  PTC1    SPARE_DO2        GPIO out
   pad  62  PTC0    WIPER_IN         GPIO out
   pad  63  PTD9    HORN_IN          GPIO out
   pad  64  PTD8    HTR_MASTER_IN    GPIO out
@@ -51,16 +51,16 @@ ADC instance load: {0: 10, 1: 10, 2: 11}
   pad  68  PTC15   TURN_R_IN        GPIO out
   pad  69  PTB23   SW_HAZARD        GPIO in + WKPU[40]
   pad  70  PTB24   HB_IN1           eMIOS_1_CH[20]_Y
-  pad  71  PTC14   BLOWER_IN        eMIOS_1_CH[4]_H
+  pad  71  PTC14   BLOWER_PWM       eMIOS_1_CH[4]_H
   pad  72  PTB25   HB_IN2           eMIOS_1_CH[21]_Y
   pad  73  PTB26   SW_HORN          GPIO in + WKPU[41]
   pad  74  PTB3    BRAKE_L_IN       GPIO out
   pad  75  PTB27   START_LED        eMIOS_1_CH[23]_X
   pad  76  PTB28   SW_FLASH_PASS    GPIO in + WKPU[42]
   pad  80  PTB29   BRAKE_R_IN       GPIO out
-  pad  81  PTC13   FAN2_IN          eMIOS_1_CH[3]_H
+  pad  81  PTC13   FAN2_PWM         eMIOS_1_CH[3]_H
   pad  82  PTC18   REVERSE_IN       GPIO out
-  pad  83  PTC12   FAN1_IN          eMIOS_1_CH[2]_H
+  pad  83  PTC12   FAN1_PWM         eMIOS_1_CH[2]_H
   pad  84  PTC19   AC_CLUTCH_IN     GPIO out
   pad  85  PTC20   FRONT_AXLE_IN    GPIO out
   pad  86  PTC21   ROCK_LT_IN       GPIO out
@@ -78,7 +78,7 @@ ADC instance load: {0: 10, 1: 10, 2: 11}
   pad  98  PTC8    CAM_REAR_IN      GPIO out
   pad  99  PTC29   PUDDLE_IN        GPIO out
   pad 100  PTA7    CAM_SIDE_IN      GPIO out
-  pad 101  PTC30   FUT_EXT_IN       GPIO out
+  pad 101  PTC30   CRANK_EN_IN      GPIO out
   pad 102  PTA6    PARK_SENS_IN     GPIO out
   pad 103  PTC31   RADAR_IN         GPIO out
   pad 104  PTE7    GPS_CELL_IN      GPIO out
@@ -98,8 +98,8 @@ ADC instance load: {0: 10, 1: 10, 2: 11}
   pad 122  PTD23   CAN0_STBY        GPIO out
   pad 123  PTA3    PWR_PS           GPIO out
   pad 124  PTA2    CAN0_TERM_EN     GPIO out
-  pad 145  PTA15   PH3_ADC          ADC1_P7
-  pad 146  PTE6    PH6_ADC          ADC1_P6
+  pad 145  PTA15   BLOWER_CMD_FB    ADC1_P7
+  pad 146  PTE6    SPARE_ADC2       ADC1_P6
   pad 147  PTE2    PH9_ADC          ADC1_P5
   pad 152  PTA14   PM2_ADC          ADC1_P4
   pad 153  PTE21   PM3_ADC          ADC2_P3

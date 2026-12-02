@@ -130,10 +130,16 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [ ] OWNER: buy AS crimp tooling (ADR-018 table: M22520/2-01, M22520/1-01, positioners, M81969/14 tools)
 - [x] Connector geometry captured: MIL-STD-1560C coordinates for 8-35/14-35/18-32/20-16/22-21 + TE drawing 603592 tail dims → `hardware/connectors/as_insert_arrangements.json`
 - [x] ADR-019 Power Bank Module decided (CAN slave + hardwired CRANK_EN interlock). PDCM: heavy blocks removed, CRANK_EN added, MCU pins renamed — verified.
-- [ ] **RESUME HERE:** PWM command output drivers for FAN1_PWM / FAN2_PWM / BLOWER_PWM (protected low-side, check Infineon BSP75N on LCSC) → nets FAN1_CMD / FAN2_CMD / BLOWER_CMD
-- [ ] Allocator: rename FAN1_IN→FAN1_PWM, FAN2_IN→FAN2_PWM, BLOWER_IN→BLOWER_PWM, FUT_EXT_IN→CRANK_EN_IN, LIGHTBAR_IN/ACC_IN/PH1-4,6_ADC→spare (keep list positions), re-run + diff
-- [ ] Update `__verifyPF` expectations (no _SW/fuse; ADC nets include MCU pin) and re-verify all output blocks
-- [ ] Build AS footprints (J4–J8) + ASHD battery/ground; Connectors sheet
+- [x] PWM command output drivers: BSP75N ×3 (U35–U37) + series/pull-down/ESD/readback network on Out-High — netlist-verified (ADR-019)
+- [x] Allocator renamed in place (FAN/BLOWER_PWM, *_CMD_FB on freed PH1–3 ADC pads, CRANK_EN_IN, spares) — re-run, 116/116, no pad moved
+- [x] Verifier updated (OUT+COUT, MCU+RIN, MCU+RADC+CSENSE) — all 23 PROFETs pass; DEN_H/M/L + PF_DSEL fan-out correct
+- [x] AS connector footprints + symbols + devices (J4 AS222-21SN, J5 AS218-32SN, J6 AS214-35SN, J7/J8 AS208-35PN) — personal library, MIL-STD-1560C coords, TE 603592 tails
+- [x] Connectors sheet (page 10): 77 contacts wired + verified (all 69 nets reach their circuits), 25 spares flagged NC; pinout → `hardware/connectors/PINOUT.md`
+- [x] JTAG header renamed J1 → J9; Unique IDs + designators unique across all 547 parts
+- [ ] **RESUME HERE:** J1/J2 power-entry terminal (VBAT / GND) — PCB-side part + enclosure approach (owner decision)
+- [ ] ERC across all 10 sheets → fix → PCB layout
+- [ ] Before fab: cross-check AS footprints against TE's AS insert drawings
+- [ ] Spare MCU pads (2, 146, 56, 61 + 20 unallocated): no-connect flags or test pads — decide at ERC
 - [ ] Power Bank Module: new EasyEDA project — high-current switch selection, S32K3x MCU, CAN, connectors, CRANK_EN input
 - [ ] Firmware: software fuse (I²t per channel, config-over-CAN), role/instance/bus_end config, UID commissioning
 - [ ] silverado-platform: CAN ID blocks per PDCM instance + same scheme for all modules; daisy-chain connector standard

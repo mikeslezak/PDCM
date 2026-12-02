@@ -74,17 +74,17 @@
   "pad": 76,
   "func": "GPIO in + WKPU[42]"
  },
- "FAN1_IN": {
+ "FAN1_PWM": {
   "pin": "PTC12",
   "pad": 83,
   "func": "eMIOS_1_CH[2]_H"
  },
- "FAN2_IN": {
+ "FAN2_PWM": {
   "pin": "PTC13",
   "pad": 81,
   "func": "eMIOS_1_CH[3]_H"
  },
- "BLOWER_IN": {
+ "BLOWER_PWM": {
   "pin": "PTC14",
   "pad": 71,
   "func": "eMIOS_1_CH[4]_H"
@@ -154,22 +154,22 @@
   "pad": 75,
   "func": "eMIOS_1_CH[23]_X"
  },
- "PH1_ADC": {
+ "FAN1_CMD_FB": {
   "pin": "PTA18",
   "pad": 1,
   "func": "ADC2_P0"
  },
- "PH2_ADC": {
+ "FAN2_CMD_FB": {
   "pin": "PTE16",
   "pad": 4,
   "func": "ADC0_P4"
  },
- "PH3_ADC": {
+ "BLOWER_CMD_FB": {
   "pin": "PTA15",
   "pad": 145,
   "func": "ADC1_P7"
  },
- "PH4_ADC": {
+ "SPARE_ADC1": {
   "pin": "PTA19",
   "pad": 2,
   "func": "ADC2_P1"
@@ -179,7 +179,7 @@
   "pad": 5,
   "func": "ADC0_P3"
  },
- "PH6_ADC": {
+ "SPARE_ADC2": {
   "pin": "PTE6",
   "pad": 146,
   "func": "ADC1_P6"
@@ -369,12 +369,12 @@
   "pad": 55,
   "func": "GPIO in"
  },
- "LIGHTBAR_IN": {
+ "SPARE_DO1": {
   "pin": "PTD10",
   "pad": 56,
   "func": "GPIO out"
  },
- "ACC_IN": {
+ "SPARE_DO2": {
   "pin": "PTC1",
   "pad": 61,
   "func": "GPIO out"
@@ -444,7 +444,7 @@
   "pad": 99,
   "func": "GPIO out"
  },
- "FUT_EXT_IN": {
+ "CRANK_EN_IN": {
   "pin": "PTC30",
   "pad": 101,
   "func": "GPIO out"

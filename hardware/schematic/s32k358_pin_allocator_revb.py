@@ -46,14 +46,21 @@ WAKE_INPUTS = ['KEY_WAKE_MCU', 'CAN0_RX_WAKE', 'SW_START_BTN', 'SW_BRAKE_SW1', '
                'SW_HAZARD', 'SW_HORN', 'SW_FLASH_PASS']
 
 # PWM outputs (eMIOS). PROFET PWM channels run 100-200 Hz (ADR-016).
-PWM_OUTPUTS = ['FAN1_IN', 'FAN2_IN', 'BLOWER_IN', 'FUELPUMP_IN',
+# ADR-019: FAN1/FAN2/BLOWER power moved to the Power Bank Module; these eMIOS channels now
+# drive the brushless controllers' PWM command lines (protected low-side, open-drain).
+# Renamed in place — list position decides the pad, so nothing else moves.
+PWM_OUTPUTS = ['FAN1_PWM', 'FAN2_PWM', 'BLOWER_PWM', 'FUELPUMP_IN',
                'LOBEAM_L_IN', 'LOBEAM_R_IN', 'HIBEAM_L_IN', 'HIBEAM_R_IN',
                'DRL_IN', 'INTERIOR_IN', 'COURTESY_IN',
                'SEATHTR_L_IN', 'SEATHTR_R_IN',
                'HB_IN1', 'HB_IN2', 'START_LED']
 
-# Analog inputs: one per PROFET device (IS), H-bridge IPROPI, sensors
-ADC_INPUTS = ([f'PH{i}_ADC' for i in range(1, 10)] +
+# Analog inputs: one per PROFET device (IS), H-bridge IPROPI, sensors.
+# ADR-019: PH1-PH4 and PH6 left the PDCM. PH1-PH3 pads read back the fan/blower command
+# lines (open-load / short detection); PH4/PH6 pads are spare. Same list positions as before.
+PH_ADC = ['FAN1_CMD_FB', 'FAN2_CMD_FB', 'BLOWER_CMD_FB', 'SPARE_ADC1', 'PH5_ADC',
+          'SPARE_ADC2', 'PH7_ADC', 'PH8_ADC', 'PH9_ADC']
+ADC_INPUTS = (PH_ADC +
               [f'PM{i}_ADC' for i in range(1, 8)] +
               [f'PL{i}_ADC' for i in range(1, 13)] +
               ['HB_CS_ADC', 'BATT_ADC', 'TC_POS_ADC'])
@@ -64,13 +71,16 @@ DIG_INPUTS = ['SW_HIGH_BEAM', 'SW_WIPER_HI', 'SW_WIPER_INT', 'SW_WIPER_LO',
               'HB_NFAULT', 'PG_5V', 'SURGE_FLT']
 
 # Plain digital outputs
-PROFET_GPIO_CH = ['LIGHTBAR', 'ACC', 'WIPER', 'HORN', 'HTR_MASTER',
+# ADR-019: LIGHTBAR/ACC moved to the Power Bank Module -> their pads are spare (kept in
+# place so no other assignment moves). FUT_EXT became CRANK_EN, the hardwired starter
+# interlock to the PBM.
+PROFET_GPIO_CH = ['SPARE_DO1', 'SPARE_DO2', 'WIPER', 'HORN', 'HTR_MASTER',
                   'TURN_L', 'TURN_R', 'BRAKE_L', 'BRAKE_R', 'REVERSE', 'AC_CLUTCH',
-                  'FRONT_AXLE', 'ROCK_LT', 'BED_LT', 'PUDDLE', 'FUT_EXT',
+                  'FRONT_AXLE', 'ROCK_LT', 'BED_LT', 'PUDDLE', 'CRANK_EN',
                   'AMP1', 'AMP2', 'HU_EN', 'GCM', 'CAM_FRONT', 'CAM_REAR',
                   'CAM_SIDE', 'PARK_SENS', 'RADAR', 'GPS_CELL', 'DASHCAM', 'FUT_MOD',
                   'EXP1', 'EXP2', 'EXP3', 'EXP4', 'EXP5', 'EXP6']
-DIG_OUTPUTS = ([f'{c}_IN' for c in PROFET_GPIO_CH] +
+DIG_OUTPUTS = ([c if c.startswith('SPARE') else f'{c}_IN' for c in PROFET_GPIO_CH] +
                ['DEN_H', 'DEN_M', 'DEN_L', 'PF_DSEL',
                 'HB_NSLEEP', 'CAN0_STBY', 'PWR_PS',
                 # ADR-017: software-switchable CAN termination (daisy-chain, any position).

@@ -649,7 +649,7 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 
 **Why:** positive threaded lock that doesn't vibrate loose, interfacial wire seals, −55/+175 °C contacts (beyond ADR-014), metal shell for EMC, high density (6 connectors instead of 13), keyways stop mismating, and identical CAN IN/OUT shells make the ADR-017 daisy chain a plug-for-plug match on every module.
 
-**Contact ratings (TE AS catalog):** size 22D 5 A · size 20 7.5 A · size 16 20 A. No size 12 in standard AS layouts, so ≥20 A loads use **2 × #16 in parallel**.
+**Contact ratings (TE AS catalog):** size 22D 5 A · size 20 7.5 A · size 16 20 A. One contact per circuit — **no paralleled contacts** (owner, 2026-12-01); loads ≥ ~15 A live on the Power Bank Module (ADR-019).
 
 **Allocation (Rev B):**
 
@@ -660,11 +660,12 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 | ~~J3~~ | — | — | **Removed 2026-12-01 (ADR-019):** no 20 A+ loads on the PDCM, no paralleled contacts |
 | J4 | **AS222-21** (shell 22) | 21 × #16 | FUELPUMP, WIPER, HORN (1 × #16 each), 14 medium outputs, TC_MOTOR_A/B — 19 used, 2 spare |
 | J5 | AS218-32 (shell 18) | 32 × #20 | Low tier, 24 outputs ≤3.5 A — 24 used, 8 spare |
-| J6 | AS214-35 (shell 14) | 37 × #22D | 15 SWIN_*, SENS_5V / TC_POS_SIG / sensor GND, BTN_LED_P/N, KEY_WAKE_N, FAN1/FAN2/BLOWER PWM commands, CRANK_EN, switch-return GNDs — ~29 used |
+| J6 | AS214-35 (shell 14) | 37 × #22D | 15 SWIN_*, SENS_5V / TC_POS_SIG / sensor GND, BTN_LED_P/N, KEY_WAKE_N, FAN1/FAN2/BLOWER_CMD, 4 switch-return GNDs — 28 used, 9 spare |
 | J7 | AS208-35 (shell 08) | 6 × #22D | CAN IN: CAN0_H, CAN0_L, CAN GND/shield + 3 spare |
 | J8 | AS208-35 (shell 08) | 6 × #22D | CAN OUT — identical to J7, same keyway (daisy chain pass-through) |
 
-- **Gender:** output connectors (J3–J5) use **socket** inserts on the PDCM (energized side recessed); J6–J8 per TE PCB-receptacle availability.
+- **Gender:** J4/J5/J6 **socket** (PDCM is the energized side — outputs, SENS_5V, LED drive); J7/J8 **pin**, so every CAN daisy-chain cable is identical (socket plugs both ends). CRANK_EN is a low-tier output on J5 contact F.
+- **Pinout:** `hardware/connectors/PINOUT.md` (contact-by-contact, 2026-12-02). JTAG header renamed J1 → J9 so J1/J2 stay the power entry.
 - **Keyways:** N (red, standard) everywhere. Different insert arrangements already can't cross-mate. J7/J8 intentionally identical.
 - **Unused cavities:** must be plugged with filler plugs (600300-xx) to keep the seal.
 
@@ -678,7 +679,9 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 
 Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 mm, 20: 1.02–2.11 mm, 16: 1.65–2.77 mm), so use thin-wall motorsport wire (e.g. M22759/32 "spec 55").
 
-**Open:** get TE customer drawings (insert contact coordinates + PCB tail pattern) → build EasyEDA symbols/footprints → assign nets to contact letters (paralleled pins adjacent); enclosure wall layout.
+**Footprints (2026-12-02):** built in EasyEDA (personal library) from MIL-STD-1560C coordinates (raw table re-checked against the parse) and TE dwg 603592 tails: #22D/#20 tails 0.72 max → 1.0 mm drill (1.6 mm pad #22D, 2.0 mm #20); #16 tail 1.57 max → 1.85 mm drill, 3.0 mm pad. Silk = rear-body ØG + master-key mark at 12 o'clock; courtyard ØG + 0.5 mm; panel cut-out ØH on the mechanical layer. Socket footprints mirrored. EasyEDA pad numbers are case-insensitive → lowercase 38999 contacts entered as doubled letters (AA = a).
+
+**Open:** cross-check against TE's AS insert drawings before fab; power-entry terminal (J1/J2) selection; enclosure wall layout.
 
 ---
 
@@ -699,4 +702,13 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 
 **PDCM changes (2026-12-01):** removed PH1–PH4 and PH6 (FAN1, FAN2, BLOWER, LIGHTBAR, ACC BTS7002 blocks, U6–U9, U11); FUT_EXT → CRANK_EN; MCU stubs renamed (FAN1/FAN2/BLOWER_IN → *_PWM) and freed stubs removed (LIGHTBAR_IN, ACC_IN, PH1/2/3/4/6_ADC). High tier now FUELPUMP, WIPER, HORN, HTR_MASTER (~10 A class).
 
-**Open:** PWM command output stage (protected low-side, e.g. Infineon HITFET BSP75N — verify), allocator rename, connector re-allocation (J3 merges into AS222-21), PBM design (new EasyEDA project).
+**PWM command output stage (2026-12-02):** per channel (FAN1, FAN2, BLOWER — Out-High sheet, U35–U37):
+- **Infineon HITFET BSP75N** (C114056, PG-SOT223-4, AEC qualified; Data Sheet Rev 1.4): 60 V, V_DS(AZ) 60–75 V clamp, short-circuit protected up to 36 V, load dump 80 V, Tj −40…+150 °C, V_IN(th) 1–2.5 V (direct 5 V logic), I_D(lim) 1–1.9 A, thermal trip 150–180 °C with auto-restart, t_on/t_off 10/20 µs max (fine for 100 Hz–1 kHz PWM). Infineon BSP75NHUMA1 (C454917) is not available at LCSC; C114056 is stocked.
+- MCU eMIOS → **1 k series** (protects the MCU pin if the switch fails D–G; still >2.5 V at IN with the 2 mA post-shutdown input current) → IN, **10 k pull-down** (switch defined OFF while MCU pins float in reset).
+- Drain = `xxx_CMD` → connector: **4.7 nF / 100 V** X7R 0603 (GCM188R72A472KA37D, C426631) + **PESD1IVN24L-Q** ESD diode.
+- **Readback:** 100 k / 20 k divider + 1 nF C0G (GCM1555C1H102JA16D, C437434) → `xxx_CMD_FB` on the ADC pads freed by PH1–PH3 (pads 1, 4, 145). Firmware checks: OFF → line high (controller pull-up present); ON → line low; OFF and ~0 V → open wire or short to GND; ON and high → short to battery. Full scale 30 V; injection into the MCU ≤ 0.6 mA at the 60 V clamp.
+- **Interface requirement for the fan/blower controllers:** ground-switched (open-collector) PWM command with the controller's own pull-up (≤ battery voltage). Most OEM-style brushless fan/blower controllers use exactly this; confirm when the fans are chosen.
+
+**Pins (allocator, no pad moved):** FAN1/FAN2/BLOWER_PWM pads 83/81/71; FAN1/FAN2/BLOWER_CMD_FB pads 1/4/145; CRANK_EN_IN pad 101; spares: SPARE_ADC1 pad 2, SPARE_ADC2 pad 146, SPARE_DO1 pad 56, SPARE_DO2 pad 61.
+
+**Open:** connector pins for FAN1/FAN2/BLOWER_CMD + CRANK_EN (J6, Connectors sheet); PBM design (new EasyEDA project).
