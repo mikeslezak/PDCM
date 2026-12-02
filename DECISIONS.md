@@ -782,4 +782,9 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - Refined blocks moved as rigid groups (internal layouts preserved): power column + J1/J2 (+12, +7), MCU block + battery divider to U1 (69, 30), CAN block + J7/J8 rotated 90° into a vertical pair at x 97, H-bridge pocket rotated 90° above the inputs. J6 + inputs unchanged.
 - Via arrays (PROFET VS, MCU GND pad) and inner planes rebuilt for the new positions/outline; 4 corner M3 holes. DRC: 0 clearance errors, nothing off-board, no courtyard intrusions.
 
-**Open:** output pours + stitching, power fan-out vias for SMD VBAT/GND pads, signal routing, top/bottom GND fill.
+**Output routing (2026-12-02):**
+- J4/J5 pinout re-optimised against the ring layout (Hungarian min-total-path matching, ≥ 4 A outputs restricted to outer-ring contacts, then pairwise-swap crossing removal: 5 crossing pairs → 1, the motor path). Schematic, PCB and `PINOUT.md` updated.
+- Each output: solid **fill** over its pin group (pours only join SMD pins through thermal-relief spokes — unacceptable at 3–10 A), pad-hugging fills on its connector contact (Top + Bottom), stitching vias just past the pin tips, a 0.5 mm bottom track from the output capacitor to a stitching via, and a corridor **pour** (1.2 mm first 2 mm so sibling outputs keep 1.4 mm apart, then 1.6–3.5 mm by current) on Top and Bottom.
+- **Status: 19/41 outputs fully connected, all 10 high-current ones included** (FUELPUMP, WIPER, HORN, LOBEAM ×2, HIBEAM ×2, SEATHTR ×2, AC_CLUTCH); DRC 0 clearance errors. The 22 remaining outputs (≤ 3.5 A, incl. inner-ring contacts and the cross-ring EXP paths) need obstacle-aware routing — straight tracks collided with neighbouring cells' bottom-side parts and shared gaps → router, then widen.
+
+**Open:** route the 22 low-current outputs + TC_MOTOR (router, then widen to ≥ 1.0 mm), VS_SEATHTR link (PH9 → PM7), power fan-out vias for SMD VBAT/GND pads, signal routing, top/bottom GND fill.

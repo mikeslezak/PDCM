@@ -142,7 +142,11 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] PCB placement refinement (ADR-021): PROFET slot optimisation, MCU decoupling/SMPS/crystal/JTAG, power column in flow order, CAN, input rows, H-bridge pocket, mounting holes, silkscreen → assembly layers. DRC 0 clearance errors.
 - [x] Routing prep: inner planes (Inner1/4 GND, Inner3 VBAT), 12-via arrays under every PROFET VS pad + 36 under the MCU pad, J4 pinout swap (seat heaters to outer ring). Rule-config API refuses edits (overwrite returns false) → per-net widths via pours, not router rules.
 - [x] Ring floorplan (owner chose it): 132 × 112 mm, J4/J5 rings, high-current outputs 12–17 mm from contacts, DRC 0 (ADR-021 floorplan v2)
-- [ ] **RESUME HERE:** output corridor pours (code ready: __corridorPlan/__makeCorridor), power fan-out vias, autoroute signals (Top/Inner2/Bottom, ignore GND/VBAT), GND fill + stitching
+- [x] J4/J5 pinout re-optimised for the ring (matching + crossing removal) — schematic/PCB/PINOUT.md
+- [x] Output corridors: 19/41 connected incl. all 10 high-current outputs; DRC 0
+- [ ] **RESUME HERE:** route the remaining 22 low-current outputs + TC_MOTOR_A/B + VS_SEATHTR link (router on Top/Bottom with these nets only, then widen tracks to ≥ 1.0 mm where clearance allows; re-DRC)
+- [ ] Power fan-out: vias next to every SMD pad on VBAT/GND (Inner3/Inner1/4 planes); then autoroute all signals (Top/Inner2/Bottom, ignore GND/VBAT); Top/Bottom GND fill + stitching; final DRC
+- [ ] Design-rule config: API refuses edits — if net-class widths are needed for the router, set them in the Design Rules dialog (UI)
 - [ ] PCB: net classes / trace widths (VBAT + outputs by current), plane assignment (Inner1/4 GND, Inner3 VBAT), then routing
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)
