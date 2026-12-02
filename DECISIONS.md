@@ -815,6 +815,21 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - The +5V bulk caps C6/C10 moved 2 mm out to make room. VREFH bulk C26 sits at FB1's output.
 - Planned and clearance-checked offline: 278 new objects against every pad, via, track and fill within 24 mm. EasyEDA DRC: 0 clearance errors. GND/VBAT fully connected.
 
+**Logic-supply power section (2026-12-02, routed):**
+- **TPS55165 (U2) was placed rotated 180° from its intended orientation:** input caps C34/C35 were beside the output pins, output caps C38/C39 beside the input pins, and L2 at the opposite end from SW1/SW2.
+  - Fixed by rotating U2 with all its bottom-side parts as one group.
+  - L2 is now vertical beside the switch pins: SW1 ≈ 3.5 mm (0.4 mm over the PGND pin, then 0.6 mm), SW2 ≈ 2 mm (0.4→0.8 mm). Neither switch node passes under the package.
+  - Pins 4/5 → C34 and pins 16/17 → C38 are solid fills. Both PGND corner pins and the four inner GND pins tie into the EP, which has 8 thermal vias (the footprint's 4 plus 4 added).
+  - The bootstrap caps (C31/C32) were flipped so each pad faces its own pin.
+- **Fuse F1 was reversed:** its VBAT pad sat between its VBAT_F pad and D4. Rotated 180°: VBAT_F is now a 0.7 mm fill straight onto D4. The VBAT pad (2 A) gets a fill with 5 plane vias, replacing the single via on a 0.25 mm stub.
+- **Main current path** D4 → Q2 → R10 → C45 → C35 → C34 → U2: 1.0/0.8 mm tracks. Every layer change is a doubled via.
+- **LTC4380 (U3) cluster re-placed:** U3 on Top, 1 mm higher, with R7/R8/C44 moved off the area under it.
+  - SNS/OUT Kelvin lines run as their own 0.2 mm traces onto the inner edges of the sense-resistor pads (R10, bottom), away from where the load current enters and leaves. Kelvin traces are 0.5 and 0.9 mm on the bottom.
+  - DRN/GATE/FLT/TMR drop through vias between U3's pin rows. VCC pins 2/9 are joined straight across the package.
+  - On the bottom, U3 can't work: the mirrored pin order would cross the two Kelvin lines.
+- **Via-in-pad cleanup (board-wide):** 24 GND vias from the earlier power fan-out had their drill inside or within 0.2 mm of an SMD pad edge, which would wick solder (incl. the U5 pin 9, J9, C178 and D22 pads). Each was moved out to ≥ 0.35 mm from every SMD pad edge, and pads that had shared a via were re-tied. The router now refuses any via within 0.35 mm of an SMD pad (IC exposed pads excepted).
+- Signal router (page-side, `window.__RT2`): 0.1 mm clearance maps for Top/Inner2/Inner5/Bottom, A* with through-vias, width levels with rising cost (narrow only where needed), 45° string-pulling, and exact geometric checks for hand-placed copper. Fine-pitch IC pins get straight escape stubs first, so neighbouring routes can't box a pin in.
+
 **Open:** signal routing (8 layers — ADR-022); Top/Bottom GND fill + stitching; final DRC.
 
 ## ADR-022: PCB — 8-Layer Stack-up
