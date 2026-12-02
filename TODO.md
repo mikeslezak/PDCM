@@ -140,7 +140,9 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [ ] Enclosure print material (ADR-020: printed aluminum vs PA12 vs hybrid) — owner
 - [x] PCB started (ADR-021): 6 layers, schematic imported (549 parts, nets verified: only the 108 NC/spare pads are netless), 120 × 105 mm outline, first-pass two-sided placement (137 top / 412 bottom), DRC 0 clearance errors
 - [x] PCB placement refinement (ADR-021): PROFET slot optimisation, MCU decoupling/SMPS/crystal/JTAG, power column in flow order, CAN, input rows, H-bridge pocket, mounting holes, silkscreen → assembly layers. DRC 0 clearance errors.
-- [ ] **RESUME HERE:** routing prep — net classes + widths (VBAT, PROFET outputs by current, motor, CAN pair), plane assignment (Inner1/Inner4 GND, Inner3 VBAT), fanout (MCU, PROFET exposed-pad thermal vias), then route
+- [x] Routing prep: inner planes (Inner1/4 GND, Inner3 VBAT), 12-via arrays under every PROFET VS pad + 36 under the MCU pad, J4 pinout swap (seat heaters to outer ring). Rule-config API refuses edits (overwrite returns false) → per-net widths via pours, not router rules.
+- [ ] **RESUME HERE (owner decision pending):** J4 bank floorplan — corner J4 forces a 3–4-row cell grid; back-row output corridors can't pass the front row. Options: ring floorplan (J4 off the corner, cells ring it, ~+12 % board area) vs staggered bank with channels (keeps ~size, outputs stay 35–55 mm)
+- [ ] Then: output corridor pours (code ready: __corridorPlan/__makeCorridor), power fan-out vias, autoroute signals (Top/Inner2/Bottom, ignore GND/VBAT), GND fill + stitching
 - [ ] PCB: net classes / trace widths (VBAT + outputs by current), plane assignment (Inner1/4 GND, Inner3 VBAT), then routing
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)
