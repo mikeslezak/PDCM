@@ -15,7 +15,7 @@
 - ERC: 0 errors; remaining warnings are cosmetic (off-grid PROFET passives, repeated labels) — see TODO.
 
 ## RESUME HERE
-1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (Top / GND / Sig / VBAT / GND / Sig / GND / Bottom, ADR-022); all 41 outputs routed; power fan-out done; DRC 0 clearance errors. Next: J6 contacts 24/37 to GND (24 = sensor return, own trace) + the 3 DRC flags in the J6 corner, then signal routing (~330 nets, MCU fan-out first) on Top / Inner2 / Inner5 / Bottom, Top/Bottom GND fill, final DRC.
+1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (Top / GND / Sig / VBAT / GND / Sig / GND / Bottom, ADR-022); all 41 outputs routed; power fan-out done; DRC 0 clearance errors. GND/VBAT fully connected (incl. J6 inner contacts; sensor return on its own trace to C207). Next: signal routing (332 nets / 1001 connections, MCU fan-out first) on Top / Inner2 / Inner5 / Bottom, Top/Bottom GND fill, final DRC.
 2. Enclosure print material (ADR-020) — owner.
 3. Power Bank Module — parked until the heavy loads are known.
 4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).

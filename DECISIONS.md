@@ -797,7 +797,9 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - **Power fan-out:** every SMD VBAT/GND pad has its own 0.3/0.61 mm via to the planes on a 0.3–0.4 mm stub.
 - **EasyEDA DRC quirk:** the connection check sometimes reports a GND via as "disconnected" although it sits in solid plane copper. Checked against the pour fill data; one flagged via even overlapped an accepted one. Via sites are therefore kept only once the DRC accepts them; where none is accepted, a short track runs to an accepted GND via.
 
-**Open:** J6 contacts 24 (sensor return — own trace) and 37 sit inside the contact field where the planes can't reach — tracks out to GND; 3 DRC flags in the J6 corner (D47, D51, one via); signal routing (now 8 layers — ADR-022); Top/Bottom GND fill + stitching; final DRC.
+- **J6 inner GND contacts** (inside the contact field, which the planes can't enter): contact 37 runs up the field's 90° channel to GND contact 18. Contact 24, the TC position sensor return, is its own unbranched trace down the 270° channel to the GND pad of C207, the ADC filter capacitor. That is the analog ground point, so switch-return current never flows in the sensor's reference.
+
+**Open:** signal routing (8 layers — ADR-022); Top/Bottom GND fill + stitching; final DRC.
 
 ## ADR-022: PCB — 8-Layer Stack-up
 

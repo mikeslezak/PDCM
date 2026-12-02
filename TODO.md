@@ -148,8 +148,8 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] Power fan-out: every SMD VBAT/GND pad via'd to the planes, DRC-verified (EasyEDA's DRC false-flags some plane vias — workaround in ADR-021)
 - [x] Design rules: JLC preset forked into a custom config through the API (pass the config object alone); `OUT_1MM` / `OUT_VIA` rules on the 24 routed outputs
 - [x] **8-layer stack-up** (owner-approved, ADR-022): Inner5 signals, Inner6 GND plane added; DRC 0
-- [ ] **RESUME HERE:** J6 contacts 24 (sensor return — own trace) and 37 — tracks out of the contact field to GND; clear the 3 DRC flags in the J6 corner (D47, D51, one via)
-- [ ] Signal routing (~330 nets): MCU fan-out first, then MCU ↔ PROFET control/sense lines, inputs, CAN, +5V/V15/V11 — Top / Inner2 / Inner5 / Bottom; then Top/Bottom GND fill + stitching; final DRC
+- [x] J6 inner GND contacts: 37 → contact 18 up the 90° channel; 24 (TC position sensor return) = own unbranched 0.2–0.3 mm trace down the 270° channel to C207's GND pad (ADC filter cap = analog ground point). Input-diode GND row (D51/D47, D48/D44) linked to accepted vias without touching the sensor trace. **GND/VBAT/VS_SEATHTR fully connected, all 41 outputs connected, DRC 0 clearance errors.**
+- [ ] **RESUME HERE:** signal routing — 332 nets / 1001 connections: MCU fan-out first, then MCU ↔ PROFET control/sense lines (IN/IND, DEN_x, PF_DSEL, IS), inputs, CAN, +5V/V15/V11 — Top / Inner2 / Inner5 / Bottom; then Top/Bottom GND fill + stitching; final DRC
 - [ ] OWNER: JLC quote 6 vs 8 layers before ordering (ADR-022); order 1 oz inner copper
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)
