@@ -776,4 +776,10 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - PROFET outputs to be carried as per-net copper pours on Top and Bottom (current through three 0.4 mm pins can't be done with a single routed track), signals by the router on Top/Inner2/Bottom.
 - J4 pinout: seat heaters (5 A) moved to outer-ring contacts H/J, turn signals to inner S/T — every inner-ring contact now ≤ 3.5 A.
 
-**Open:** output pours + stitching, power fan-out vias for SMD VBAT/GND pads, signal routing, top/bottom GND fill, outline shrink once routing shows the real density.
+**Floorplan v2 — ring layout (owner-approved 2026-12-02):** with J4 in the corner its cells stacked 3–4 rows deep and back-row output corridors could not pass the front row. Re-floorplanned to **132 × 112 mm** (+17 %):
+- J4 at (28.5, 83.5) in a square ring of 12 slots (3 per side, 22.8 mm from centre), J5 at (83.3, 85) in an 11-slot ring (3 top/bottom/right, 2 left — leaves a ~3 mm channel between the rings for control lines). All 23 PROFET cells face their connector.
+- Joint current-weighted assignment over all 23 slots: every ≥ 4 A output now 12–17 mm from its contact (FUELPUMP 13, HORN 13, WIPER 16, seat heaters 15–17 — was 12–55 mm); longest low-current output 31 mm (was 62). One low-tier J5 cell (U32) sits on J4's spare slot.
+- Refined blocks moved as rigid groups (internal layouts preserved): power column + J1/J2 (+12, +7), MCU block + battery divider to U1 (69, 30), CAN block + J7/J8 rotated 90° into a vertical pair at x 97, H-bridge pocket rotated 90° above the inputs. J6 + inputs unchanged.
+- Via arrays (PROFET VS, MCU GND pad) and inner planes rebuilt for the new positions/outline; 4 corner M3 holes. DRC: 0 clearance errors, nothing off-board, no courtyard intrusions.
+
+**Open:** output pours + stitching, power fan-out vias for SMD VBAT/GND pads, signal routing, top/bottom GND fill.

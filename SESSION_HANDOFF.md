@@ -15,7 +15,7 @@
 - ERC: 0 errors; remaining warnings are cosmetic (off-grid PROFET passives, repeated labels) — see TODO.
 
 ## RESUME HERE
-1. PCB (PCB1, uuid e14f7b38c5753209): placement refined, inner planes + EP via arrays in, DRC 0. **Blocked on owner choice: J4 bank floorplan (ring vs staggered channels) before output routing** — see TODO.
+1. PCB (PCB1, uuid e14f7b38c5753209): placement refined, inner planes + EP via arrays in, DRC 0. Re-floorplanned to rings (132 × 112, ADR-021 v2). Next: output corridor pours, power fan-out, autoroute signals, GND fill.
 2. Enclosure print material (ADR-020) — owner.
 3. Power Bank Module — parked until the heavy loads are known.
 4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).
