@@ -849,6 +849,12 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - U4 (CAN transceiver) +2.2 mm east, with R13/C47.
   - C203/R264 (BATT_ADC filter cap and divider resistor, on Bottom under the east lane field): their GND pads tie into the Bottom GND ring with tracks. A via there would block lanes on every layer.
   - C15's V15 drop moved east of the cap, at (11.3, −1.07), clear of the RADAR/CRANK_EN lanes.
+- **V15 SMPS switching group moved west:** Q1 (PMOS) and C24 (+5V input cap) went 1.8 mm west, D1 1.0 mm.
+  - Why: Q1's gate/source pads sat 0.45 mm beyond the ends of the SW_START_BTN / SW_WIPER_INT / INTERIOR_IN stubs, with no via site possible.
+  - The commutation loop C24 → Q1 → V15_SW → D1 → GND stays compact. V15_SW is 0.8 mm Top copper (3.4 + 1.8 mm). L1/C22 (the output side) did not move.
+  - C24's GND pad has two vias on 0.5 mm stubs. PMOS_CTRL (gate drive, U1.27 → Q1.1) is 6.7 mm with 2 vias.
+  - V11/V15 re-joined locally after the move (the router's first re-join took a 106 mm detour and was ripped).
+  - PMOS_CTRL and V15_SW are now protected from rip-up.
 - **Router additions:**
   - **Tip bridging:** a route that starts inside a lane tip's capture radius is now joined back to the lane end. Before, a 37 µm gap could be reported as connected.
   - **Rip-up-and-reroute** (fixed-obstacle map, rip-mode A*, dangling-stub prune). Without negotiated congestion it thrashes on contested pairs, so it is used only for targeted clears.
