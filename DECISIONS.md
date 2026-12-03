@@ -903,3 +903,44 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - EasyEDA's physical stack-up definition is left at its default (the API offers no presets); use JLC's standard 8-layer 1.6 mm stack at order time. No controlled-impedance requirement (CAN FD runs are short).
 
 **Consequences:** higher board cost per piece (not yet quoted — compare JLC prices for 6 vs 8 before ordering); a second clear signal layer for the MCU fan-out; three ground planes for return currents around the PROFET switching.
+
+## ADR-023: MCU Pin Allocation — Placement-Aware
+
+**Status:** Accepted (owner-approved 2026-12-03). Replaces the pad-order allocation in `s32k358_pin_allocator_revb.py`. Function rules (ADR-014/015/016/017/019) are unchanged.
+
+**Context:** The Rev B allocator gave each function class the lowest free pads in pad-number order. It never looked at where each channel's parts sit on the PCB. With placement done, many MCU signals left U1 on the wrong side and wrapped around it. LOBEAM_L_IN, for example, left the east side to reach its resistor at the far west edge: about 80 mm and 10 vias. MCU routing stalled at 104/112 nets, with about 30 nets at 8–18 vias. The firmware header `PDCMConfig_S32K358.h` is still the old discrete-topology map (it has to be regenerated from the JSON anyway), so reassigning pins costs nothing in firmware.
+
+**Decision:** the allocator now solves the whole assignment as one integer program (`scipy.optimize.milp`):
+- **Constraints, same as before:**
+  - CAN0, JTAG and RESET stay on their fixed pins; VRC_CTRL stays reserved.
+  - Wake inputs go on WKPU pads.
+  - PWM outputs use a unique eMIOS channel of type H/X/Y. Type G is not used.
+  - Analog inputs use a unique ADC channel, P or S only (not the X external-mux channels), with at most 11 per ADC instance.
+  - Outputs never use GPI-only pads.
+  - The 4 SPARE placeholders are dropped. Whatever stays unallocated is spare (NC-flagged).
+- **Cost:** ring travel = 14 mm × the angle, seen from U1's centre, between the pad and the signal's destination. The destination is the centroid of the net's far parts, taken from the PCB (`pcb_placement_revb.json`).
+- **Congestion term:** 15 mm × the busiest 10° ring sector, counted as the signals passing it on their way round U1.
+- **Tie-breakers:** inner-row pads +0.3 mm; ADC S-channels +0.2 mm; eMIOS instances other than 1 +0.5 mm.
+- CAN0_RX_WAKE may join the CAN0_RX net at the transceiver end, so its destination is U4.
+
+| | pad-order (old) | placement-aware |
+|---|---|---|
+| Ring travel around U1 | 2028 mm | 870 mm |
+| Busiest 10° sector | 38 signals | 21 signals |
+| Signals moved | — | 97 of 112 |
+
+The 24 spare pads end up together on the south-east corner (pads 64–96), which has few destinations.
+
+**Applied:**
+- EasyEDA MCU sheet:
+  - 73 stub nets renamed.
+  - 24 stubs removed and their pins NC-flagged.
+  - 24 NC pins given stubs.
+  - Verified against `sch_Netlist`: all 112 U1 signal pins match. The only net on two U1 pins is CAN0_RX (pads 50 and 99, by design).
+  - ERC: 0 errors (warnings unchanged: 759 off-grid, 14 repeated labels).
+- PCB: the MCU signal routing is ripped up and redone on the new pins (ADR-021 "Signal routing").
+
+**Consequences:**
+- Firmware: generate `PDCMConfig_S32K358.h` from the new `pin_allocation_revb.json`. HB_IN1/HB_IN2 are now on different eMIOS instances (1 and 0); each gets its own counter bus at the same PWM frequency.
+- KiCad Rev A files are not updated (EasyEDA is the Rev B build).
+- Re-run the allocator only together with a PCB re-route: any change to `pcb_placement_revb.json` can move many pins.

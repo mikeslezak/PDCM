@@ -1,26 +1,45 @@
 #!/usr/bin/env python3
 """
-S32K358 (HDQFP-172) pin allocation for PDCM Rev B (ADR-014/015/016).
+S32K358 (HDQFP-172) pin allocation for PDCM Rev B (ADR-014/015/016, ADR-023).
 
-Reuses the IOMUX parser from s32k358_pin_allocator.py, then allocates the
-Rev B signal set: PROFET+2 IN/DEN/DSEL/IS, H-bridge, CAN0, Key Node wake,
+Reuses the IOMUX parser from s32k358_pin_allocator.py and allocates the Rev B
+signal set: PROFET+2 IN/DEN/DSEL/IS, H-bridge, CAN0, Key Node wake,
 power-supply control/status, switch inputs, analog sensors.
 
-Allocation order is scarcest-resource first so nothing starves:
-  fixed pins -> WKPU inputs -> eMIOS PWM -> ADC -> inputs -> outputs
+Placement-aware (ADR-023): each signal gets the pad that faces the parts it
+connects to on the PCB, under the same function rules as before:
+  - fixed pins: CAN0, JTAG, RESET; reserved: VRC_CTRL
+  - wake inputs on WKPU pads
+  - PWM outputs on an unused eMIOS channel of type H/X/Y
+  - analog inputs on a unique ADC channel (precision P or standard S; not the
+    X external-mux channels), at most 11 per ADC instance
+  - outputs on output-capable pads (not GPI-only)
+Cost = ring travel around U1: ring_radius x the angle between the pad and the
+signal's destination, both seen from U1's centre. That is the part of the
+route length the pad choice controls. Solved exactly as an integer program
+(scipy.optimize.milp / HiGHS).
 
-Output: pin_allocation_revb.json (signal -> pin/pad/function) and a report.
+Inputs : pcb_placement_revb.json (U1 centre, pad positions and a destination
+         per signal, exported from the EasyEDA PCB) + the NXP IOMUX sheet.
+Outputs: pin_allocation_revb.json (signal -> pin/pad/function) and a report.
 """
 import json
+import math
 import re
 import sys
+from collections import defaultdict
 from pathlib import Path
+
+import numpy as np
+from scipy.optimize import Bounds, LinearConstraint, milp
+from scipy.sparse import lil_matrix
 
 sys.path.insert(0, str(Path(__file__).parent))
 from s32k358_pin_allocator import parse_iomux, build_pin_db  # noqa: E402
 
 OUT_JSON = Path(__file__).parent / 'pin_allocation_revb.json'
 OUT_REPORT = Path(__file__).parent / 'pin_allocation_revb_report.txt'
+PLACEMENT = Path(__file__).parent / 'pcb_placement_revb.json'
 
 # --------------------------------------------------------------------------
 # Signal set
@@ -41,25 +60,28 @@ RESERVED = {
 
 # Inputs that must be able to wake the MCU from STANDBY (WKPU-capable pads)
 # CAN0_RX_WAKE: second pad on the CAN0_RX net (PTC2 has no WKPU) so bus activity can wake
-# the MCU from STANDBY (ADR-013: DDM NFC auth arrives over CAN while PDCM sleeps).
+# the MCU from STANDBY (ADR-013: DDM NFC auth arrives over CAN while PDCM sleeps). It may
+# join the CAN0_RX net anywhere, so its destination is the transceiver end.
 WAKE_INPUTS = ['KEY_WAKE_MCU', 'CAN0_RX_WAKE', 'SW_START_BTN', 'SW_BRAKE_SW1', 'SW_BRAKE_SW2',
                'SW_HAZARD', 'SW_HORN', 'SW_FLASH_PASS']
 
 # PWM outputs (eMIOS). PROFET PWM channels run 100-200 Hz (ADR-016).
 # ADR-019: FAN1/FAN2/BLOWER power moved to the Power Bank Module; these eMIOS channels now
 # drive the brushless controllers' PWM command lines (protected low-side, open-drain).
-# Renamed in place — list position decides the pad, so nothing else moves.
 PWM_OUTPUTS = ['FAN1_PWM', 'FAN2_PWM', 'BLOWER_PWM', 'FUELPUMP_IN',
                'LOBEAM_L_IN', 'LOBEAM_R_IN', 'HIBEAM_L_IN', 'HIBEAM_R_IN',
                'DRL_IN', 'INTERIOR_IN', 'COURTESY_IN',
                'SEATHTR_L_IN', 'SEATHTR_R_IN',
                'HB_IN1', 'HB_IN2', 'START_LED']
+PWM_CHANNEL_TYPES = {'H', 'X', 'Y'}   # type G channels are not used for PWM
 
 # Analog inputs: one per PROFET device (IS), H-bridge IPROPI, sensors.
 # ADR-019: PH1-PH4 and PH6 left the PDCM. PH1-PH3 pads read back the fan/blower command
-# lines (open-load / short detection); PH4/PH6 pads are spare. Same list positions as before.
-PH_ADC = ['FAN1_CMD_FB', 'FAN2_CMD_FB', 'BLOWER_CMD_FB', 'SPARE_ADC1', 'PH5_ADC',
-          'SPARE_ADC2', 'PH7_ADC', 'PH8_ADC', 'PH9_ADC']
+# lines (open-load / short detection). Spare pads are whatever stays unallocated.
+PH_ADC = ['FAN1_CMD_FB', 'FAN2_CMD_FB', 'BLOWER_CMD_FB', 'PH5_ADC',
+          'PH7_ADC', 'PH8_ADC', 'PH9_ADC']
+ADC_TYPE_COST = {'P': 0.0, 'S': 0.2}  # X = external-mux channels: not used
+ADC_PER_INSTANCE_MAX = 11
 ADC_INPUTS = (PH_ADC +
               [f'PM{i}_ADC' for i in range(1, 8)] +
               [f'PL{i}_ADC' for i in range(1, 13)] +
@@ -71,21 +93,27 @@ DIG_INPUTS = ['SW_HIGH_BEAM', 'SW_WIPER_HI', 'SW_WIPER_INT', 'SW_WIPER_LO',
               'HB_NFAULT', 'PG_5V', 'SURGE_FLT']
 
 # Plain digital outputs
-# ADR-019: LIGHTBAR/ACC moved to the Power Bank Module -> their pads are spare (kept in
-# place so no other assignment moves). FUT_EXT became CRANK_EN, the hardwired starter
-# interlock to the PBM.
-PROFET_GPIO_CH = ['SPARE_DO1', 'SPARE_DO2', 'WIPER', 'HORN', 'HTR_MASTER',
+# ADR-019: LIGHTBAR/ACC moved to the Power Bank Module. FUT_EXT became CRANK_EN, the
+# hardwired starter interlock to the PBM.
+PROFET_GPIO_CH = ['WIPER', 'HORN', 'HTR_MASTER',
                   'TURN_L', 'TURN_R', 'BRAKE_L', 'BRAKE_R', 'REVERSE', 'AC_CLUTCH',
                   'FRONT_AXLE', 'ROCK_LT', 'BED_LT', 'PUDDLE', 'CRANK_EN',
                   'AMP1', 'AMP2', 'HU_EN', 'GCM', 'CAM_FRONT', 'CAM_REAR',
                   'CAM_SIDE', 'PARK_SENS', 'RADAR', 'GPS_CELL', 'DASHCAM', 'FUT_MOD',
                   'EXP1', 'EXP2', 'EXP3', 'EXP4', 'EXP5', 'EXP6']
-DIG_OUTPUTS = ([c if c.startswith('SPARE') else f'{c}_IN' for c in PROFET_GPIO_CH] +
+DIG_OUTPUTS = ([f'{c}_IN' for c in PROFET_GPIO_CH] +
                ['DEN_H', 'DEN_M', 'DEN_L', 'PF_DSEL',
                 'HB_NSLEEP', 'CAN0_STBY', 'PWR_PS',
                 # ADR-017: software-switchable CAN termination (daisy-chain, any position).
-                # Appended last so earlier assignments never move.
                 'CAN0_TERM_EN'])
+
+# Small tie-breakers on top of ring travel (mm-equivalent)
+INNER_ROW_COST = 0.3      # inner-row pads escape inward through a via
+EMIOS_OTHER_INST_COST = 0.5  # prefer eMIOS_1 so PWM shares one counter instance where possible
+# Congestion: the ring is cut into SECTOR_DEG sectors; each signal loads every sector it passes on
+# its way round U1. SECTOR_WEIGHT (mm per signal) trades total ring travel against the busiest one.
+SECTOR_DEG = 10
+SECTOR_WEIGHT = 15.0
 
 
 def wkpu_of(p):
@@ -93,119 +121,152 @@ def wkpu_of(p):
     return int(m.group(1)) if m else None
 
 
+def side_of(pad):
+    return 'W' if pad <= 43 else 'S' if pad <= 86 else 'E' if pad <= 129 else 'N'
+
+
+def is_inner_row(pad):
+    # outer row = odd pads on the W/E sides, even pads on the S/N sides
+    return (pad % 2 == 0) if side_of(pad) in 'WE' else (pad % 2 == 1)
+
+
 def main():
     pinout, gpio_pins, adc_map, emios_map = parse_iomux()
     pins = build_pin_db(pinout, gpio_pins, adc_map, emios_map)
-    alloc = {}
-    used_adc = set()     # (inst, type, ch)
-    used_emios = set()   # (inst, ch)
-    log = []
+    place = json.loads(PLACEMENT.read_text(encoding='utf-8'))
+    cx, cy = place['u1_center']
+    ring_r = place['ring_radius']
+    padxy = {int(k): v for k, v in place['pads'].items()}
+    dest = dict(place['dest'])
+    dest['CAN0_RX_WAKE'] = dest['CAN0_RX']   # may join the CAN0_RX net at the transceiver end
 
-    def take(pin, sig, func):
-        assert pins[pin]['assigned'] is None, f'{pin} already used by {pins[pin]["assigned"]}'
-        pins[pin]['assigned'] = sig
-        alloc[sig] = {'pin': pin, 'pad': pins[pin]['pad'], 'func': func}
+    def ring(pad, d):
+        px, py = padxy[pad]
+        a = abs(math.atan2(py - cy, px - cx) - math.atan2(d[1] - cy, d[0] - cx))
+        return ring_r * min(a, 2 * math.pi - a)
 
     # 1. fixed + reserved
     # The legacy parser drops PTA4/PTC4/PTC5 (JTAG-default rows overwrite the GPIO row);
     # they are JTAG-only here anyway, so record them with their verified HDQFP-172 pads.
     jtag_pads = {'PTA4': 170, 'PTC4': 166, 'PTC5': 165}
+    alloc = {}
+    taken = set(RESERVED)
     for sig, (pin, func) in FIXED.items():
-        if pin in pins:
-            take(pin, sig, func)
+        alloc[sig] = {'pin': pin, 'pad': pins[pin]['pad'] if pin in pins else jtag_pads[pin], 'func': func}
+        taken.add(pin)
+    usable = [n for n in pins if n not in taken]
+
+    # 2. candidates: (signal, pin, function, exclusive resource, ADC instance, cost)
+    groups = ([(s, 'W') for s in WAKE_INPUTS] + [(s, 'P') for s in PWM_OUTPUTS] +
+              [(s, 'A') for s in ADC_INPUTS] + [(s, 'I') for s in DIG_INPUTS] +
+              [(s, 'O') for s in DIG_OUTPUTS])
+    missing = [s for s, _ in groups if s not in dest]
+    if missing:
+        print('no PCB destination for: ' + ', '.join(missing))
+        return 1
+    var = []
+    for sig, kind in groups:
+        for n in usable:
+            p = pins[n]
+            base = ring(p['pad'], dest[sig]) + (INNER_ROW_COST if is_inner_row(p['pad']) else 0.0)
+            if kind == 'W':
+                if wkpu_of(p) is not None:
+                    var.append((sig, n, f'GPIO in + WKPU[{wkpu_of(p)}]', None, None, base))
+            elif kind == 'P':
+                if p['is_gpi']:
+                    continue
+                for (inst, ch, suf) in p['emios']:
+                    if suf in PWM_CHANNEL_TYPES:
+                        var.append((sig, n, f'eMIOS_{inst}_CH[{ch}]_{suf}', ('emios', inst, ch), None,
+                                    base + (EMIOS_OTHER_INST_COST if inst != 1 else 0.0)))
+            elif kind == 'A':
+                for (inst, typ, ch, fname) in p['adc']:
+                    if typ in ADC_TYPE_COST:
+                        var.append((sig, n, fname, ('adc', inst, typ, ch), inst, base + ADC_TYPE_COST[typ]))
+            elif kind == 'I':
+                var.append((sig, n, 'GPIO in', None, None, base))
+            elif not p['is_gpi']:
+                var.append((sig, n, 'GPIO out', None, None, base))
+
+    # 3. integer program: every signal exactly once; every pad, eMIOS channel and ADC channel at
+    #    most once; at most ADC_PER_INSTANCE_MAX analog inputs per ADC instance. A continuous
+    #    variable M bounds the busiest ring sector (signals passing it on their way round U1);
+    #    the objective is total ring travel + SECTOR_WEIGHT * M.
+    def sectors(pad, d):
+        px, py = padxy[pad]
+        a_pad = math.degrees(math.atan2(py - cy, px - cx))
+        turn = (math.degrees(math.atan2(d[1] - cy, d[0] - cx)) - a_pad + 540) % 360 - 180
+        steps = int(abs(turn) // SECTOR_DEG)
+        return {int(((a_pad + math.copysign(k * SECTOR_DEG, turn)) % 360) // SECTOR_DEG) for k in range(steps + 1)}
+
+    rows = defaultdict(list)
+    for i, (sig, n, _func, res_key, inst, _cost) in enumerate(var):
+        rows[('sig', sig)].append(i)
+        rows[('pin', n)].append(i)
+        if res_key:
+            rows[res_key].append(i)
+        if inst is not None:
+            rows[('adc_instance', inst)].append(i)
+        for s in sectors(pins[n]['pad'], dest[sig]):
+            rows[('sector', s)].append(i)
+    keys = list(rows)
+    m_col = len(var)
+    A = lil_matrix((len(keys), len(var) + 1))
+    lo, hi = [], []
+    for r, k in enumerate(keys):
+        for i in rows[k]:
+            A[r, i] = 1
+        if k[0] == 'sector':            # load(sector) - M <= 0
+            A[r, m_col] = -1
+            lo.append(-np.inf)
+            hi.append(0)
         else:
-            alloc[sig] = {'pin': pin, 'pad': jtag_pads[pin], 'func': func}
-    for pin, why in RESERVED.items():
-        if pin in pins:
-            pins[pin]['assigned'] = f'RESERVED ({why})'
-
-    free = lambda: [n for n, p in pins.items() if p['assigned'] is None]
-
-    # 2. WKPU inputs — non-ADC first to keep ADC pads for analog
-    for sig in WAKE_INPUTS:
-        cands = [n for n in free() if wkpu_of(pins[n]) is not None]
-        cands.sort(key=lambda n: (pins[n]['has_adc'], pins[n]['pad']))
-        if not cands:
-            log.append(f'NO WKPU PIN for {sig}')
-            continue
-        n = cands[0]
-        take(n, sig, f'GPIO in + WKPU[{wkpu_of(pins[n])}]')
-
-    # 3. PWM outputs — any eMIOS instance/channel not yet used, output-capable pad
-    for sig in PWM_OUTPUTS:
-        best = None
-        for n in free():
-            p = pins[n]
-            if p['is_gpi']:
-                continue
-            for (inst, ch, suf) in p['emios']:
-                if (inst, ch) in used_emios:
-                    continue
-                key = (p['has_adc'], inst != 1, ch, p['pad'])
-                if best is None or key < best[0]:
-                    best = (key, n, inst, ch, suf)
-        if not best:
-            log.append(f'NO eMIOS PIN for {sig}')
-            continue
-        _, n, inst, ch, suf = best
-        used_emios.add((inst, ch))
-        take(n, sig, f'eMIOS_{inst}_CH[{ch}]_{suf}')
-
-    # 4. ADC inputs — spread across instances, unique (inst, type, ch)
+            lo.append(1 if k[0] == 'sig' else 0)
+            hi.append(ADC_PER_INSTANCE_MAX if k[0] == 'adc_instance' else 1)
+    cost = np.array([v[5] for v in var] + [SECTOR_WEIGHT])
+    integrality = np.ones(len(var) + 1)
+    integrality[m_col] = 0
+    upper = np.ones(len(var) + 1)
+    upper[m_col] = np.inf
+    res = milp(cost, integrality=integrality, bounds=Bounds(0, upper),
+               constraints=LinearConstraint(A.tocsr(), lo, hi))
+    if not res.success:
+        print(f'allocation infeasible: {res.message}')
+        return 1
+    max_sector = res.x[m_col]
+    ring_of = {}
     inst_load = {0: 0, 1: 0, 2: 0}
-    for sig in ADC_INPUTS:
-        best = None
-        for n in free():
-            p = pins[n]
-            for (inst, typ, ch, fname) in p['adc']:
-                if (inst, typ, ch) in used_adc:
-                    continue
-                key = (inst_load[inst], {'P': 0, 'S': 1, 'X': 2}[typ], p['is_gpi'] is False, p['pad'])
-                if best is None or key < best[0]:
-                    best = (key, n, inst, typ, ch, fname)
-        if not best:
-            log.append(f'NO ADC PIN for {sig}')
-            continue
-        _, n, inst, typ, ch, fname = best
-        used_adc.add((inst, typ, ch))
-        inst_load[inst] += 1
-        take(n, sig, fname)
-
-    # 5. digital inputs — GPI-only first, then non-ADC, then anything
-    for sig in DIG_INPUTS:
-        cands = free()
-        cands.sort(key=lambda n: (not pins[n]['is_gpi'], pins[n]['has_adc'], pins[n]['pad']))
-        if not cands:
-            log.append(f'NO PIN for input {sig}')
-            continue
-        take(cands[0], sig, 'GPIO in')
-
-    # 6. digital outputs — output-capable, non-ADC first
-    for sig in DIG_OUTPUTS:
-        cands = [n for n in free() if not pins[n]['is_gpi']]
-        cands.sort(key=lambda n: (pins[n]['has_adc'], pins[n]['pad']))
-        if not cands:
-            log.append(f'NO PIN for output {sig}')
-            continue
-        take(cands[0], sig, 'GPIO out')
+    for i in np.nonzero(res.x[:m_col] > 0.5)[0]:
+        sig, n, func, _res_key, inst, _cost = var[i]
+        alloc[sig] = {'pin': n, 'pad': pins[n]['pad'], 'func': func}
+        ring_of[sig] = ring(pins[n]['pad'], dest[sig])
+        if inst is not None:
+            inst_load[inst] += 1
 
     # report
-    left = free()
-    total = len(FIXED) + len(WAKE_INPUTS) + len(PWM_OUTPUTS) + len(ADC_INPUTS) + len(DIG_INPUTS) + len(DIG_OUTPUTS)
-    lines = [f'S32K358 Rev B pin allocation — {len(alloc)}/{total} signals allocated',
+    used = {a['pin'] for a in alloc.values()}
+    left = [n for n in usable if n not in used]
+    per_side = defaultdict(int)
+    for sig, _ in groups:
+        per_side[side_of(alloc[sig]['pad'])] += 1
+    lines = [f'S32K358 Rev B pin allocation (placement-aware, ADR-023) — '
+             f'{len(alloc)}/{len(FIXED) + len(groups)} signals allocated',
+             f'ring travel around U1: {sum(ring_of.values()):.0f} mm in total, busiest {SECTOR_DEG}-degree '
+             f'sector {max_sector:.0f} signals; allocated signals per side: '
+             + ', '.join(f'{k} {per_side[k]}' for k in 'WSEN'),
              f'free I/O pads remaining: {len(left)}  (ADC-capable: {sum(pins[n]["has_adc"] for n in left)}, '
              f'GPI-only: {sum(pins[n]["is_gpi"] for n in left)})',
              f'ADC instance load: {inst_load}', '']
-    lines += [f'!! {m}' for m in log]
     for sig in sorted(alloc, key=lambda s: alloc[s]['pad']):
         a = alloc[sig]
-        lines.append(f'  pad {a["pad"]:3d}  {a["pin"]:6s}  {sig:16s} {a["func"]}')
+        ring_txt = f'  ring {ring_of[sig]:4.1f} mm' if sig in ring_of else ''
+        lines.append(f'  pad {a["pad"]:3d}  {a["pin"]:6s}  {sig:16s} {a["func"]:22s}{ring_txt}')
     lines.append('')
     lines.append('Free pads: ' + ', '.join(f'{n}({pins[n]["pad"]})' for n in sorted(left, key=lambda n: pins[n]['pad'])))
     OUT_REPORT.write_text('\n'.join(lines), encoding='utf-8')
     OUT_JSON.write_text(json.dumps(alloc, indent=1), encoding='utf-8')
-    print('\n'.join(lines[:4 + len(log)]))
-    return 0 if not log else 1
+    print('\n'.join(lines[:4]))
+    return 0
 
 
 if __name__ == '__main__':

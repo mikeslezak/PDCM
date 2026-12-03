@@ -118,7 +118,7 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] Pin allocation Rev B: `hardware/schematic/s32k358_pin_allocator_revb.py` → `pin_allocation_revb.json` / `_report.txt`. 115/115 signals, 21 spare pads (all ADC-capable).
       Reserved: PTA5 RESET_b, PTE13 VRC_CTRL (NC). 8 WKPU wake inputs, 16 eMIOS_1 PWM, 31 ADC (10/10/11 per instance).
 - [x] MCU hookup in EasyEDA: 108 labelled stubs on U1; cross-sheet nets verified (47 IN, 28 ADC, DEN_H/M/L, PF_DSEL, HB_*, CAN0_STBY, CAN0_RX wake, KEY_WAKE_MCU, PWR_PS, PG_5V, SURGE_FLT) — 0 errors.
-- [ ] Firmware: regenerate PDCMConfig_S32K358.h from pin_allocation_revb.json (old header is stale — discrete topology)
+- [ ] Firmware: regenerate PDCMConfig_S32K358.h from pin_allocation_revb.json (old header is stale — discrete topology). Pins were re-allocated placement-aware on 2026-12-03 (ADR-023); HB_IN1/HB_IN2 now sit on eMIOS 1 and 0.
 - [x] Inputs sheet (A2): 15 active-low switch channels (4.7k pull-up to +5V ≈1 mA wetting, PESD1IVN24L ESD, 10k series, 10 nF), BATT_ADC divider 100k/33k (20 V → 4.96 V),
       transfer-case position input with TPS7B4253-Q1 protected tracking sensor supply (SENS_5V tracks +5V/VREFH, short-to-battery proof), START_LED low-side driver (2N7002KQBZ, LED fed from +5V via 220 Ω short-proof). Verified.
 - [ ] Connector sheet: re-check ADR-012 Deutsch PCB headers for high-side outputs + fuse-holder access

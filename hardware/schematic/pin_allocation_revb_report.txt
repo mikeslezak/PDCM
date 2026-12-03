@@ -1,122 +1,119 @@
-S32K358 Rev B pin allocation — 116/116 signals allocated
-free I/O pads remaining: 20  (ADC-capable: 20, GPI-only: 0)
-ADC instance load: {0: 10, 1: 10, 2: 11}
+S32K358 Rev B pin allocation (placement-aware, ADR-023) — 112/112 signals allocated
+ring travel around U1: 870 mm in total, busiest 10-degree sector 21 signals; allocated signals per side: W 26, S 16, E 31, N 32
+free I/O pads remaining: 24  (ADC-capable: 4, GPI-only: 0)
+ADC instance load: {0: 9, 1: 11, 2: 9}
 
-  pad   1  PTA18   FAN1_CMD_FB      ADC2_P0
-  pad   2  PTA19   SPARE_ADC1       ADC2_P1
-  pad   3  PTA20   PH7_ADC          ADC2_P2
-  pad   4  PTE16   FAN2_CMD_FB      ADC0_P4
-  pad   5  PTE15   PH5_ADC          ADC0_P3
-  pad   6  PTA21   PL9_ADC          ADC2_S12
-  pad   7  PTD1    PH8_ADC          ADC0_P0
-  pad   8  PTD0    PM1_ADC          ADC0_P1
-  pad   9  PTE11   PM4_ADC          ADC0_P6
-  pad  10  PTE10   PM7_ADC          ADC0_P5
-  pad  12  PTE5    PL12_ADC         ADC2_S8
-  pad  13  PTE4    TC_POS_ADC       ADC2_S9
-  pad  14  PTA24   SW_HIGH_BEAM     GPIO in
-  pad  15  PTA25   KEY_WAKE_MCU     GPIO in + WKPU[34]
-  pad  29  PTE12   FUELPUMP_IN      eMIOS_1_CH[5]_H
-  pad  30  PTA28   HIBEAM_R_IN      eMIOS_1_CH[11]_H
-  pad  31  PTD17   SW_WIPER_HI      GPIO in
-  pad  32  PTA29   DRL_IN           eMIOS_1_CH[12]_H
-  pad  33  PTA30   CAN0_RX_WAKE     GPIO in + WKPU[37]
-  pad  34  PTD16   COURTESY_IN      eMIOS_1_CH[15]_H
-  pad  35  PTD15   INTERIOR_IN      eMIOS_1_CH[14]_H
-  pad  39  PTA31   SW_WIPER_INT     GPIO in
-  pad  40  PTD14   SW_WIPER_LO      GPIO in
-  pad  41  PTD13   SW_START_BTN     GPIO in + WKPU[24]
-  pad  42  PTB18   SW_WASHER        GPIO in
-  pad  43  PTB19   SW_BRAKE_SW1     GPIO in + WKPU[38]
-  pad  44  PTB20   SEATHTR_L_IN     eMIOS_1_CH[16]_X
-  pad  45  PTB21   SW_BRAKE_SW2     GPIO in + WKPU[39]
-  pad  46  PTE8    SW_REVERSE       GPIO in
-  pad  47  PTB5    SW_TURN_L        GPIO in
-  pad  48  PTB4    HIBEAM_L_IN      eMIOS_1_CH[10]_H
-  pad  49  PTC3    CAN0_TX          CAN0_TX
-  pad  50  PTC2    CAN0_RX          CAN0_RX
-  pad  51  PTD7    SW_TURN_R        GPIO in
-  pad  52  PTD6    SW_AC_REQ        GPIO in
-  pad  53  PTD5    HB_NFAULT        GPIO in
-  pad  54  PTD12   PG_5V            GPIO in
-  pad  55  PTD11   SURGE_FLT        GPIO in
-  pad  56  PTD10   SPARE_DO1        GPIO out
-  pad  61  PTC1    SPARE_DO2        GPIO out
-  pad  62  PTC0    WIPER_IN         GPIO out
-  pad  63  PTD9    HORN_IN          GPIO out
-  pad  64  PTD8    HTR_MASTER_IN    GPIO out
-  pad  65  PTC17   TURN_L_IN        GPIO out
-  pad  66  PTC16   LOBEAM_R_IN      eMIOS_1_CH[9]_H
-  pad  67  PTB22   SEATHTR_R_IN     eMIOS_1_CH[18]_Y
-  pad  68  PTC15   TURN_R_IN        GPIO out
-  pad  69  PTB23   SW_HAZARD        GPIO in + WKPU[40]
-  pad  70  PTB24   HB_IN1           eMIOS_1_CH[20]_Y
-  pad  71  PTC14   BLOWER_PWM       eMIOS_1_CH[4]_H
-  pad  72  PTB25   HB_IN2           eMIOS_1_CH[21]_Y
-  pad  73  PTB26   SW_HORN          GPIO in + WKPU[41]
-  pad  74  PTB3    BRAKE_L_IN       GPIO out
-  pad  75  PTB27   START_LED        eMIOS_1_CH[23]_X
-  pad  76  PTB28   SW_FLASH_PASS    GPIO in + WKPU[42]
-  pad  80  PTB29   BRAKE_R_IN       GPIO out
-  pad  81  PTC13   FAN2_PWM         eMIOS_1_CH[3]_H
-  pad  82  PTC18   REVERSE_IN       GPIO out
-  pad  83  PTC12   FAN1_PWM         eMIOS_1_CH[2]_H
-  pad  84  PTC19   AC_CLUTCH_IN     GPIO out
-  pad  85  PTC20   FRONT_AXLE_IN    GPIO out
-  pad  86  PTC21   ROCK_LT_IN       GPIO out
-  pad  87  PTC23   AMP1_IN          GPIO out
-  pad  88  PTC24   AMP2_IN          GPIO out
-  pad  89  PTC25   PL10_ADC         ADC0_S20
-  pad  90  PTC11   HB_CS_ADC        ADC0_S17
-  pad  91  PTC26   HU_EN_IN         GPIO out
-  pad  92  PTC10   GCM_IN           GPIO out
-  pad  93  PTC27   BED_LT_IN        GPIO out
-  pad  94  PTB1    PL11_ADC         ADC1_S15
-  pad  95  PTB0    BATT_ADC         ADC1_S14
-  pad  96  PTC28   LOBEAM_L_IN      eMIOS_1_CH[7]_H
-  pad  97  PTC9    CAM_FRONT_IN     GPIO out
-  pad  98  PTC8    CAM_REAR_IN      GPIO out
-  pad  99  PTC29   PUDDLE_IN        GPIO out
-  pad 100  PTA7    CAM_SIDE_IN      GPIO out
-  pad 101  PTC30   CRANK_EN_IN      GPIO out
-  pad 102  PTA6    PARK_SENS_IN     GPIO out
-  pad 103  PTC31   RADAR_IN         GPIO out
-  pad 104  PTE7    GPS_CELL_IN      GPIO out
-  pad 109  PTA17   DASHCAM_IN       GPIO out
-  pad 110  PTB17   FUT_MOD_IN       GPIO out
-  pad 111  PTD20   EXP1_IN          GPIO out
-  pad 112  PTB16   EXP2_IN          GPIO out
-  pad 113  PTB15   EXP3_IN          GPIO out
-  pad 114  PTB14   EXP4_IN          GPIO out
-  pad 115  PTD21   EXP5_IN          GPIO out
-  pad 116  PTB13   EXP6_IN          GPIO out
-  pad 117  PTB12   DEN_H            GPIO out
-  pad 118  PTD22   DEN_M            GPIO out
-  pad 119  PTD4    DEN_L            GPIO out
-  pad 120  PTD3    PF_DSEL          GPIO out
-  pad 121  PTD2    HB_NSLEEP        GPIO out
-  pad 122  PTD23   CAN0_STBY        GPIO out
-  pad 123  PTA3    PWR_PS           GPIO out
-  pad 124  PTA2    CAN0_TERM_EN     GPIO out
-  pad 145  PTA15   BLOWER_CMD_FB    ADC1_P7
-  pad 146  PTE6    SPARE_ADC2       ADC1_P6
-  pad 147  PTE2    PH9_ADC          ADC1_P5
-  pad 152  PTA14   PM2_ADC          ADC1_P4
-  pad 153  PTE21   PM3_ADC          ADC2_P3
-  pad 154  PTE22   PM5_ADC          ADC2_P4
-  pad 155  PTA13   PM6_ADC          ADC1_P1
-  pad 156  PTE23   PL1_ADC          ADC2_P5
-  pad 158  PTE25   PL3_ADC          ADC2_P7
-  pad 159  PTA12   PL2_ADC          ADC1_P0
-  pad 161  PTA10   JTAG_TDO         JTAG_TDO/SWO
-  pad 162  PTE1    PL4_ADC          ADC1_P3
-  pad 163  PTE0    PL6_ADC          ADC1_P2
-  pad 164  PTE26   PL7_ADC          ADC2_P6
-  pad 165  PTC5    JTAG_TDI         JTAG_TDI
-  pad 166  PTC4    JTAG_TCK         JTAG_TCK/SWD_CLK
-  pad 167  PTA5    RESET_B          RESET_b
-  pad 170  PTA4    JTAG_TMS         JTAG_TMS/SWD_DIO
-  pad 171  PTA9    PL5_ADC          ADC0_P7
-  pad 172  PTA8    PL8_ADC          ADC0_P2
+  pad   1  PTA18   SEATHTR_R_IN     eMIOS_1_CH[0]_X         ring  2.1 mm
+  pad   2  PTA19   SEATHTR_L_IN     eMIOS_1_CH[1]_H         ring  0.3 mm
+  pad   3  PTA20   LOBEAM_L_IN      eMIOS_1_CH[2]_H         ring  0.0 mm
+  pad   4  PTE16   PH7_ADC          ADC0_P4                 ring  1.5 mm
+  pad   5  PTE15   PM7_ADC          ADC0_P3                 ring  4.3 mm
+  pad   6  PTA21   HIBEAM_R_IN      eMIOS_1_CH[3]_H         ring  0.3 mm
+  pad   7  PTD1    PM3_ADC          ADC0_P0                 ring  0.7 mm
+  pad   8  PTD0    PH8_ADC          ADC0_P1                 ring  1.7 mm
+  pad   9  PTE11   HB_CS_ADC        ADC0_P6                 ring  1.0 mm
+  pad  10  PTE10   PM2_ADC          ADC0_P5                 ring  2.7 mm
+  pad  12  PTE5    PM1_ADC          ADC2_S8                 ring  1.9 mm
+  pad  13  PTE4    BLOWER_CMD_FB    ADC2_S9                 ring  6.1 mm
+  pad  14  PTA24   HB_NFAULT        GPIO in                 ring  1.5 mm
+  pad  15  PTA25   KEY_WAKE_MCU     GPIO in + WKPU[34]      ring  2.2 mm
+  pad  29  PTE12   BLOWER_PWM       eMIOS_1_CH[5]_H         ring  2.4 mm
+  pad  30  PTA28   LOBEAM_R_IN      eMIOS_1_CH[11]_H        ring 12.2 mm
+  pad  31  PTD17   HORN_IN          GPIO out                ring 14.1 mm
+  pad  32  PTA29   FAN1_PWM         eMIOS_1_CH[12]_H        ring  0.8 mm
+  pad  33  PTA30   SW_HORN          GPIO in + WKPU[37]      ring  2.6 mm
+  pad  34  PTD16   SW_REVERSE       GPIO in                 ring  1.8 mm
+  pad  35  PTD15   SW_AC_REQ        GPIO in                 ring  2.1 mm
+  pad  39  PTA31   HIBEAM_L_IN      eMIOS_1_CH[14]_H        ring 15.6 mm
+  pad  40  PTD14   HB_IN2           eMIOS_0_CH[21]_Y        ring 15.3 mm
+  pad  41  PTD13   SW_START_BTN     GPIO in + WKPU[24]      ring  9.1 mm
+  pad  42  PTB18   FAN2_PWM         eMIOS_1_CH[15]_H        ring  2.0 mm
+  pad  43  PTB19   SW_BRAKE_SW1     GPIO in + WKPU[38]      ring  9.8 mm
+  pad  44  PTB20   START_LED        eMIOS_1_CH[16]_X        ring 10.4 mm
+  pad  45  PTB21   SW_FLASH_PASS    GPIO in + WKPU[39]      ring  9.0 mm
+  pad  46  PTE8    TURN_L_IN        GPIO out                ring 20.3 mm
+  pad  47  PTB5    SW_TURN_L        GPIO in                 ring  6.2 mm
+  pad  48  PTB4    WIPER_IN         GPIO out                ring 25.6 mm
+  pad  49  PTC3    CAN0_TX          CAN0_TX               
+  pad  50  PTC2    CAN0_RX          CAN0_RX               
+  pad  51  PTD7    SW_TURN_R        GPIO in                 ring  7.7 mm
+  pad  52  PTD6    SW_HIGH_BEAM     GPIO in                 ring 12.5 mm
+  pad  53  PTD5    SW_WIPER_LO      GPIO in                 ring  8.2 mm
+  pad  54  PTD12   TURN_R_IN        GPIO out                ring 23.8 mm
+  pad  55  PTD11   HB_NSLEEP        GPIO out                ring 22.8 mm
+  pad  56  PTD10   HB_IN1           eMIOS_1_CH[10]_H        ring 23.7 mm
+  pad  61  PTC1    SW_WIPER_HI      GPIO in                 ring 12.2 mm
+  pad  62  PTC0    SW_WIPER_INT     GPIO in                 ring 14.3 mm
+  pad  63  PTD9    SW_WASHER        GPIO in                 ring 15.0 mm
+  pad  69  PTB23   SW_BRAKE_SW2     GPIO in + WKPU[40]      ring 22.7 mm
+  pad  73  PTB26   SW_HAZARD        GPIO in + WKPU[41]      ring 24.3 mm
+  pad  87  PTC23   FAN1_CMD_FB      ADC2_S23                ring 29.1 mm
+  pad  88  PTC24   TC_POS_ADC       ADC2_S22                ring 27.8 mm
+  pad  90  PTC11   FAN2_CMD_FB      ADC0_S17                ring 25.9 mm
+  pad  95  PTB0    BATT_ADC         ADC1_S14                ring  0.1 mm
+  pad  97  PTC9    PG_5V            GPIO in                 ring  5.3 mm
+  pad  98  PTC8    CAM_REAR_IN      GPIO out                ring 17.4 mm
+  pad  99  PTC29   CAN0_RX_WAKE     GPIO in + WKPU[47]      ring  3.7 mm
+  pad 100  PTA7    CAN0_STBY        GPIO out                ring  1.3 mm
+  pad 101  PTC30   DASHCAM_IN       GPIO out                ring 20.5 mm
+  pad 102  PTA6    DRL_IN           eMIOS_1_CH[13]_H        ring 22.5 mm
+  pad 103  PTC31   CAN0_TERM_EN     GPIO out                ring  3.5 mm
+  pad 104  PTE7    BED_LT_IN        GPIO out                ring 26.3 mm
+  pad 109  PTA17   PL6_ADC          ADC2_S19                ring 11.8 mm
+  pad 110  PTB17   RADAR_IN         GPIO out                ring 13.1 mm
+  pad 111  PTD20   PWR_PS           GPIO out                ring  0.6 mm
+  pad 112  PTB16   AMP1_IN          GPIO out                ring 19.6 mm
+  pad 113  PTB15   CRANK_EN_IN      GPIO out                ring 22.0 mm
+  pad 114  PTB14   PL5_ADC          ADC0_S9                 ring  8.4 mm
+  pad 115  PTD21   PL7_ADC          ADC0_S23                ring 10.4 mm
+  pad 116  PTB13   HU_EN_IN         GPIO out                ring  8.7 mm
+  pad 117  PTB12   EXP3_IN          GPIO out                ring 20.9 mm
+  pad 118  PTD22   EXP2_IN          GPIO out                ring 16.2 mm
+  pad 119  PTD4    SURGE_FLT        GPIO in                 ring  0.2 mm
+  pad 120  PTD3    FUELPUMP_IN      eMIOS_1_CH[22]_X        ring 21.7 mm
+  pad 121  PTD2    PUDDLE_IN        GPIO out                ring 18.2 mm
+  pad 122  PTD23   COURTESY_IN      eMIOS_1_CH[20]_Y        ring 16.4 mm
+  pad 123  PTA3    CAM_SIDE_IN      GPIO out                ring  6.1 mm
+  pad 124  PTA2    BRAKE_R_IN       GPIO out                ring 17.4 mm
+  pad 125  PTD24   GCM_IN           GPIO out                ring  4.7 mm
+  pad 126  PTB11   AC_CLUTCH_IN     GPIO out                ring 18.0 mm
+  pad 129  PTB10   CAM_FRONT_IN     GPIO out                ring  2.3 mm
+  pad 130  PTB9    PARK_SENS_IN     GPIO out                ring  0.3 mm
+  pad 131  PTD26   DEN_L            GPIO out                ring  6.2 mm
+  pad 132  PTD27   PL12_ADC         ADC1_S21                ring  1.4 mm
+  pad 133  PTB8    EXP5_IN          GPIO out                ring  4.2 mm
+  pad 134  PTD28   PL8_ADC          ADC1_S22                ring  0.5 mm
+  pad 135  PTA1    FUT_MOD_IN       GPIO out                ring  4.0 mm
+  pad 136  PTD29   EXP6_IN          GPIO out                ring  0.5 mm
+  pad 137  PTA0    GPS_CELL_IN      GPIO out                ring  0.0 mm
+  pad 138  PTD30   AMP2_IN          GPIO out                ring  4.3 mm
+  pad 139  PTD31   PF_DSEL          GPIO out                ring  8.1 mm
+  pad 140  PTC7    INTERIOR_IN      eMIOS_1_CH[7]_H         ring  2.8 mm
+  pad 141  PTC6    EXP4_IN          GPIO out                ring  8.6 mm
+  pad 142  PTE17   EXP1_IN          GPIO out                ring  3.3 mm
+  pad 143  PTA16   PL9_ADC          ADC1_S13                ring  0.5 mm
+  pad 144  PTE18   ROCK_LT_IN       GPIO out                ring 11.7 mm
+  pad 145  PTA15   PL4_ADC          ADC1_P7                 ring  0.9 mm
+  pad 146  PTE6    PL1_ADC          ADC1_P6                 ring  0.5 mm
+  pad 147  PTE2    PL10_ADC         ADC1_P5                 ring  2.5 mm
+  pad 152  PTA14   PL11_ADC         ADC1_P4                 ring  2.6 mm
+  pad 153  PTE21   PL2_ADC          ADC2_P3                 ring  0.6 mm
+  pad 154  PTE22   PL3_ADC          ADC2_P4                 ring  0.7 mm
+  pad 155  PTA13   PM6_ADC          ADC1_P1                 ring  6.3 mm
+  pad 156  PTE23   BRAKE_L_IN       GPIO out                ring  1.5 mm
+  pad 157  PTE24   HTR_MASTER_IN    GPIO out                ring  1.5 mm
+  pad 158  PTE25   PM4_ADC          ADC2_P7                 ring  0.4 mm
+  pad 159  PTA12   PH9_ADC          ADC1_P0                 ring  0.1 mm
+  pad 160  PTA11   REVERSE_IN       GPIO out                ring  0.2 mm
+  pad 161  PTA10   JTAG_TDO         JTAG_TDO/SWO          
+  pad 162  PTE1    PM5_ADC          ADC1_P3                 ring  0.3 mm
+  pad 163  PTE0    FRONT_AXLE_IN    GPIO out                ring  1.3 mm
+  pad 164  PTE26   PH5_ADC          ADC2_P6                 ring  1.1 mm
+  pad 165  PTC5    JTAG_TDI         JTAG_TDI              
+  pad 166  PTC4    JTAG_TCK         JTAG_TCK/SWD_CLK      
+  pad 167  PTA5    RESET_B          RESET_b               
+  pad 170  PTA4    JTAG_TMS         JTAG_TMS/SWD_DIO      
+  pad 171  PTA9    DEN_M            GPIO out                ring  0.0 mm
+  pad 172  PTA8    DEN_H            GPIO out                ring  0.3 mm
 
-Free pads: PTD24(125), PTB11(126), PTB10(129), PTB9(130), PTD26(131), PTD27(132), PTB8(133), PTD28(134), PTA1(135), PTD29(136), PTA0(137), PTD30(138), PTD31(139), PTC7(140), PTC6(141), PTE17(142), PTA16(143), PTE18(144), PTE24(157), PTA11(160)
+Free pads: PTD8(64), PTC17(65), PTC16(66), PTB22(67), PTC15(68), PTB24(70), PTC14(71), PTB25(72), PTB3(74), PTB27(75), PTB28(76), PTB29(80), PTC13(81), PTC18(82), PTC12(83), PTC19(84), PTC20(85), PTC21(86), PTC25(89), PTC26(91), PTC10(92), PTC27(93), PTB1(94), PTC28(96)
