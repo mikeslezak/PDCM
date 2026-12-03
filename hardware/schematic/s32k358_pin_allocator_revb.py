@@ -68,6 +68,7 @@ BLOCKED_PADS = {
     # W side: the escape band in front of the V15 SMPS group, crystal X1 and VREFH filter holds
     # about 16 signals; these pads found no channel (no via fits within ~1.6 mm of their tips).
     **{p: 'W side: no escape past the V15 SMPS group / crystal / VREFH filter' for p in (5, 6, 10, 13, 31, 32, 33, 34, 35, 41)},
+    96: 'E side (CAN transceiver corner): no ring slot left, escape enclosed by the CAN/E-ring routing',
 }
 
 # Inputs that must be able to wake the MCU from STANDBY (WKPU-capable pads)
@@ -126,6 +127,11 @@ EMIOS_OTHER_INST_COST = 0.5  # prefer eMIOS_1 so PWM shares one counter instance
 # its way round U1. SECTOR_WEIGHT (mm per signal) trades total ring travel against the busiest one.
 SECTOR_DEG = 10
 SECTOR_WEIGHT = 15.0
+# Signal/pad pairs that routed nowhere on the PCB (escape enclosed); the solver must not reuse them.
+AVOID = {}
+# With --keep and a non-empty MOVABLE, every other signal is frozen on its current pad (used for
+# a late fix that must not disturb nets already routed on the PCB).
+MOVABLE = {'HORN_IN'}
 # --keep: re-solve against the current pin_allocation_revb.json, charging this (mm-equivalent) for
 # every signal that changes pad, so a late change (e.g. a newly blocked pad) moves as few pins as
 # possible. Without --keep the allocation is solved from scratch.
@@ -189,6 +195,10 @@ def main():
         for n in usable:
             p = pins[n]
             base = ring(p['pad'], dest[sig]) + (INNER_ROW_COST if is_inner_row(p['pad']) else 0.0)
+            if p['pad'] in AVOID.get(sig, ()):
+                continue
+            if keep and MOVABLE and sig not in MOVABLE and keep.get(sig) != p['pad']:
+                continue
             if keep and keep.get(sig) != p['pad']:
                 base += KEEP_COST
             if kind == 'W':

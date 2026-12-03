@@ -247,7 +247,7 @@
  "PL5_ADC": {
   "pin": "PTB14",
   "pad": 114,
-  "func": "ADC0_S9"
+  "func": "ADC2_S9"
  },
  "PL6_ADC": {
   "pin": "PTA17",
@@ -365,8 +365,8 @@
   "func": "GPIO out"
  },
  "HORN_IN": {
-  "pin": "PTC28",
-  "pad": 96,
+  "pin": "PTB22",
+  "pad": 67,
   "func": "GPIO out"
  },
  "HTR_MASTER_IN": {

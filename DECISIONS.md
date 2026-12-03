@@ -896,7 +896,14 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - Chunk deletes silently fail when a chunk holds an id EasyEDA has merged away. Delete the survivors one at a time.
 - **West capacity:** the ten west signals with no channel moved to free south/east pads (ADR-023). Five of them routed at once on the south side. On the east side, pads 89–96 have no free ring slot (CAN and BATT_ADC parts sit there), so those fan-outs end in plain stubs.
 - **Rollback leaks:** accept/reject rip-up inside command groups is not safe. Each rejected attempt can leave a previously connected net broken: the open count crept from 11 to 13, and BATT_ADC and GCM_IN had to be re-routed. Only use it with a full open-net check after every rollback, and re-route anything that drops.
-- **Status (end of 2026-12-03):** 94/105 MCU nets connected; DRC shows 0 clearance errors. Open:
+- **East corner, step 1:** ripped the routes of BATT_ADC, GCM_IN, CAM_FRONT_IN, AC_CLUTCH_IN, CAM_REAR_IN and CAN0_TX/RX, keeping the CAN pins' fan-outs. Ring vias for pads 89, 91, 92 and 94, then re-routed: the moved nets first, then CAN, then the rest. BLOWER_CMD_FB, PM2_ADC and HIBEAM_R_IN now route; CAN0_TX/RX re-routed.
+  - A direct rip-up round with no rollback made things worse (8 → 18 open): each rip opened more nets than it closed. It was discarded by closing the PCB without saving and reopening the saved version.
+- **Step 2:** HORN_IN moved to pad 67 (ADR-023) and routed: 141 mm, 7 vias.
+- **Status (end of 2026-12-03):** 97/105 MCU nets connected; DRC shows 0 clearance errors; saved. Open:
+  - PM7_ADC (pad 94).
+  - Boxed in at the tip: CAM_REAR_IN 98, AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
+  - Far-end branches: DEN_L (R160) and DEN_M (R88/R96/R104/R112).
+- **Earlier (94/105) status, superseded:**
   - East pads moved from the west, with no ring slot: BLOWER_CMD_FB 89, PM2_ADC 91, HIBEAM_R_IN 92, PM7_ADC 94, HORN_IN 96.
   - Singles: AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
   - Buses: DEN_L, DEN_M.
@@ -975,6 +982,8 @@ Final ring travel is 890 mm; the busiest sector is still 21 signals.
 - To the east side: HIBEAM_R_IN → 92, BLOWER_CMD_FB → 89, PM2_ADC → 91, PM7_ADC → 94, HORN_IN → 96.
 
 Ring travel is 1156 mm and the busiest sector 26 signals. That is longer but routable, and these are slow switch, PWM and sense lines. Moving the SMPS, crystal and reference filter instead would rework a switching loop, the crystal layout and the ADC reference for a few signals. Rejected.
+
+**East corner (same day):** pad 96 joined `BLOCKED_PADS`. It sits in the CAN transceiver corner: no ring slot is left and its escape is enclosed. The allocator gained `MOVABLE`: with `--keep`, only the listed signals may move and every other one is frozen on its pad, so routed nets are never disturbed. HORN_IN moved 96 → 67 (south side, GPIO out). An earlier re-solve without the freeze moved DEN_H, an already-routed bus, off pad 172 to make room for PM7_ADC; that was rejected. PL5_ADC kept pad 114 but its ADC channel is now ADC2_S9.
 
 **Applied:**
 - EasyEDA MCU sheet:

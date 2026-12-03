@@ -169,15 +169,12 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
   6. Power copper moved out of the new escape lanes: GND-ring stitching, the +5V spur and pin 128's link, C14's V15 drop, the V11 Top hop.
   Pads 56/126 are blocked (no legal escape), so HB_IN1 moved to pad 64 and AC_CLUTCH_IN to pad 93.
 - [x] West capacity: ten west pads were blocked (no channel past the SMPS, crystal and VREFH filter), and with `--keep` those ten signals moved to free S/E pads (ADR-023). Schematic and PCB were updated and verified. Five of them routed at once.
-- [ ] **RESUME HERE:** 94/105 MCU nets connected; DRC 0 clearance errors; board saved. Open:
-  - East pads moved from the west, with no ring slot: BLOWER_CMD_FB 89, PM2_ADC 91, HIBEAM_R_IN 92, PM7_ADC 94, HORN_IN 96. Their stubs end at r 13 on the east side, and the destinations are west/north-west.
-  - Singles: AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
-  - Buses: DEN_L, DEN_M.
-  - Options:
-    - (a) Give the five east pads ring slots by clearing room there, then route.
-    - (b) Re-run the allocator with a "routable side" check so those five land on pads with ring slots.
-    - (c) Mike finishes the last ones with EasyEDA's push-and-shove router.
-  - Don't use command-group rollback without a full open-net check after every rollback: it leaked twice today.
+- [ ] **RESUME HERE:** 97/105 MCU nets connected; DRC 0 clearance errors; saved. Open:
+  - PM7_ADC (pad 94).
+  - Boxed in at the U1 tip: CAM_REAR_IN 98, AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
+  - DEN_L (R160 branch) and DEN_M (R88/R96/R104/R112 branches).
+  - Next: route them by hand with EasyEDA's interactive push-and-shove router (owner asked Claude to do it through the browser).
+  - Don't use automated rip-up without a full open-net check; it cascades. Revert by closing the PCB without saving and reopening it.
 - [ ] Route quality: check vias per net and length after everything connects. Old ring fan-outs and new straight stubs are now consistent.
   - [ ] East/South tips blocked by decoupling copper. RADAR/CRANK_EN/GPS_CELL/PARK_SENS/BATT_ADC/PL11 at the C15/U1.105–107 corner; LOBEAM_R/TURN_L/HTR_MASTER/WIPER/SURGE_FLT at the C16/V11/V15 vias on the south.
   - [ ] West side (crystal + V15 SMPS band): SW_START_BTN, SW_WIPER_INT, INTERIOR, DRL, FUELPUMP, SW_HIGH_BEAM, TC_POS_ADC, PL12/PM7/PM4/PM1_ADC, PH5/7/8_ADC
