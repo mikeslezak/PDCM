@@ -159,15 +159,20 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] Clean re-route pass. All MCU-net copper outside the fan ring was ripped (3,171 objects, snapshot kept in the EasyEDA tab's localStorage `__pdcm_prerip_u1`) and re-routed hardest-first with costlier vias. An accept/reject rip-up search followed: each attempt was rolled back if the open count rose. Vias went from 4.1 to 3.4 per net. Result: 100/112 MCU nets connected, DRC 0 clearance errors.
 - [x] GND fully connected. The long-standing GND ratline was U1.168, an MCU outer-row GND pin with no via. It now has one at (−5.62, +10.75), after RESET_B's Inner2 lane was jogged 0.25 mm to make room. SWIN_START_BTN, CRANK_EN, PL5_ADC and the R264.2/C30.2 GND ties are done.
 - [x] East-corner mini-fan: GPS_CELL/PARK_SENS/CRANK_EN/CAM_SIDE/RADAR got slot vias at rows 16.6/17.25/17.9 via a backtracking row search. South: C16's V15 drop moved off WIPER's line; FAN2_PWM got an Inner2 lane (45° jog between the START_LED and V15 escape vias). CAN0_L restored. U4/CAM_SIDE conflict resolved.
-- [ ] **RESUME HERE:** 104/112 MCU nets connected; DRC 0 clearance errors; GND, power, buses and CAN complete. Open:
-  - RADAR_IN, BATT_ADC: East.
-  - FAN2_PWM: South. Its lane past r 9.9 is blocked by GND/V15 vias.
-  - SW_BRAKE_SW1, DRL_IN, PM7_ADC, PM1_ADC, CAN0_RX (U1.33 half): West pocket. PL9/PM1/PL12 now trade one exit.
-  - PM2_GND: blocked by the TC_MOTOR_A track.
-  - Automated rip-up has stalled: attempts now only swap which net is open. Next options: interactive push-and-shove routing in EasyEDA; moving the corner decoupling (C15/C16) to Bottom; or swapping a few signals to free MCU pins (needs owner OK plus a schematic and PDCMConfig.h change).
-- [ ] Route quality: after repeated rip-up, about 30 MCU nets have 8–18 vias and run 100–190 mm. Do a clean-up pass once everything connects; interactive routing is best for the worst ones.
-- [ ] PM2_GND: the U16 pin 1 (PROFET GND) escape is blocked by the 1.0 mm TC_MOTOR_A track. That track won't re-route on Top at ≥ 0.8 mm. It needs a layer change with paired vias, or R90 re-placed.
-  The list below is the original breakdown.
+- [x] PM2_GND connected (Top, along U16's package edge to the existing PM2_GND via). DRC clean.
+- [x] MCU pins re-allocated by placement (ADR-023). Done in this order:
+  1. Allocator ILP.
+  2. MCU sheet relabelled and verified against the netlist.
+  3. PCB import with "Also update track's net" unticked.
+  4. Fan-outs renamed, or built new for pins that were unused before.
+  5. Fan-out ring completed on N/E/S.
+  6. Power copper moved out of the new escape lanes: GND-ring stitching, the +5V spur and pin 128's link, C14's V15 drop, the V11 Top hop.
+  Pads 56/126 are blocked (no legal escape), so HB_IN1 moved to pad 64 and AC_CLUTCH_IN to pad 93.
+- [ ] **RESUME HERE:** 89/105 MCU nets connected after a clean pass plus two accept/reject rip-up rounds; DRC 0 clearance errors. Open:
+  - West side (12): PM7_ADC, HIBEAM_R_IN, PM2_ADC, BLOWER_CMD_FB, HORN_IN, FAN1_PWM, SW_HORN, SW_REVERSE, SW_AC_REQ, SW_START_BTN, DEN_L, DEN_M.
+  - Singles: AMP1_IN, PL5_ADC, AMP2_IN, SW_WIPER_INT.
+  - Next: clear a west escape band. The crystal X1, the V15 SMPS group and the west power-pin decoupling (V11/V15/+5V/VREFH on Bottom and Inner5) leave no via spot within ~1.6 mm of the west tips. Move that decoupling and its vias in front of the power-pin block (pads 16–28), or give a few west signals free S/E pads with `--keep`. Then rip-up again. Hand-finish the last few with EasyEDA's push-and-shove router if needed.
+- [ ] Route quality: check vias per net and length after everything connects. Old ring fan-outs and new straight stubs are now consistent.
   - [ ] East/South tips blocked by decoupling copper. RADAR/CRANK_EN/GPS_CELL/PARK_SENS/BATT_ADC/PL11 at the C15/U1.105–107 corner; LOBEAM_R/TURN_L/HTR_MASTER/WIPER/SURGE_FLT at the C16/V11/V15 vias on the south.
   - [ ] West side (crystal + V15 SMPS band): SW_START_BTN, SW_WIPER_INT, INTERIOR, DRL, FUELPUMP, SW_HIGH_BEAM, TC_POS_ADC, PL12/PM7/PM4/PM1_ADC, PH5/7/8_ADC
   - [ ] FAN2_PWM + PL9_ADC have no fan-out lane yet

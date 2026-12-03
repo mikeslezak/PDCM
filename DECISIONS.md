@@ -554,7 +554,7 @@ BLE phone-as-key moves off the PDCM onto a small dedicated **Key Node** mounted 
 **Interface:**
 - **CAN FD** (vehicle bus): auth events, RSSI, paired-device management, config — Key Node gets its own module ID and CAN range in silverado-platform
 - **Wake line** (dedicated wire, **active-low open-drain** — corrected 2026-12-01): PDCM supplies the 10 k pull-up to +5V (plus ESD, 10 k series, 100 nF filter) into a WKPU-capable S32K358 pad (PTA25, WKPU[34]); the Key Node only needs an open-drain transistor to pull it to ground on authenticated phone detection. No logic-level matching between modules.
-- **CAN wake:** CAN0_RX is also routed to a second WKPU pad (PTA30, WKPU[37]) because PTC2 cannot wake the MCU from STANDBY — needed for DDM NFC auth arriving over CAN while PDCM sleeps
+- **CAN wake:** CAN0_RX is also routed to a second WKPU pad because PTC2 cannot wake the MCU from STANDBY — needed for DDM NFC auth arriving over CAN while PDCM sleeps. Since ADR-023 that pad is PTC29 (pad 99, WKPU[47]), next to the transceiver; it was PTA30 / WKPU[37].
 - **Power:** Key Node is always-on from battery (fused), own Grade 1 regulator; target ≤ 15 mA average while scanning
 
 **Security (non-negotiable):**
@@ -875,6 +875,29 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - PM2_GND: U16 pin 1 is boxed in by the 1.0 mm TC_MOTOR_A track, which won't re-route on Top at ≥ 0.8 mm.
   - Automated rip-up now only swaps which net is open. Finishing needs interactive routing, decoupling moved to Bottom, or a few signals moved to free MCU pins (owner decision).
   - About 30 MCU nets are long and via-heavy (8–18 vias). Tidy them before fab.
+
+**Signal routing after the pin re-allocation (2026-12-03, ADR-023):**
+- **PM2_GND:** connected on Top from U16 pin 1, running north along the package edge (x 26.19, 0.21 mm to the EP and to C98's VBAT via) to the existing PM2_GND via at (25.45, 61.05).
+- **Rip and relabel:** all MCU signal copper outside the fan-out was ripped. Fan-out stubs and vias were renamed to their pad's new net. `importChanges` was run with **"Also update track's net" unticked**.
+- **New fan-outs for pins that were unused before:**
+  - Outer row: straight stubs to r 13.
+  - Inner row: an under-package via on the two alternating rows (r 6.55 / 5.40), then an Inner2 lane to r 13.
+  - Corner pins: 131 and 2 escape on Top into the empty corner.
+  - North/east/south pins: the fan-out ring was completed with the same formula, a2 = ac + (a − ac)·1.538, rows rb + 0.65k. Mixing plain stubs with the old ring had boxed tips in behind the ring's diagonals.
+- **Power copper moved out of the new escape lanes:**
+  - 7 Bottom GND-ring stitching vias. The ring now has 12, mostly in front of the free south-east pins.
+  - The +5V spur on Inner5 that exited up pad 141's lane. The +5V now threads between the two via rows at y 35.98 and exits at x 72.90.
+  - Pin 128's +5V diagonal.
+  - C14's V15 drop, now straight at x 69.95.
+  - The V11 Top hop north of U1 (two vias and a jumper). It only closed a loop; V11 stays one net, and its dead branch was pruned.
+- **Router lessons:**
+  - Banning vias near U1 and reserving lanes as virtual copper both scored worse than plain routing (70 and 72 vs 76).
+  - The rule that protects fan-out copper must be geometric. Protecting everything connected to a pin within r < 21 kept old route remnants and walled in tips.
+  - Chunk deletes silently fail when a chunk holds an id EasyEDA has merged away. Delete the survivors one at a time.
+- **Status:** 89/105 MCU nets connected after one pass plus two accept/reject rip-up rounds; DRC shows 0 clearance errors. Still open:
+  - West side (12): PM7_ADC, HIBEAM_R_IN, PM2_ADC, BLOWER_CMD_FB, HORN_IN, FAN1_PWM, SW_HORN, SW_REVERSE, SW_AC_REQ, SW_START_BTN, and the DEN_L / DEN_M buses that cross there.
+  - Singles: AMP1_IN, PL5_ADC, AMP2_IN, SW_WIPER_INT.
+  - Cause: the west side has no ring. The crystal, the V15 SMPS group and the west power-pin decoupling (V11/V15/+5V/VREFH on Bottom and Inner5) fill the band where those signals must escape, and no via fits within ~1.6 mm of their tips. Next step: clear a west escape band the same way the north was cleared.
 
 **Open:** finish signal routing (above); Top/Bottom GND fill + stitching; final DRC.
 
