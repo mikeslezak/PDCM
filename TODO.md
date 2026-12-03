@@ -156,7 +156,8 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] MCU fan-out ring N/E/S: 67 tips fanned to 3 staggered via rows (r ≈ 15.8–19 mm); J9 +3.5 mm N, U4 +2.2 mm E; DRC 0 clearance errors
 - [x] Buses PF_DSEL/DEN_L/DEN_M, West ADC lines, SW_START_BTN/INTERIOR/FUELPUMP routed; V15 SMPS switching group (Q1/C24/D1) moved west to free three West tips (ADR-021); DRC 0 clearance errors
 - [ ] **RESUME HERE:** 15 MCU nets still open: RADAR, PARK_SENS, BATT_ADC, PL11_ADC (East corner); FAN2_PWM, WIPER, SURGE_FLT, SW_REVERSE (South); SW_WIPER_INT, DRL, TC_POS_ADC, PM7/PL9/PH7_ADC (West); CAN0_RX. Plus PM2_GND, SWIN_START_BTN and 4 GND items. DRC shows 0 clearance errors.
-- [ ] Clean re-route pass for the MCU nets outside the fan ring. Several are 130–200 mm with 11–15 vias after repeated rip-up (ADR-021 "Quality debt").
+- [x] Clean re-route pass. All MCU-net copper outside the fan ring was ripped (3,171 objects, snapshot kept in the EasyEDA tab's localStorage `__pdcm_prerip_u1`) and re-routed hardest-first with costlier vias. An accept/reject rip-up search followed: each attempt was rolled back if the open count rose. Vias went from 4.1 to 3.4 per net. Result: 100/112 MCU nets connected, DRC 0 clearance errors.
+- [ ] Open now: CRANK_EN, RADAR, PL11_ADC, PM7_ADC, PL5_ADC, CAN0_RX (U1.33 half); WIPER, SURGE_FLT, FAN2_PWM (south power pocket); DRL, SW_WIPER_HI, PL9_ADC (west power pocket); PM2_GND, SWIN_START_BTN, 4 GND.
   The list below is the original breakdown.
   - [ ] East/South tips blocked by decoupling copper. RADAR/CRANK_EN/GPS_CELL/PARK_SENS/BATT_ADC/PL11 at the C15/U1.105–107 corner; LOBEAM_R/TURN_L/HTR_MASTER/WIPER/SURGE_FLT at the C16/V11/V15 vias on the south.
   - [ ] West side (crystal + V15 SMPS band): SW_START_BTN, SW_WIPER_INT, INTERIOR, DRL, FUELPUMP, SW_HIGH_BEAM, TC_POS_ADC, PL12/PM7/PM4/PM1_ADC, PH5/7/8_ADC
