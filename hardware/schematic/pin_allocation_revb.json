@@ -45,9 +45,9 @@
   "func": "GPIO in + WKPU[47]"
  },
  "SW_START_BTN": {
-  "pin": "PTD13",
-  "pad": 41,
-  "func": "GPIO in + WKPU[24]"
+  "pin": "PTB28",
+  "pad": 76,
+  "func": "GPIO in + WKPU[42]"
  },
  "SW_BRAKE_SW1": {
   "pin": "PTB19",
@@ -65,9 +65,9 @@
   "func": "GPIO in + WKPU[41]"
  },
  "SW_HORN": {
-  "pin": "PTA30",
-  "pad": 33,
-  "func": "GPIO in + WKPU[37]"
+  "pin": "PTC18",
+  "pad": 82,
+  "func": "GPIO in + WKPU[36]"
  },
  "SW_FLASH_PASS": {
   "pin": "PTB21",
@@ -75,9 +75,9 @@
   "func": "GPIO in + WKPU[39]"
  },
  "FAN1_PWM": {
-  "pin": "PTA29",
-  "pad": 32,
-  "func": "eMIOS_1_CH[12]_H"
+  "pin": "PTC16",
+  "pad": 66,
+  "func": "eMIOS_1_CH[9]_H"
  },
  "FAN2_PWM": {
   "pin": "PTB18",
@@ -110,9 +110,9 @@
   "func": "eMIOS_1_CH[14]_H"
  },
  "HIBEAM_R_IN": {
-  "pin": "PTA21",
-  "pad": 6,
-  "func": "eMIOS_1_CH[3]_H"
+  "pin": "PTC10",
+  "pad": 92,
+  "func": "eMIOS_1_CH[0]_X"
  },
  "DRL_IN": {
   "pin": "PTA6",
@@ -137,7 +137,7 @@
  "SEATHTR_R_IN": {
   "pin": "PTA18",
   "pad": 1,
-  "func": "eMIOS_1_CH[0]_X"
+  "func": "eMIOS_2_CH[0]_X"
  },
  "HB_IN1": {
   "pin": "PTD8",
@@ -165,9 +165,9 @@
   "func": "ADC0_S17"
  },
  "BLOWER_CMD_FB": {
-  "pin": "PTE4",
-  "pad": 13,
-  "func": "ADC2_S9"
+  "pin": "PTC25",
+  "pad": 89,
+  "func": "ADC0_S20"
  },
  "PH5_ADC": {
   "pin": "PTE26",
@@ -195,9 +195,9 @@
   "func": "ADC2_S8"
  },
  "PM2_ADC": {
-  "pin": "PTE10",
-  "pad": 10,
-  "func": "ADC0_P5"
+  "pin": "PTC26",
+  "pad": 91,
+  "func": "ADC0_S21"
  },
  "PM3_ADC": {
   "pin": "PTD1",
@@ -220,9 +220,9 @@
   "func": "ADC1_P1"
  },
  "PM7_ADC": {
-  "pin": "PTE15",
-  "pad": 5,
-  "func": "ADC0_P3"
+  "pin": "PTB1",
+  "pad": 94,
+  "func": "ADC0_S15"
  },
  "PL1_ADC": {
   "pin": "PTE6",
@@ -292,7 +292,7 @@
  "BATT_ADC": {
   "pin": "PTB0",
   "pad": 95,
-  "func": "ADC0_S14"
+  "func": "ADC1_S14"
  },
  "TC_POS_ADC": {
   "pin": "PTC24",
@@ -325,8 +325,8 @@
   "func": "GPIO in"
  },
  "SW_REVERSE": {
-  "pin": "PTD16",
-  "pad": 34,
+  "pin": "PTC15",
+  "pad": 68,
   "func": "GPIO in"
  },
  "SW_TURN_L": {
@@ -340,8 +340,8 @@
   "func": "GPIO in"
  },
  "SW_AC_REQ": {
-  "pin": "PTD15",
-  "pad": 35,
+  "pin": "PTC17",
+  "pad": 65,
   "func": "GPIO in"
  },
  "HB_NFAULT": {
@@ -365,8 +365,8 @@
   "func": "GPIO out"
  },
  "HORN_IN": {
-  "pin": "PTD17",
-  "pad": 31,
+  "pin": "PTC28",
+  "pad": 96,
   "func": "GPIO out"
  },
  "HTR_MASTER_IN": {

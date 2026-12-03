@@ -894,7 +894,13 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - Banning vias near U1 and reserving lanes as virtual copper both scored worse than plain routing (70 and 72 vs 76).
   - The rule that protects fan-out copper must be geometric. Protecting everything connected to a pin within r < 21 kept old route remnants and walled in tips.
   - Chunk deletes silently fail when a chunk holds an id EasyEDA has merged away. Delete the survivors one at a time.
-- **Status:** 89/105 MCU nets connected after one pass plus two accept/reject rip-up rounds; DRC shows 0 clearance errors. Still open:
+- **West capacity:** the ten west signals with no channel moved to free south/east pads (ADR-023). Five of them routed at once on the south side. On the east side, pads 89–96 have no free ring slot (CAN and BATT_ADC parts sit there), so those fan-outs end in plain stubs.
+- **Rollback leaks:** accept/reject rip-up inside command groups is not safe. Each rejected attempt can leave a previously connected net broken: the open count crept from 11 to 13, and BATT_ADC and GCM_IN had to be re-routed. Only use it with a full open-net check after every rollback, and re-route anything that drops.
+- **Status (end of 2026-12-03):** 94/105 MCU nets connected; DRC shows 0 clearance errors. Open:
+  - East pads moved from the west, with no ring slot: BLOWER_CMD_FB 89, PM2_ADC 91, HIBEAM_R_IN 92, PM7_ADC 94, HORN_IN 96.
+  - Singles: AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
+  - Buses: DEN_L, DEN_M.
+- **Earlier status (superseded):** 89/105 after one pass plus two rip-up rounds. Open then:
   - West side (12): PM7_ADC, HIBEAM_R_IN, PM2_ADC, BLOWER_CMD_FB, HORN_IN, FAN1_PWM, SW_HORN, SW_REVERSE, SW_AC_REQ, SW_START_BTN, and the DEN_L / DEN_M buses that cross there.
   - Singles: AMP1_IN, PL5_ADC, AMP2_IN, SW_WIPER_INT.
   - Cause: the west side has no ring. The crystal, the V15 SMPS group and the west power-pin decoupling (V11/V15/+5V/VREFH on Bottom and Inner5) fill the band where those signals must escape, and no via fits within ~1.6 mm of their tips. Next step: clear a west escape band the same way the north was cleared.
@@ -963,6 +969,12 @@ The allocator re-ran with `--keep`, which charges 10 mm for every pin that moves
 - AC_CLUTCH_IN: pad 126 → 93.
 
 Final ring travel is 890 mm; the busiest sector is still 21 signals.
+
+**West-side capacity (same day, after routing):** the escape band west of U1 is taken by the V15 SMPS group (Q1/D1/C24/C20), crystal X1 with C28/C29, the VREFH filter (FB1/C26/C6), C25 and 21 power vias. It passes about 16 signals. Ten west pads found no channel and no via spot within ~1.6 mm, so they joined `BLOCKED_PADS`: 5, 6, 10, 13, 31, 32, 33, 34, 35 and 41. With `--keep`, exactly those ten signals moved to free south/east pads, with eMIOS/WKPU/ADC rules kept:
+- To the south side: SW_START_BTN → 76 (WKPU[42]), SW_HORN → 82 (WKPU[36]), FAN1_PWM → 66, SW_REVERSE → 68, SW_AC_REQ → 65.
+- To the east side: HIBEAM_R_IN → 92, BLOWER_CMD_FB → 89, PM2_ADC → 91, PM7_ADC → 94, HORN_IN → 96.
+
+Ring travel is 1156 mm and the busiest sector 26 signals. That is longer but routable, and these are slow switch, PWM and sense lines. Moving the SMPS, crystal and reference filter instead would rework a switching loop, the crystal layout and the ADC reference for a few signals. Rejected.
 
 **Applied:**
 - EasyEDA MCU sheet:

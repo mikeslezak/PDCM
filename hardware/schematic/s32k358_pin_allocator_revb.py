@@ -65,6 +65,9 @@ RESERVED = {
 BLOCKED_PADS = {
     56: 'S side: lane taken by the pin-58 GND via and C16 (V15 decoupling); no other via spot',
     126: 'NE corner: no under-body via slot between pads 124 and 128 (+5V) on either via row',
+    # W side: the escape band in front of the V15 SMPS group, crystal X1 and VREFH filter holds
+    # about 16 signals; these pads found no channel (no via fits within ~1.6 mm of their tips).
+    **{p: 'W side: no escape past the V15 SMPS group / crystal / VREFH filter' for p in (5, 6, 10, 13, 31, 32, 33, 34, 35, 41)},
 }
 
 # Inputs that must be able to wake the MCU from STANDBY (WKPU-capable pads)
