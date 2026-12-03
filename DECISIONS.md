@@ -855,6 +855,10 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - C24's GND pad has two vias on 0.5 mm stubs. PMOS_CTRL (gate drive, U1.27 → Q1.1) is 6.7 mm with 2 vias.
   - V11/V15 re-joined locally after the move (the router's first re-join took a 106 mm detour and was ripped).
   - PMOS_CTRL and V15_SW are now protected from rip-up.
+- **East corner (U1.105–107, C15):** C15's V15 drop now sits at (11.95, −0.62) from U1 centre. That is the only band between the GPS_CELL lane (a −1.30) and the DASHCAM lane (a +0.33) where it clears both the lanes and the GND via. It joins the Inner5 V15 network in 1.3 mm.
+- **South centre:** the V11 via (C21's tie) and one V15 via were moved off the LOBEAM_R/HTR_MASTER/TURN_L lanes. Those three tips now have fan slots.
+- **Router fix:** fan-out lanes are only protected if they run radially *for their side* (horizontal on E/W, vertical on N/S). The earlier axis-aligned test also protected tangential route segments, which permanently clogged the corners.
+- **Quality debt:** repeated rip-up has left several MCU nets long and via-heavy: LOBEAM_L_IN 196 mm / 15 vias, FRONT_AXLE_IN 168 / 11, HTR_MASTER_IN 151 / 12, HB_CS_ADC 130 / 13. Now that the structural blockers are fixed, the MCU nets outside the fan ring should get one clean re-route pass.
 - **Router additions:**
   - **Tip bridging:** a route that starts inside a lane tip's capture radius is now joined back to the lane end. Before, a 37 µm gap could be reported as connected.
   - **Rip-up-and-reroute** (fixed-obstacle map, rip-mode A*, dangling-stub prune). Without negotiated congestion it thrashes on contested pairs, so it is used only for targeted clears.
