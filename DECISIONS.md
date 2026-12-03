@@ -862,10 +862,19 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - **Router additions:**
   - **Tip bridging:** a route that starts inside a lane tip's capture radius is now joined back to the lane end. Before, a 37 µm gap could be reported as connected.
   - **Rip-up-and-reroute** (fixed-obstacle map, rip-mode A*, dangling-stub prune). Without negotiated congestion it thrashes on contested pairs, so it is used only for targeted clears.
-- **Status:** DRC shows 0 clearance errors. Still open:
-  - 37 MCU nets: the West side, East/South tips blocked by the C15/C16/V11/V15 decoupling copper, FAN2_PWM and PL9_ADC (no lane), and the PF_DSEL/DEN_L/DEN_M buses.
-  - PM2_GND and SWIN_START_BTN.
-  - Several long detours to clean up: BRAKE_L_IN 91 mm, EXP3_IN, AMP1_IN.
+- **Clean re-route pass (later the same day):**
+  - All MCU-net copper outside the fan ring was ripped and re-routed hardest-first, with vias made costlier. Average vias per net fell from 4.1 to 3.4.
+  - Then an accept/reject rip-up search inside EasyEDA command groups. Each attempt was rolled back unless the open count dropped; after a rollback, pad-less fragments are removed and DRC is re-run.
+  - **U1.168 (outer-row GND pin) had no via**, so it was not connected to GND. That is what the long-standing "C30.2 → fill" ratline was. It now has a via at (−5.62, +10.75), made possible by jogging RESET_B's Inner2 lane 0.25 mm east between r 9.6 and 13.
+  - **East-corner mini-fan:** the five short tips (CAM_SIDE / CRANK_EN / PARK_SENS / RADAR / GPS_CELL) got slot vias at rows 16.6 / 17.25 / 17.9, found by a backtracking row search so adjacent slots never share a row.
+  - **Other fixes:** C16's V15 drop was moved off WIPER's line. FAN2_PWM and PL9_ADC got Inner2 lanes, each with a 45° jog between row-A escape vias. CAN0_L was restored at U4 by routing it ahead of CAM_SIDE_IN.
+- **Status:** DRC shows 0 clearance errors. 104/112 MCU nets are connected; GND, all power rails, the buses, CAN and all outputs are complete. Still open:
+  - RADAR_IN and BATT_ADC (East corner).
+  - FAN2_PWM (South; GND and V15 vias beyond its lane end).
+  - SW_BRAKE_SW1, DRL_IN, PM7_ADC, PM1_ADC and CAN0_RX's U1.33 half (West pocket).
+  - PM2_GND: U16 pin 1 is boxed in by the 1.0 mm TC_MOTOR_A track, which won't re-route on Top at ≥ 0.8 mm.
+  - Automated rip-up now only swaps which net is open. Finishing needs interactive routing, decoupling moved to Bottom, or a few signals moved to free MCU pins (owner decision).
+  - About 30 MCU nets are long and via-heavy (8–18 vias). Tidy them before fab.
 
 **Open:** finish signal routing (above); Top/Bottom GND fill + stitching; final DRC.
 
