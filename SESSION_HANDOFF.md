@@ -17,7 +17,9 @@
 ## RESUME HERE
 1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (ADR-022). DRC shows 0 clearance errors.
    - **Done:** all 41 outputs; the logic-supply power section; MCU power distribution; all 23 PROFET clusters rebuilt with corridor reservation; the MCU fan-out ring on the N/E/S sides (67 tips to 3 staggered via rows). J9 moved +3.5 mm north and U4 +2.2 mm east to clear the ring. Details in ADR-021 "Signal routing".
-   - **Open:** 37 MCU nets plus 2 locals (TODO.md "RESUME HERE" lists them by cause). Then Top/Bottom GND fill and the final DRC.
+   - **Now:** 103/112 MCU nets connected; GND, power, buses and CAN complete; DRC 0 clearance errors.
+   - **Open:** 9 MCU nets plus PM2_GND (TODO.md "RESUME HERE" lists them by cause), then a route-quality pass (many long, via-heavy MCU routes), Top/Bottom GND fill and the final DRC.
+   - Use `pcb_Document.undoLastCommandGroup()` (or the command-group API) for any try-and-revert edit. Hand-made rollbacks are unreliable here (memory note `easyeda-quirks`).
 2. Enclosure print material (ADR-020) — owner.
 3. Power Bank Module — parked until the heavy loads are known.
 4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).

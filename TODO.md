@@ -158,11 +158,14 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [ ] **RESUME HERE:** 15 MCU nets still open: RADAR, PARK_SENS, BATT_ADC, PL11_ADC (East corner); FAN2_PWM, WIPER, SURGE_FLT, SW_REVERSE (South); SW_WIPER_INT, DRL, TC_POS_ADC, PM7/PL9/PH7_ADC (West); CAN0_RX. Plus PM2_GND, SWIN_START_BTN and 4 GND items. DRC shows 0 clearance errors.
 - [x] Clean re-route pass. All MCU-net copper outside the fan ring was ripped (3,171 objects, snapshot kept in the EasyEDA tab's localStorage `__pdcm_prerip_u1`) and re-routed hardest-first with costlier vias. An accept/reject rip-up search followed: each attempt was rolled back if the open count rose. Vias went from 4.1 to 3.4 per net. Result: 100/112 MCU nets connected, DRC 0 clearance errors.
 - [x] GND fully connected. The long-standing GND ratline was U1.168, an MCU outer-row GND pin with no via. It now has one at (−5.62, +10.75), after RESET_B's Inner2 lane was jogged 0.25 mm to make room. SWIN_START_BTN, CRANK_EN, PL5_ADC and the R264.2/C30.2 GND ties are done.
-- [ ] **RESUME HERE:** 11 MCU nets open (DRC 0 clearance errors):
-  - RADAR, GPS_CELL, PL11_ADC: East corner. Five short tips compete for room that fits four. Candidate fix: move C15 (V15 cap) to Bottom.
-  - WIPER, SURGE_FLT, FAN2_PWM: South pocket.
-  - DRL, SW_WIPER_HI, PL9_ADC, PM7_ADC: West pocket.
-  - CAN0_RX: its U1.33 half is in the West pocket.
+- [x] East-corner mini-fan: GPS_CELL/PARK_SENS/CRANK_EN/CAM_SIDE/RADAR got slot vias at rows 16.6/17.25/17.9 via a backtracking row search. South: C16's V15 drop moved off WIPER's line; FAN2_PWM got an Inner2 lane (45° jog between the START_LED and V15 escape vias). CAN0_L restored. U4/CAM_SIDE conflict resolved.
+- [ ] **RESUME HERE:** 103/112 MCU nets connected; DRC 0 clearance errors; GND, power, buses and CAN complete. Open:
+  - RADAR_IN, CAM_SIDE_IN, BATT_ADC: East.
+  - FAN2_PWM: South. Its lane past r 9.9 is blocked by a V15 via.
+  - SW_BRAKE_SW1, DRL_IN, PM7_ADC, PL9_ADC, CAN0_RX (U1.33 half): West pocket, by the crystal, VREFH/V25 caps and the SMPS.
+  - PM2_GND: blocked by the TC_MOTOR_A track.
+  - Each remaining one needs placement surgery (decoupling caps to Bottom, the motor track on another layer) or interactive push-and-shove routing.
+- [ ] Route quality: after repeated rip-up, about 30 MCU nets have 8–18 vias and run 100–190 mm. Do a clean-up pass once everything connects; interactive routing is best for the worst ones.
 - [ ] PM2_GND: the U16 pin 1 (PROFET GND) escape is blocked by the 1.0 mm TC_MOTOR_A track. That track won't re-route on Top at ≥ 0.8 mm. It needs a layer change with paired vias, or R90 re-placed.
   The list below is the original breakdown.
   - [ ] East/South tips blocked by decoupling copper. RADAR/CRANK_EN/GPS_CELL/PARK_SENS/BATT_ADC/PL11 at the C15/U1.105–107 corner; LOBEAM_R/TURN_L/HTR_MASTER/WIPER/SURGE_FLT at the C16/V11/V15 vias on the south.
