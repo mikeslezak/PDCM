@@ -830,7 +830,34 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 - **Via-in-pad cleanup (board-wide):** 24 GND vias from the earlier power fan-out had their drill inside or within 0.2 mm of an SMD pad edge, which would wick solder (incl. the U5 pin 9, J9, C178 and D22 pads). Each was moved out to ≥ 0.35 mm from every SMD pad edge, and pads that had shared a via were re-tied. The router now refuses any via within 0.35 mm of an SMD pad (IC exposed pads excepted).
 - Signal router (page-side, `window.__RT2`): 0.1 mm clearance maps for Top/Inner2/Inner5/Bottom, A* with through-vias, width levels with rising cost (narrow only where needed), 45° string-pulling, and exact geometric checks for hand-placed copper. Fine-pitch IC pins get straight escape stubs first, so neighbouring routes can't box a pin in.
 
-**Open:** signal routing (8 layers — ADR-022); Top/Bottom GND fill + stitching; final DRC.
+**Signal routing (2026-12-02, in progress):**
+- **MCU power distribution:** +5V as a 0.4 mm ring on Inner5 (4.55 mm round the die), with spokes to every +5V pin via and one exit north. V15/V11/VREFH get radial lanes from their pin vias to r ≈ 9.9 mm. All five MCU rails are single islands.
+- **PROFET cluster template defect (all 23 clusters):**
+  - The series resistors (IN/DEN/DSEL) sit on Bottom directly under the PROFET's pin row.
+  - The pin escape vias landed under the MCU-side resistor pads. Each PROFET-side track then had to wrap round its own resistor's MCU-side pad, which sealed that pad in: no route out on any layer.
+  - Per inter-column gap there's room for one track, so with vias under the columns the cluster can't be routed in any order.
+  - **Fix: per-cluster rebuild with corridor reservation.** Each MCU-side pad gets a virtual Bottom corridor running straight toward the pin side, and the cluster's local nets are routed around it. Their vias then land in the inter-column gaps, one track per gap, and each MCU net later drops straight down its own column.
+  - All 23 clusters rebuilt.
+- **MCU breakout fan-out ring (N/E/S sides):** the lanes ended at r = 13 mm in one line, 0.325 mm apart and alternating Top/Inner2, which leaves no room for vias. Routes leaving those tips sideways sealed in their neighbours. Replaced with a planned fan:
+  - Each lane continues on its own layer, first at 45° and then radially, spreading to 0.5 mm pitch (1.0 mm per layer).
+  - The lanes end in three staggered via rows at r ≈ 15.8–19 mm.
+  - Geometry: 0.15 mm lanes, 0.82 mm between adjacent vias, 0.175 mm from a lane to its neighbour's via.
+  - 67 tips are fanned. The rows also leave the corners free for the power rails to cross the ring.
+  - The West side keeps direct escapes, because crystal X1 and the V15 SMPS (Q1/D1/L1/C22/C24) occupy that band by design.
+- **Parts moved to clear the ring:**
+  - J9 (JTAG) another +3.5 mm north, with R1–R3. Its GND pins get vias in the 1 mm gap between the header's pad rows, which is now reserved for GND (JTAG signals enter from the north on Inner2).
+  - U4 (CAN transceiver) +2.2 mm east, with R13/C47.
+  - C203/R264 (BATT_ADC filter cap and divider resistor, on Bottom under the east lane field): their GND pads tie into the Bottom GND ring with tracks. A via there would block lanes on every layer.
+  - C15's V15 drop moved east of the cap, at (11.3, −1.07), clear of the RADAR/CRANK_EN lanes.
+- **Router additions:**
+  - **Tip bridging:** a route that starts inside a lane tip's capture radius is now joined back to the lane end. Before, a 37 µm gap could be reported as connected.
+  - **Rip-up-and-reroute** (fixed-obstacle map, rip-mode A*, dangling-stub prune). Without negotiated congestion it thrashes on contested pairs, so it is used only for targeted clears.
+- **Status:** DRC shows 0 clearance errors. Still open:
+  - 37 MCU nets: the West side, East/South tips blocked by the C15/C16/V11/V15 decoupling copper, FAN2_PWM and PL9_ADC (no lane), and the PF_DSEL/DEN_L/DEN_M buses.
+  - PM2_GND and SWIN_START_BTN.
+  - Several long detours to clean up: BRAKE_L_IN 91 mm, EXP3_IN, AMP1_IN.
+
+**Open:** finish signal routing (above); Top/Bottom GND fill + stitching; final DRC.
 
 ## ADR-022: PCB — 8-Layer Stack-up
 

@@ -151,7 +151,17 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] J6 inner GND contacts: 37 → contact 18 up the 90° channel; 24 (TC position sensor return) = own unbranched 0.2–0.3 mm trace down the 270° channel to C207's GND pad (ADC filter cap = analog ground point). Input-diode GND row (D51/D47, D48/D44) linked to accepted vias without touching the sensor trace. **GND/VBAT/VS_SEATHTR fully connected, all 41 outputs connected, DRC 0 clearance errors.**
 - [x] MCU fan-out (U1 HDQFP-172): 68 inner-row escape vias (rows A/B), 2 corner escapes, 17 bottom decoupling caps under the pin rows on a bottom GND ring, outer V15/V25/V11 caps on Top, crystal X1 re-laid (no crossing), DRC 0 clearance errors (ADR-021 "MCU fan-out")
 - [x] Logic-supply power section routed (TPS55165 orientation fixed, F1 reversed, LTC4380 cluster re-placed with Kelvin sense, doubled vias on the 1.5 A path); 24 via-in-pad GND vias moved out (ADR-021 "Logic-supply power section")
-- [ ] **RESUME HERE:** signal routing — 314 nets / 928 items: +5V/V15/V11 distribution first, then MCU ↔ PROFET control/sense lines (IN/IND, DEN_x, PF_DSEL, IS), inputs, CAN, VIN_PROT branch to U34/C204 (sensor supply), PG_5V/PWR_PS/SURGE_FLT to the MCU — Top / Inner2 / Inner5 / Bottom (`window.__RT2` router, driven by `getRatlines()`); then Top/Bottom GND fill + stitching; final DRC
+- [x] MCU power distribution (+5V ring on Inner5, V15/V11/VREFH lanes); all MCU rails single islands
+- [x] PROFET cluster template fix: all 23 clusters rebuilt with corridor reservation; local IN/DEN/DSEL/IS nets routed (ADR-021 "Signal routing")
+- [x] MCU fan-out ring N/E/S: 67 tips fanned to 3 staggered via rows (r ≈ 15.8–19 mm); J9 +3.5 mm N, U4 +2.2 mm E; DRC 0 clearance errors
+- [ ] **RESUME HERE:** 37 MCU nets still open (DRC connection list):
+  - [ ] East/South tips blocked by decoupling copper. RADAR/CRANK_EN/GPS_CELL/PARK_SENS/BATT_ADC/PL11 at the C15/U1.105–107 corner; LOBEAM_R/TURN_L/HTR_MASTER/WIPER/SURGE_FLT at the C16/V11/V15 vias on the south.
+  - [ ] West side (crystal + V15 SMPS band): SW_START_BTN, SW_WIPER_INT, INTERIOR, DRL, FUELPUMP, SW_HIGH_BEAM, TC_POS_ADC, PL12/PM7/PM4/PM1_ADC, PH5/7/8_ADC
+  - [ ] FAN2_PWM + PL9_ADC have no fan-out lane yet
+  - [ ] Buses PF_DSEL / DEN_L / DEN_M; EXP1_IN, FUT_MOD_IN, CAM_REAR_IN, SW_TURN_L/R, CAN0_RX
+  - [ ] Locals PM2_GND, SWIN_START_BTN; GND plane pick-ups (rebuild pours)
+  - [ ] Shorten the long detours (BRAKE_L_IN 91 mm, EXP3_IN, AMP1_IN, EXP2_IN, HU_EN_IN); check PMOS_CTRL (V15 gate drive) stayed short
+- [ ] Then Top/Bottom GND fill + stitching; final DRC
 - [ ] Review the other power stages the same way before routing near them: DRV8876 (HB_VM 3.5 A, charge pump), V15 SMPS (Q1/D1/L1 switch loop), TPS7B4253 sensor supply
 - [ ] Silkscreen: re-place designators of the parts moved by the MCU fan-out (C1–C30, X1, C6, C10)
 - [ ] OWNER: JLC quote 6 vs 8 layers before ordering (ADR-022); order 1 oz inner copper

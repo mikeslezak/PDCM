@@ -15,14 +15,16 @@
 - ERC: 0 errors; remaining warnings are cosmetic (off-grid PROFET passives, repeated labels) — see TODO.
 
 ## RESUME HERE
-1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (Top / GND / Sig / VBAT / GND / Sig / GND / Bottom, ADR-022); all 41 outputs routed; **MCU fan-out done**; **logic-supply power section routed** (TPS55165 orientation fixed, LTC4380 Kelvin sense — ADR-021); DRC 0 clearance errors; GND/VBAT fully connected. Next: +5V/V15/V11 distribution, then signal routing (314 nets / 928 items) on Top / Inner2 / Inner5 / Bottom with `window.__RT2`; review DRV8876 + V15 SMPS stages first; Top/Bottom GND fill; final DRC.
+1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (ADR-022). DRC shows 0 clearance errors.
+   - **Done:** all 41 outputs; the logic-supply power section; MCU power distribution; all 23 PROFET clusters rebuilt with corridor reservation; the MCU fan-out ring on the N/E/S sides (67 tips to 3 staggered via rows). J9 moved +3.5 mm north and U4 +2.2 mm east to clear the ring. Details in ADR-021 "Signal routing".
+   - **Open:** 37 MCU nets plus 2 locals (TODO.md "RESUME HERE" lists them by cause). Then Top/Bottom GND fill and the final DRC.
 2. Enclosure print material (ADR-020) — owner.
 3. Power Bank Module — parked until the heavy loads are known.
 4. Optional cleanup: off-grid PROFET passives (759 ERC warnings).
 5. Before fab: check AS footprints against TE's AS insert drawings; confirm AS flange outline.
 
 ## How to drive EasyEDA again
-Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Page helpers live only in page memory — recipes in memory note `easyeda-quirks`. Save with `eda.sch_Document.save()`; ERC with `eda.sch_Drc.check(true, false, true)`. PCB: `eda.pcb_Document.save()`, DRC `eda.pcb_Drc.check(true, false, true)` after Shift+B on the canvas. The output router (`window.__RT`: clearance-distance map + A*) lives only in page memory — the approach is in memory note `easyeda-quirks`.
+Open the PDCM Rev B project in the Claude tab group → Advanced → Run Script → `top.__eda = eda;` → run. Page helpers live only in page memory — recipes in memory note `easyeda-quirks`. Save with `eda.sch_Document.save()`; ERC with `eda.sch_Drc.check(true, false, true)`. PCB: `eda.pcb_Document.save()`, DRC `eda.pcb_Drc.check(true, false, true)` after Shift+B on the canvas. The output router (`window.__RT`: clearance-distance map + A*) lives only in page memory — the approach is in memory note `easyeda-quirks`. The signal router `window.__RT2` has its function sources and the MCU lane tips stashed in the EasyEDA tab's localStorage, under key `__pdcm_rt2_src`. A reload can re-eval them, except `connect`, whose core sits in a closure: rebuild it from `astar` + `pathGeom` + `addSeg`/`addVia`.
 
 ## Open questions for Mike
 - JLC price for 6 vs 8 layers (8 chosen; confirm the cost is acceptable before ordering).
