@@ -140,9 +140,9 @@
   "func": "eMIOS_1_CH[0]_X"
  },
  "HB_IN1": {
-  "pin": "PTD10",
-  "pad": 56,
-  "func": "eMIOS_1_CH[10]_H"
+  "pin": "PTD8",
+  "pad": 64,
+  "func": "eMIOS_0_CH[12]_H"
  },
  "HB_IN2": {
   "pin": "PTD14",
@@ -292,7 +292,7 @@
  "BATT_ADC": {
   "pin": "PTB0",
   "pad": 95,
-  "func": "ADC1_S14"
+  "func": "ADC0_S14"
  },
  "TC_POS_ADC": {
   "pin": "PTC24",
@@ -400,8 +400,8 @@
   "func": "GPIO out"
  },
  "AC_CLUTCH_IN": {
-  "pin": "PTB11",
-  "pad": 126,
+  "pin": "PTC27",
+  "pad": 93,
   "func": "GPIO out"
  },
  "FRONT_AXLE_IN": {

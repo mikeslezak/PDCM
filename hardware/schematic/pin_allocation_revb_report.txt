@@ -1,7 +1,7 @@
 S32K358 Rev B pin allocation (placement-aware, ADR-023) — 112/112 signals allocated
-ring travel around U1: 870 mm in total, busiest 10-degree sector 21 signals; allocated signals per side: W 26, S 16, E 31, N 32
-free I/O pads remaining: 24  (ADC-capable: 4, GPI-only: 0)
-ADC instance load: {0: 9, 1: 11, 2: 9}
+ring travel around U1: 890 mm in total, busiest 10-degree sector 21 signals; allocated signals per side: W 26, S 16, E 31, N 32
+free I/O pads remaining: 22  (ADC-capable: 4, GPI-only: 0)
+ADC instance load: {0: 10, 1: 10, 2: 9}
 
   pad   1  PTA18   SEATHTR_R_IN     eMIOS_1_CH[0]_X         ring  2.1 mm
   pad   2  PTA19   SEATHTR_L_IN     eMIOS_1_CH[1]_H         ring  0.3 mm
@@ -41,16 +41,17 @@ ADC instance load: {0: 9, 1: 11, 2: 9}
   pad  53  PTD5    SW_WIPER_LO      GPIO in                 ring  8.2 mm
   pad  54  PTD12   TURN_R_IN        GPIO out                ring 23.8 mm
   pad  55  PTD11   HB_NSLEEP        GPIO out                ring 22.8 mm
-  pad  56  PTD10   HB_IN1           eMIOS_1_CH[10]_H        ring 23.7 mm
   pad  61  PTC1    SW_WIPER_HI      GPIO in                 ring 12.2 mm
   pad  62  PTC0    SW_WIPER_INT     GPIO in                 ring 14.3 mm
   pad  63  PTD9    SW_WASHER        GPIO in                 ring 15.0 mm
+  pad  64  PTD8    HB_IN1           eMIOS_0_CH[12]_H        ring 27.5 mm
   pad  69  PTB23   SW_BRAKE_SW2     GPIO in + WKPU[40]      ring 22.7 mm
   pad  73  PTB26   SW_HAZARD        GPIO in + WKPU[41]      ring 24.3 mm
   pad  87  PTC23   FAN1_CMD_FB      ADC2_S23                ring 29.1 mm
   pad  88  PTC24   TC_POS_ADC       ADC2_S22                ring 27.8 mm
   pad  90  PTC11   FAN2_CMD_FB      ADC0_S17                ring 25.9 mm
-  pad  95  PTB0    BATT_ADC         ADC1_S14                ring  0.1 mm
+  pad  93  PTC27   AC_CLUTCH_IN     GPIO out                ring 33.9 mm
+  pad  95  PTB0    BATT_ADC         ADC0_S14                ring  0.1 mm
   pad  97  PTC9    PG_5V            GPIO in                 ring  5.3 mm
   pad  98  PTC8    CAM_REAR_IN      GPIO out                ring 17.4 mm
   pad  99  PTC29   CAN0_RX_WAKE     GPIO in + WKPU[47]      ring  3.7 mm
@@ -76,7 +77,6 @@ ADC instance load: {0: 9, 1: 11, 2: 9}
   pad 123  PTA3    CAM_SIDE_IN      GPIO out                ring  6.1 mm
   pad 124  PTA2    BRAKE_R_IN       GPIO out                ring 17.4 mm
   pad 125  PTD24   GCM_IN           GPIO out                ring  4.7 mm
-  pad 126  PTB11   AC_CLUTCH_IN     GPIO out                ring 18.0 mm
   pad 129  PTB10   CAM_FRONT_IN     GPIO out                ring  2.3 mm
   pad 130  PTB9    PARK_SENS_IN     GPIO out                ring  0.3 mm
   pad 131  PTD26   DEN_L            GPIO out                ring  6.2 mm
@@ -116,4 +116,4 @@ ADC instance load: {0: 9, 1: 11, 2: 9}
   pad 171  PTA9    DEN_M            GPIO out                ring  0.0 mm
   pad 172  PTA8    DEN_H            GPIO out                ring  0.3 mm
 
-Free pads: PTD8(64), PTC17(65), PTC16(66), PTB22(67), PTC15(68), PTB24(70), PTC14(71), PTB25(72), PTB3(74), PTB27(75), PTB28(76), PTB29(80), PTC13(81), PTC18(82), PTC12(83), PTC19(84), PTC20(85), PTC21(86), PTC25(89), PTC26(91), PTC10(92), PTC27(93), PTB1(94), PTC28(96)
+Free pads: PTC17(65), PTC16(66), PTB22(67), PTC15(68), PTB24(70), PTC14(71), PTB25(72), PTB3(74), PTB27(75), PTB28(76), PTB29(80), PTC13(81), PTC18(82), PTC12(83), PTC19(84), PTC20(85), PTC21(86), PTC25(89), PTC26(91), PTC10(92), PTB1(94), PTC28(96)

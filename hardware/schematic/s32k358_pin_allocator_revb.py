@@ -19,6 +19,10 @@ signal's destination, both seen from U1's centre. That is the part of the
 route length the pad choice controls. Solved exactly as an integer program
 (scipy.optimize.milp / HiGHS).
 
+Pads in BLOCKED_PADS have no legal PCB escape and are never allocated.
+`--keep` re-solves against the current pin_allocation_revb.json with a per-pin
+change penalty (KEEP_COST), so a late change moves as few pins as possible.
+
 Inputs : pcb_placement_revb.json (U1 centre, pad positions and a destination
          per signal, exported from the EasyEDA PCB) + the NXP IOMUX sheet.
 Outputs: pin_allocation_revb.json (signal -> pin/pad/function) and a report.
@@ -56,6 +60,11 @@ FIXED = {
 }
 RESERVED = {
     'PTE13': 'VRC_CTRL — NC in V15 SMPS mode (datasheet Fig. 25)',
+}
+# Pads with no legal PCB escape: the power/decoupling fan-out around U1 leaves them no lane.
+BLOCKED_PADS = {
+    56: 'S side: lane taken by the pin-58 GND via and C16 (V15 decoupling); no other via spot',
+    126: 'NE corner: no under-body via slot between pads 124 and 128 (+5V) on either via row',
 }
 
 # Inputs that must be able to wake the MCU from STANDBY (WKPU-capable pads)
@@ -114,6 +123,10 @@ EMIOS_OTHER_INST_COST = 0.5  # prefer eMIOS_1 so PWM shares one counter instance
 # its way round U1. SECTOR_WEIGHT (mm per signal) trades total ring travel against the busiest one.
 SECTOR_DEG = 10
 SECTOR_WEIGHT = 15.0
+# --keep: re-solve against the current pin_allocation_revb.json, charging this (mm-equivalent) for
+# every signal that changes pad, so a late change (e.g. a newly blocked pad) moves as few pins as
+# possible. Without --keep the allocation is solved from scratch.
+KEEP_COST = 10.0
 
 
 def wkpu_of(p):
@@ -154,7 +167,11 @@ def main():
     for sig, (pin, func) in FIXED.items():
         alloc[sig] = {'pin': pin, 'pad': pins[pin]['pad'] if pin in pins else jtag_pads[pin], 'func': func}
         taken.add(pin)
+    taken |= {n for n, p in pins.items() if p['pad'] in BLOCKED_PADS}
     usable = [n for n in pins if n not in taken]
+    keep = {}
+    if '--keep' in sys.argv[1:]:
+        keep = {s: a['pad'] for s, a in json.loads(OUT_JSON.read_text(encoding='utf-8')).items()}
 
     # 2. candidates: (signal, pin, function, exclusive resource, ADC instance, cost)
     groups = ([(s, 'W') for s in WAKE_INPUTS] + [(s, 'P') for s in PWM_OUTPUTS] +
@@ -169,6 +186,8 @@ def main():
         for n in usable:
             p = pins[n]
             base = ring(p['pad'], dest[sig]) + (INNER_ROW_COST if is_inner_row(p['pad']) else 0.0)
+            if keep and keep.get(sig) != p['pad']:
+                base += KEEP_COST
             if kind == 'W':
                 if wkpu_of(p) is not None:
                     var.append((sig, n, f'GPIO in + WKPU[{wkpu_of(p)}]', None, None, base))

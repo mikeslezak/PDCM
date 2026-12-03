@@ -929,7 +929,17 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 | Busiest 10° sector | 38 signals | 21 signals |
 | Signals moved | — | 97 of 112 |
 
-The 24 spare pads end up together on the south-east corner (pads 64–96), which has few destinations.
+The spare pads end up together on the south-east corner (pads 64–96), which has few destinations.
+
+**Escape check (same day):** two allocated pads had no legal PCB escape, so they joined `BLOCKED_PADS`:
+- Pad 56: its lane is taken by the pin-58 GND via and C16 (V15 decoupling); there is no other via spot.
+- Pad 126: in the north-east corner no under-package via slot is left between pads 124 and 128 (+5V) on either via row.
+
+The allocator re-ran with `--keep`, which charges 10 mm for every pin that moves. Only two pins moved:
+- HB_IN1: pad 56 → 64 (eMIOS_0 CH12).
+- AC_CLUTCH_IN: pad 126 → 93.
+
+Final ring travel is 890 mm; the busiest sector is still 21 signals.
 
 **Applied:**
 - EasyEDA MCU sheet:
