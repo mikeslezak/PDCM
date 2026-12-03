@@ -903,6 +903,11 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - PM7_ADC (pad 94).
   - Boxed in at the tip: CAM_REAR_IN 98, AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
   - Far-end branches: DEN_L (R160) and DEN_M (R88/R96/R104/R112).
+- **Step 3, EasyEDA's interactive router driven through the browser:**
+  - Single Routing (Alt+W) in "Around" mode connected PM7_ADC's local link (C125.2 to R133.2, between two vias) cleanly. My grid router had missed that gap.
+  - For DEN_L's branch, "Around" finds no legal path. "Around & Push" found one but left ~240 clearance violations (shoved tracks and vias). It was undone (Ctrl+Z); a pour rebuild then brought DRC back to 0.
+  - So the last nets lack space, not a better router.
+  - Mapping for scripting it: `dmt_EditorControl.zoomTo(x_mil, y_mil, 30)` centres the view at screen (878, 305) at 2.46 px/mil.
 - **Earlier (94/105) status, superseded:**
   - East pads moved from the west, with no ring slot: BLOWER_CMD_FB 89, PM2_ADC 91, HIBEAM_R_IN 92, PM7_ADC 94, HORN_IN 96.
   - Singles: AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.

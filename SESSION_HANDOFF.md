@@ -24,12 +24,12 @@
 
 ## RESUME HERE
 1. PCB (PCB1, uuid e14f7b38c5753209): 8 layers (ADR-022). DRC shows 0 clearance errors; saved.
-   - **Now:** 94/105 MCU nets connected on the new pin allocation (ADR-023).
+   - **Now:** 97/105 MCU nets connected on the new pin allocation (ADR-023). DRC 0 clearance errors; saved.
    - **Open:**
-     - BLOWER_CMD_FB, PM2_ADC, HIBEAM_R_IN, PM7_ADC and HORN_IN, moved from west to east pads 89–96. Those pads have no free ring slot, so their stubs end at r 13 and must route the long way.
-     - AMP1_IN, PL5_ADC, AMP2_IN, SW_WIPER_INT.
-     - The DEN_L / DEN_M buses.
-     - Then a route-quality check, Top/Bottom GND fill, and the final DRC.
+     - PM7_ADC.
+     - Boxed in at the U1 tip: CAM_REAR_IN, AMP1_IN, PL5_ADC, AMP2_IN, SW_WIPER_INT.
+     - DEN_L (1 branch) and DEN_M (4 branches) at the PROFET cluster rows.
+     - Neither my router nor EasyEDA's interactive router finds a legal path; they need local re-placement or a human with push-and-shove (TODO "RESUME HERE").
    - **Tooling:**
      - Page router `window.__RT2` (memory note `easyeda-quirks`). This session added `R.planFan`, `R.planInnerRow`, `R.ringFan`, `R.strictFan`, `R.refresh` and `R.routeAll`; they live in page memory only. `window.__plan.N` is the pad → net map.
      - Command-group rollback leaks (it broke BATT_ADC and GCM_IN once). After any rollback, re-check every net's open count.

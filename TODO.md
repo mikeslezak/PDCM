@@ -170,10 +170,16 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
   Pads 56/126 are blocked (no legal escape), so HB_IN1 moved to pad 64 and AC_CLUTCH_IN to pad 93.
 - [x] West capacity: ten west pads were blocked (no channel past the SMPS, crystal and VREFH filter), and with `--keep` those ten signals moved to free S/E pads (ADR-023). Schematic and PCB were updated and verified. Five of them routed at once.
 - [ ] **RESUME HERE:** 97/105 MCU nets connected; DRC 0 clearance errors; saved. Open:
-  - PM7_ADC (pad 94).
+  - PM7_ADC (pad 94; its cluster-local C125–R133 link is done).
   - Boxed in at the U1 tip: CAM_REAR_IN 98, AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
   - DEN_L (R160 branch) and DEN_M (R88/R96/R104/R112 branches).
-  - Next: route them by hand with EasyEDA's interactive push-and-shove router (owner asked Claude to do it through the browser).
+  - Interactive routing was tried through the browser (ADR-021):
+    - "Around" mode finds no legal path for these nets.
+    - "Around & Push" shoves other copper into hundreds of clearance violations.
+  - What's left needs room:
+    - Local re-placement at the PROFET cluster rows for the DEN_L/DEN_M branches, e.g. move a cluster resistor or swap a cluster's passives to Top.
+    - Clearing around the five boxed-in U1 tips by re-routing their neighbours in a planned order.
+    - Or a human with push-and-shove who fixes DRC as they go.
   - Don't use automated rip-up without a full open-net check; it cascades. Revert by closing the PCB without saving and reopening it.
 - [ ] Route quality: check vias per net and length after everything connects. Old ring fan-outs and new straight stubs are now consistent.
   - [ ] East/South tips blocked by decoupling copper. RADAR/CRANK_EN/GPS_CELL/PARK_SENS/BATT_ADC/PL11 at the C15/U1.105–107 corner; LOBEAM_R/TURN_L/HTR_MASTER/WIPER/SURGE_FLT at the C16/V11/V15 vias on the south.
