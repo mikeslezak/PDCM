@@ -69,6 +69,9 @@ BLOCKED_PADS = {
     # about 16 signals; these pads found no channel (no via fits within ~1.6 mm of their tips).
     **{p: 'W side: no escape past the V15 SMPS group / crystal / VREFH filter' for p in (5, 6, 10, 13, 31, 32, 33, 34, 35, 41)},
     96: 'E side (CAN transceiver corner): no ring slot left, escape enclosed by the CAN/E-ring routing',
+    # S side, checked on the 12-layer board (ADR-024): no via fits within 2.6-3 mm of these pads.
+    62: 'S side: V11 decoupling cap under the pad, V15/V11 vias beside it, pin-61/63 In2 escapes; no via pocket',
+    **{p: 'no legal via within 2.6 mm of the pad (escape check on the 12-layer board)' for p in (11, 70, 72)},
 }
 
 # Inputs that must be able to wake the MCU from STANDBY (WKPU-capable pads)
@@ -131,7 +134,7 @@ SECTOR_WEIGHT = 15.0
 AVOID = {}
 # With --keep and a non-empty MOVABLE, every other signal is frozen on its current pad (used for
 # a late fix that must not disturb nets already routed on the PCB).
-MOVABLE = {'HORN_IN'}
+MOVABLE = {'SW_WIPER_INT'}  # earlier fix: HORN_IN 96 -> 67
 # --keep: re-solve against the current pin_allocation_revb.json, charging this (mm-equivalent) for
 # every signal that changes pad, so a late change (e.g. a newly blocked pad) moves as few pins as
 # possible. Without --keep the allocation is solved from scratch.

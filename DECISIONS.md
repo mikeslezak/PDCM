@@ -744,7 +744,7 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
 
 ---
 
-## ADR-021: PCB — 6-Layer Stack-up (now 8 layers, ADR-022), Two-Sided Placement, First-Pass Floorplan
+## ADR-021: PCB — 6-Layer Stack-up (now 12 layers, ADR-022 → ADR-024), Two-Sided Placement, First-Pass Floorplan
 
 **Date**: 2026-12-02
 **Status**: Accepted (first pass placed; refinement + routing next)
@@ -908,6 +908,7 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - For DEN_L's branch, "Around" finds no legal path. "Around & Push" found one but left ~240 clearance violations (shoved tracks and vias). It was undone (Ctrl+Z); a pour rebuild then brought DRC back to 0.
   - So the last nets lack space, not a better router.
   - Mapping for scripting it: `dmt_EditorControl.zoomTo(x_mil, y_mil, 30)` centres the view at screen (878, 305) at 2.46 px/mil.
+- **Step 4, 12 layers (ADR-024):** PM7_ADC and PL5_ADC were finished at 8 layers (99/105). The last six (SW_WIPER_INT, CAM_REAR_IN, AMP1_IN, AMP2_IN, DEN_L, DEN_M) were finished on 12 layers: the U1 tips on Inner7/Inner9, the PROFET DEN branches with a fixed via template, SW_WIPER_INT on a new pad. Details in ADR-024. **Result: all nets connected (105/105 MCU nets, no ratlines), full DRC empty, saved.**
 - **Earlier (94/105) status, superseded:**
   - East pads moved from the west, with no ring slot: BLOWER_CMD_FB 89, PM2_ADC 91, HIBEAM_R_IN 92, PM7_ADC 94, HORN_IN 96.
   - Singles: AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
@@ -917,11 +918,11 @@ Wire insulation OD must fall inside each contact's seal range (22: 0.76–1.37 m
   - Singles: AMP1_IN, PL5_ADC, AMP2_IN, SW_WIPER_INT.
   - Cause: the west side has no ring. The crystal, the V15 SMPS group and the west power-pin decoupling (V11/V15/+5V/VREFH on Bottom and Inner5) fill the band where those signals must escape, and no via fits within ~1.6 mm of their tips. Next step: clear a west escape band the same way the north was cleared.
 
-**Open:** finish signal routing (above); Top/Bottom GND fill + stitching; final DRC.
+**Open:** route-quality pass (long detours, via-heavy nets; Inner7/Inner9 are nearly empty); Top/Bottom GND fill + stitching; final DRC.
 
 ## ADR-022: PCB — 8-Layer Stack-up
 
-**Status:** Accepted (owner-approved 2026-12-02). Supersedes the 6-layer count in ADR-021; everything else there stands.
+**Status:** Accepted (owner-approved 2026-12-02). Supersedes the 6-layer count in ADR-021; everything else there stands. **Layer count superseded by ADR-024 (12 layers, 2026-12-03).**
 
 **Context:** With 6 layers (Top / GND / Sig / VBAT / GND / Bottom) the board had one clear inner signal layer. After output routing about 330 signal nets remain — chiefly ~100 MCU ↔ PROFET control and current-sense lines fanning out from the 0.5 mm-pitch S32K358 to 23 cells around two connector rings — while Top and Bottom are crowded with parts (412 on the bottom) and output copper around both rings.
 
@@ -990,6 +991,14 @@ Ring travel is 1156 mm and the busiest sector 26 signals. That is longer but rou
 
 **East corner (same day):** pad 96 joined `BLOCKED_PADS`. It sits in the CAN transceiver corner: no ring slot is left and its escape is enclosed. The allocator gained `MOVABLE`: with `--keep`, only the listed signals may move and every other one is frozen on its pad, so routed nets are never disturbed. HORN_IN moved 96 → 67 (south side, GPIO out). An earlier re-solve without the freeze moved DEN_H, an already-routed bus, off pad 172 to make room for PM7_ADC; that was rejected. PL5_ADC kept pad 114 but its ADC channel is now ADC2_S9.
 
+**SW_WIPER_INT, 12-layer escape check (2026-12-03):** pad 62 has no via pocket on any layer, even with the new layers (ADR-024):
+- On Bottom, a V11 decoupling cap sits under the pocket in front of the pad.
+- The V15 and V11 vias sit beside it.
+- The Inner2 escapes of pins 61 and 63 run on both sides.
+Pad 62 joined `BLOCKED_PADS`, together with free pads 11, 70 and 72 (no legal via within 2.6 mm). With `MOVABLE = {'SW_WIPER_INT'}` and `--keep`, only that signal moved: **pad 62 (PTC0) → 71 (PTC14)**, plain GPIO input. Ring travel went from 1148 to 1153 mm. Moving the MCU core-supply decoupling instead was rejected.
+- MCU sheet: the stub moved from pin 62 to pin 71, and pin 62 is NC-flagged. The netlist has SW_WIPER_INT = U1.71, R250.2, C196.1. ERC: 0 errors.
+- PCB: imported with "Also update track's net" unticked; pad 62's orphan stub deleted.
+
 **Applied:**
 - EasyEDA MCU sheet:
   - 73 stub nets renamed.
@@ -1003,3 +1012,103 @@ Ring travel is 1156 mm and the busiest sector 26 signals. That is longer but rou
 - Firmware: generate `PDCMConfig_S32K358.h` from the new `pin_allocation_revb.json`. HB_IN1/HB_IN2 are now on different eMIOS instances (1 and 0); each gets its own counter bus at the same PWM frequency.
 - KiCad Rev A files are not updated (EasyEDA is the Rev B build).
 - Re-run the allocator only together with a PCB re-route: any change to `pcb_placement_revb.json` can move many pins.
+
+---
+
+## ADR-024: PCB — 12-Layer Stack-up; Rev B Routing Completed
+
+**Date**: 2026-12-03
+**Status**: Accepted (owner). Rev B was superseded by ADR-025 before fabrication.
+
+**Context:** At 8 layers (ADR-022), the last six MCU nets would not route (99/105): SW_WIPER_INT, CAM_REAR_IN, AMP1_IN, AMP2_IN, DEN_L, DEN_M.
+
+**Decision:** 12 layers, approved by the owner after the JLC quotes below.
+
+| Layer | Use |
+|---|---|
+| Top / Bottom | components, signals |
+| In1, In4, In6, In8, In10 | GND |
+| In2, In5, In7, In9 | signals |
+| In3 | VBAT |
+
+**JLC quotes** (5 pcs, 132 × 112 mm, 1.6 mm):
+
+| Layers | Price |
+|---|---|
+| 8 | $42.60 |
+| 10 | $273.70 |
+| 12, 0.5 oz inner | $435.65 |
+| 12, 1 oz inner (10–11 days) | $452.80 |
+| 14 | $541.15 |
+
+**Order notes:**
+- 1 oz inner copper.
+- JLC's standard 12-layer 1.6 mm stack-up, with their stack-up review.
+- POFV via-in-pad is free at 6–32 layers but not relied on: the cluster resistors sit under the PROFET pins.
+- The EasyEDA physical stack-up was left at its default.
+
+**Routing completed:**
+- **U1 tips:** AMP2_IN, CAM_REAR_IN and AMP1_IN were routed by vias at the tips onto Inner7/Inner9.
+- **PROFET DEN branches:** DEN_L at U25 (with PL4_DEN) and DEN_M at U17–U19 use a fixed via template (IN0 via, DEN via, MCU DEN-bus via). Conflicting pass-through segments were ripped up and re-routed.
+- **U16:** DEN_M runs on Bottom, under the protected TC_MOTOR_A track, to a via at (27.20, 54.50).
+- **SW_WIPER_INT:** no via fits near pad 62 on any layer. It moved to pad 71 / PTC14 with `--keep` (ADR-023) and was routed 40.99 mm on Inner7/Inner9.
+
+**Result:** 105/105 MCU nets connected, no ratlines, full DRC empty, 1618 vias. Saved as EasyEDA PCB1.
+
+**Consequences:** Superseded by ADR-025. Rev B is not fabricated. The PROFET cell layout, the DEN via template and the corridor pours carry into the zone controller.
+
+---
+
+## ADR-025: The PDCM Becomes a Zone Controller (One Design, Three Zones)
+
+**Date**: 2026-12-04
+**Status**: Accepted (owner)
+
+**Context:** The vehicle-wide architecture in silverado-platform `ARCHITECTURE.md` (2026-12-04) set out:
+- a central gateway as the seed module
+- six CAN segments
+- "overkill everything"
+- a stock GM ECM + 6L90 first
+
+A single central PDCM is a single point of failure: one fault drops the front and rear lighting and the fuel pump together. The owner also chose to upgrade the PDCM's MCU, which forces a new layout anyway.
+
+**Decision:** Replace the single 41-output PDCM with **one zone-controller design built three times**:
+
+| Zone | Role | Initial loads (from Rev B) |
+|---|---|---|
+| Cab | master: gatekeeper (ADR-013), Key Node interface, driver switches | seat heaters + HTR_MASTER, interior, courtesy, puddle, AMP1/AMP2, HU_EN, GCM, CAM_SIDE, GPS_CELL, DASHCAM, CRANK_EN, transfer-case motor |
+| Front | slave | LOBEAM/HIBEAM L/R, front turns, DRL, HORN, WIPER, AC_CLUTCH, FRONT_AXLE, CAM_FRONT, RADAR, front park sensors |
+| Rear | slave | FUELPUMP, BRAKE L/R, rear turns, REVERSE, BED_LT, CAM_REAR, rear park sensors; trailer later |
+| Roof | later | light bars, roof lighting, roof cameras |
+
+**Per board:**
+- About 24 PROFET+2 outputs, one H-bridge, about 16 inputs.
+- Two CAN ports (Body + Chassis/Safety) plus Ethernet.
+- MCU: AURIX TC4x, pending a part check (platform E8).
+- Limp-home hardware and a run latch.
+- Stock-ECM inputs where needed.
+- Connectors keyed per zone.
+
+**Roles and IDs:**
+- Same firmware image on every board; the role comes from configuration (ADR-017).
+- The cab master keeps module ID 0x10 and CAN 0x350–0x36F; slaves get instance blocks (ADR-017).
+
+**Still valid:**
+- ADR-005 (fuel-pump logic under review, platform B2)
+- ADR-006, ADR-013, ADR-014, ADR-015
+- ADR-016 (PROFET+2 output stage)
+- ADR-017
+- ADR-018 (keyways are now per zone)
+- ADR-019 (Power Bank Module)
+- ADR-020
+
+**Superseded for the new design:**
+- ADR-002 (S32K358)
+- ADR-003 (channel allocation)
+- ADR-021 to ADR-024 (Rev B layout, stack-up and pin allocation)
+
+**Consequences:**
+- EasyEDA "PDCM Rev B" is archived, not fabricated.
+- The zone controller needs a new schematic and PCB. The PROFET cell, power entry, protection and H-bridge sheets are reused.
+- Firmware: the HAL needs an AURIX port. The modules above the HAL carry over.
+- About 72 outputs across three zones, against 41 today.

@@ -310,8 +310,8 @@
   "func": "GPIO in"
  },
  "SW_WIPER_INT": {
-  "pin": "PTC0",
-  "pad": 62,
+  "pin": "PTC14",
+  "pad": 71,
   "func": "GPIO in"
  },
  "SW_WIPER_LO": {

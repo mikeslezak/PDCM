@@ -1,6 +1,6 @@
 S32K358 Rev B pin allocation (placement-aware, ADR-023) — 112/112 signals allocated
-ring travel around U1: 1148 mm in total, busiest 10-degree sector 27 signals; allocated signals per side: W 16, S 22, E 35, N 32
-free I/O pads remaining: 11  (ADC-capable: 0, GPI-only: 0)
+ring travel around U1: 1153 mm in total, busiest 10-degree sector 27 signals; allocated signals per side: W 16, S 22, E 35, N 32
+free I/O pads remaining: 8  (ADC-capable: 0, GPI-only: 0)
 ADC instance load: {0: 9, 1: 11, 2: 9}
 
   pad   1  PTA18   SEATHTR_R_IN     eMIOS_2_CH[0]_X         ring  2.1 mm
@@ -32,7 +32,6 @@ ADC instance load: {0: 9, 1: 11, 2: 9}
   pad  54  PTD12   TURN_R_IN        GPIO out                ring 23.8 mm
   pad  55  PTD11   HB_NSLEEP        GPIO out                ring 22.8 mm
   pad  61  PTC1    SW_WIPER_HI      GPIO in                 ring 12.2 mm
-  pad  62  PTC0    SW_WIPER_INT     GPIO in                 ring 14.3 mm
   pad  63  PTD9    SW_WASHER        GPIO in                 ring 15.0 mm
   pad  64  PTD8    HB_IN1           eMIOS_0_CH[12]_H        ring 27.5 mm
   pad  65  PTC17   SW_AC_REQ        GPIO in                 ring 18.1 mm
@@ -40,6 +39,7 @@ ADC instance load: {0: 9, 1: 11, 2: 9}
   pad  67  PTB22   HORN_IN          GPIO out                ring 33.0 mm
   pad  68  PTC15   SW_REVERSE       GPIO in                 ring 18.7 mm
   pad  69  PTB23   SW_BRAKE_SW2     GPIO in + WKPU[40]      ring 22.7 mm
+  pad  71  PTC14   SW_WIPER_INT     GPIO in                 ring 19.2 mm
   pad  73  PTB26   SW_HAZARD        GPIO in + WKPU[41]      ring 24.3 mm
   pad  76  PTB28   SW_START_BTN     GPIO in + WKPU[42]      ring 28.0 mm
   pad  82  PTC18   SW_HORN          GPIO in + WKPU[36]      ring 27.0 mm
@@ -116,4 +116,4 @@ ADC instance load: {0: 9, 1: 11, 2: 9}
   pad 171  PTA9    DEN_M            GPIO out                ring  0.0 mm
   pad 172  PTA8    DEN_H            GPIO out                ring  0.3 mm
 
-Free pads: PTB24(70), PTC14(71), PTB25(72), PTB3(74), PTB27(75), PTB29(80), PTC13(81), PTC12(83), PTC19(84), PTC20(85), PTC21(86)
+Free pads: PTB3(74), PTB27(75), PTB29(80), PTC13(81), PTC12(83), PTC19(84), PTC20(85), PTC21(86)

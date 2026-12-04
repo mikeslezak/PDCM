@@ -1,8 +1,23 @@
 # TODO — PDCM Project
 
-## Current Phase: Phase 3c — Environmental Qualification + Architecture Rework (ADR-014/015/016)
+## Current Phase: Phase 4 — Zone Controller (ADR-025). First step: AURIX TC4x part check (silverado-platform ARCHITECTURE.md E8)
 
 ---
+
+### Phase 4 — Zone Controller + Gateway (CURRENT — ADR-025, silverado-platform ARCHITECTURE.md)
+- [ ] **RESUME HERE:** AURIX TC4x part check (E8), started 2026-12-04. Covers availability in small quantities, toolchain and driver access, package and layer count, power-supply chip, eval boards, with TC3xx as the fallback. Review the results with the owner.
+- [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.
+- [ ] Zone-controller spec:
+  - Channel mix of the ~24 outputs (E9).
+  - Universal inputs: switch-to-GND or switch-to-BAT, 0–5 V, resistive and frequency.
+  - Grouped, protected 5 V sensor supplies and sensor-ground returns.
+  - Wetting current.
+  - 2 CAN ports + Ethernet.
+  - Limp-home + run latch (B1).
+  - Stock-ECM inputs (B5).
+  - Keyed connectors (C5/C6).
+- [ ] HAL port to AURIX. The firmware modules above the HAL carry over.
+- [ ] Platform open decisions: ARCHITECTURE.md §9.
 
 ### Phase 1 — Project Setup ✅
 - [x] Repository setup with platform submodule
@@ -99,7 +114,7 @@ Schematic rework:
 - [ ] KiCad: regenerate power_input (TPS55165-Q1), gate_drivers_a/b + output_stage_a/b → PROFET sheets
 - [ ] EasyEDA power page: rebuild — LM2596/AMS1117/SMBJ16A/IRF9540N picks and topology no longer valid
 
-### Phase 3d — EasyEDA Pro: new project "PDCM Rev B" (CURRENT — built by Claude via EasyEDA API; project uuid b728d5e4cc084ed9adcc90cea92c3540)
+### Phase 3d — EasyEDA Pro: new project "PDCM Rev B" (ARCHIVED 2026-12-04: finished at 12 layers (ADR-024), superseded by ADR-025, open items below are moot; built by Claude via EasyEDA API; project uuid b728d5e4cc084ed9adcc90cea92c3540)
 Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). New project in EasyEDA Pro V4.1.
 - [x] MCU sheet (A2): S32K358 (personal-lib copy with PTD0/EXTAL/PTB5 name fixes), 20× 100 nF + bulk per NXP Fig. 25, V25 220 nF, V11 2.2 µF,
       VREFH ferrite filter, V15 SMPS (Q1/D1/L1/C22), 16 MHz ABM8AIG crystal + 2× 10 pF C0G, RESET_B (pad 167) 10k/10nF, TMS pull-up, TCK pull-down,
@@ -155,7 +170,7 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [x] PROFET cluster template fix: all 23 clusters rebuilt with corridor reservation; local IN/DEN/DSEL/IS nets routed (ADR-021 "Signal routing")
 - [x] MCU fan-out ring N/E/S: 67 tips fanned to 3 staggered via rows (r ≈ 15.8–19 mm); J9 +3.5 mm N, U4 +2.2 mm E; DRC 0 clearance errors
 - [x] Buses PF_DSEL/DEN_L/DEN_M, West ADC lines, SW_START_BTN/INTERIOR/FUELPUMP routed; V15 SMPS switching group (Q1/C24/D1) moved west to free three West tips (ADR-021); DRC 0 clearance errors
-- [ ] **RESUME HERE:** 15 MCU nets still open: RADAR, PARK_SENS, BATT_ADC, PL11_ADC (East corner); FAN2_PWM, WIPER, SURGE_FLT, SW_REVERSE (South); SW_WIPER_INT, DRL, TC_POS_ADC, PM7/PL9/PH7_ADC (West); CAN0_RX. Plus PM2_GND, SWIN_START_BTN and 4 GND items. DRC shows 0 clearance errors.
+- [x] (historical) 15 MCU nets still open: RADAR, PARK_SENS, BATT_ADC, PL11_ADC (East corner); FAN2_PWM, WIPER, SURGE_FLT, SW_REVERSE (South); SW_WIPER_INT, DRL, TC_POS_ADC, PM7/PL9/PH7_ADC (West); CAN0_RX. Plus PM2_GND, SWIN_START_BTN and 4 GND items. DRC shows 0 clearance errors.
 - [x] Clean re-route pass. All MCU-net copper outside the fan ring was ripped (3,171 objects, snapshot kept in the EasyEDA tab's localStorage `__pdcm_prerip_u1`) and re-routed hardest-first with costlier vias. An accept/reject rip-up search followed: each attempt was rolled back if the open count rose. Vias went from 4.1 to 3.4 per net. Result: 100/112 MCU nets connected, DRC 0 clearance errors.
 - [x] GND fully connected. The long-standing GND ratline was U1.168, an MCU outer-row GND pin with no via. It now has one at (−5.62, +10.75), after RESET_B's Inner2 lane was jogged 0.25 mm to make room. SWIN_START_BTN, CRANK_EN, PL5_ADC and the R264.2/C30.2 GND ties are done.
 - [x] East-corner mini-fan: GPS_CELL/PARK_SENS/CRANK_EN/CAM_SIDE/RADAR got slot vias at rows 16.6/17.25/17.9 via a backtracking row search. South: C16's V15 drop moved off WIPER's line; FAN2_PWM got an Inner2 lane (45° jog between the START_LED and V15 escape vias). CAN0_L restored. U4/CAM_SIDE conflict resolved.
@@ -169,7 +184,7 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
   6. Power copper moved out of the new escape lanes: GND-ring stitching, the +5V spur and pin 128's link, C14's V15 drop, the V11 Top hop.
   Pads 56/126 are blocked (no legal escape), so HB_IN1 moved to pad 64 and AC_CLUTCH_IN to pad 93.
 - [x] West capacity: ten west pads were blocked (no channel past the SMPS, crystal and VREFH filter), and with `--keep` those ten signals moved to free S/E pads (ADR-023). Schematic and PCB were updated and verified. Five of them routed at once.
-- [ ] **RESUME HERE:** 97/105 MCU nets connected; DRC 0 clearance errors; saved. Open:
+- [x] **Done 2026-12-03 (ADR-024):** at 12 layers, all 105 MCU nets connected, full DRC empty, saved. Before the move to 12 layers it stood at 97/105:
   - PM7_ADC (pad 94; its cluster-local C125–R133 link is done).
   - Boxed in at the U1 tip: CAM_REAR_IN 98, AMP1_IN 112, PL5_ADC 114, AMP2_IN 138, SW_WIPER_INT 62.
   - DEN_L (R160 branch) and DEN_M (R88/R96/R104/R112 branches).
@@ -191,7 +206,7 @@ Old V2-format project "PDCM - 3-13-2026" left untouched (read-only reference). N
 - [ ] Then Top/Bottom GND fill + stitching; final DRC
 - [ ] Review the other power stages the same way before routing near them: DRV8876 (HB_VM 3.5 A, charge pump), V15 SMPS (Q1/D1/L1 switch loop), TPS7B4253 sensor supply
 - [ ] Silkscreen: re-place designators of the parts moved by the MCU fan-out (C1–C30, X1, C6, C10)
-- [ ] OWNER: JLC quote 6 vs 8 layers before ordering (ADR-022); order 1 oz inner copper
+- [x] JLC quotes done; 12 layers chosen (ADR-024). Moot now (ADR-025).
 - [ ] PCB: confirm AS flange outline (lid packing) + mounting-hole positions with the enclosure design
 - [ ] Power Bank Module: PARKED — owner doesn't know the heavy loads yet (fans/blower/light bar/accessory currents)
 - [x] ERC (strict, all 10 sheets): 0 errors. Fixed: 2 dangling stubs left from the PH6 delete (ACC_IN, PH6_GND); 83 intentional open pins flagged NC (20 unallocated + 4 spare + VRC_CTRL MCU pads, J9 key pin 7, TPS55165 SS_EN = spread-spectrum on, PROFET n.c. pins 5/6/7/11, TPS7B4253 NC 2/7 — each checked against its datasheet)
