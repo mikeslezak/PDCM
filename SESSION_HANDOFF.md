@@ -19,20 +19,16 @@
     - No Teensys anywhere; vehicle-grade parts only.
     - "Overkill everything"; MCUs may differ by module class.
     - No parts on hand.
-  - **The PDCM becomes a zone controller (ADR-025):** one design built 3 times (cab master/gatekeeper, front, rear; roof later). Each has ~24 outputs, an H-bridge, ~16 inputs, 2 CAN ports + Ethernet, and an AURIX TC4x (pending the part check).
+  - **The PDCM becomes a zone controller (ADR-025):** one design built 3 times (cab master/gatekeeper, front, rear; roof later). Each has ~24 outputs, an H-bridge, ~16 inputs, 2 CAN ports + Ethernet, and an AURIX TC397XX (ADR-027). Universal inputs (ADR-026). All zones mount in the cab. The output mix is drafted (platform E9).
 
 ## RESUME HERE
-1. **AURIX TC4x part check** (platform E8). A research agent was started on 2026-12-04; review its results with the owner. It covers:
-   - Small-quantity availability.
-   - Toolchain and driver access (NDA?).
-   - Package and layer count.
-   - The power-supply chip it needs.
-   - Eval boards.
-   - TC3xx as the fallback.
+1. **MCU decided: Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027). TC4x was rejected for heat, stock and NDA.
+   - No eval kit (owner): the gateway board is the first hardware. Its spec draft is silverado-platform `specs/gateway.md`.
+   - The owner still needs a DAP miniWiggler (~CAD $126) to program it.
 2. **Gateway (seed module):** spec, then schematic (platform §5).
 3. **Zone-controller spec:**
    - Channel mix (E9).
-   - Universal inputs: switch/sensor, grouped 5 V sensor supplies, sensor-ground returns, wetting current.
+   - Universal inputs: decided (ADR-026).
    - Limp-home + run latch (B1).
    - Stock-ECM inputs (B5).
 4. **Platform open decisions:** ARCHITECTURE.md §9.

@@ -1112,3 +1112,88 @@ A single central PDCM is a single point of failure: one fault drops the front an
 - The zone controller needs a new schematic and PCB. The PROFET cell, power entry, protection and H-bridge sheets are reused.
 - Firmware: the HAL needs an AURIX port. The modules above the HAL carry over.
 - About 72 outputs across three zones, against 41 today.
+
+---
+
+## ADR-026: Zone Controller — Universal Inputs
+
+**Date**: 2026-12-04
+**Status**: Accepted (owner: "universal inputs on every zone, overkill everything")
+
+**Decision:** every input on every zone controller is universal. Software configures each pin as one of:
+- switch to ground (active-low, as decided for Rev B) or switch to +12 V
+- 0–5 V sensor
+- resistive sender (fuel level, temperature)
+- frequency / pulse (speed and Hall sensors)
+
+**Sensor supplies and grounds:**
+- Each zone has 2–3 separate protected 5 V sensor supplies (TPS7B4253-class tracking LDO, as on Rev B). A shorted sensor only takes out its own group.
+- Dedicated sensor-ground return pins go to the board's analog ground, never to chassis. Chassis ground shifts by hundreds of mV when big loads switch.
+- Switches return through chassis at the switch, so there is no ground wire back to the zone.
+- Ratiometric measurement: the ADC also measures each 5 V supply, so supply drift cancels out of the sensor readings.
+
+**Per input:**
+- Configurable wetting current (a 5–15 mA pulse) keeps old switch contacts from oxidizing.
+- An ADC channel and a timer capture on every input, so open and shorted wires are detected, not just on/off.
+- Protection against short to battery, reverse polarity, load dump and ESD (ADR-005, ADR-014).
+- Brake inputs stay wired straight to the MCU (Engineering Rules).
+- Discrete circuitry wired straight to the MCU. No SPI switch-detection chips in the input path.
+
+**Consequences:**
+- Each input needs more parts than Rev B's switch-to-ground inputs, so board area and BOM grow. The owner accepts this ("overkill").
+- Each zone's MCU needs about 45+ ADC channels (≈16 inputs + ≈24 output current-sense lines + supply monitors) plus a timer capture per input. This is checked in the AURIX part check (platform E8).
+
+---
+
+## ADR-027: Zone Controller MCU — Infineon AURIX TC397XX
+
+**Date**: 2026-12-04
+**Status**: Accepted (owner)
+
+**Decision:** The zone controllers and the platform gateway (silverado-platform ARCHITECTURE.md E2) use the Infineon AURIX **TC397XX256F300SBDKXUMA2** (SAK-TC397XX-256F300S BD). It is also the candidate MCU for the custom ECM later.
+
+| Item | Value |
+|---|---|
+| Cores | 6 TriCore (4 lockstep), 300 MHz |
+| Memory | 16 MB flash, ~2.5 MB RAM |
+| CAN / Ethernet | 12 CAN FD / 1 Gigabit |
+| Analog / timers | 76 analog pins, fast-compare and delta-sigma converters, 64 timer captures |
+| Package | PG-LFBGA-292, 17 × 17 mm, 0.8 mm pitch |
+| Rating | AEC-Q100, −40…+125 °C ambient (SAK), 150 °C junction |
+| Power | ~2.5 W realistic, 3.2 W max |
+| Supply | single 5 V possible (internal regulators); companion safety PMIC TLF35584 |
+| Stock (2026-12-04) | DigiKey.ca: 2,320 in stock, CAD $139.96 each (1) / $116.55 each (10). LCSC C538883 has no stock, so parts are consigned to JLC. |
+
+**Why (part check 2026-12-04):**
+- **TC4x rejected for now**, for four reasons:
+  - TC4D7/TC4D9 dissipate 4.7–6.7 W against a 145 °C junction limit, and Infineon rates its reference design at 85 °C ambient.
+  - Only the TC4D9 is in stock; the TC4D7 is backordered to Feb 2027.
+  - The Ethernet MACs, PCIe, PPU and security module are documented only under NDA.
+  - The TC4D7 meets the zone's ADC needs with zero channels spare.
+- **TC397XX chosen** because it is in stock, its manuals are public, and it covers every resource the zone and gateway need with headroom.
+  - Toolchain: the free AURIX Configuration Studio (GNU).
+  - Debugger: DAP miniWiggler, about CAD $126.
+  - XX over XP: same cores, memory and package, but more SENT/MSC channels.
+- **Passed over:**
+  - TC399: 516 balls and a harder board, with no gain we need.
+  - TC397XP-256F400S: 400 MHz by its name; stock not checked.
+
+**Mounting:**
+- All zone controllers go in the cab, for a clean engine bay (owner, 2026-12-04).
+- Proposed positions: front zone on the cab side of the firewall, rear zone at the cab back wall, cab zone under the dash.
+- Thermal design point: cab ambient. Parts stay AEC-Q Grade 1 (ADR-014).
+
+**Risks / open:**
+- The security module (HSM) docs are probably NDA-only. Message signing (ADR-015) runs in software until that is resolved.
+- 0.8 mm BGA:
+  - The 6–8 layer estimate is unverified; Infineon's PCB guide AP32334 is on request.
+  - JLC assembly needs X-ray inspection.
+- The HAL needs a new port, using Infineon's low-level drivers.
+
+**Supersedes:** ADR-002 (S32K358) for the zone controller.
+
+**Next:**
+1. Owner buys an eval kit (TC397 5V TFT kit, ~CAD $482) and a DAP miniWiggler.
+2. Bring up the toolchain on the kit and measure power before any board design.
+
+**Update (2026-12-04, owner):** No eval kit. The gateway board (silverado-platform `specs/gateway.md`) is the first hardware. A DAP miniWiggler is still needed to program it.

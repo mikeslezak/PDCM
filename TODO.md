@@ -1,17 +1,16 @@
 # TODO — PDCM Project
 
-## Current Phase: Phase 4 — Zone Controller (ADR-025). First step: AURIX TC4x part check (silverado-platform ARCHITECTURE.md E8)
+## Current Phase: Phase 4 — Zone Controller (ADR-025), MCU AURIX TC397XX (ADR-027). Next: eval-kit bring-up and the gateway spec
 
 ---
 
 ### Phase 4 — Zone Controller + Gateway (CURRENT — ADR-025, silverado-platform ARCHITECTURE.md)
-- [ ] **RESUME HERE:** AURIX TC4x part check (E8), started 2026-12-04. Covers availability in small quantities, toolchain and driver access, package and layer count, power-supply chip, eval boards, with TC3xx as the fallback. Review the results with the owner.
+- [x] AURIX part check (E8) done. TC4x is rejected for heat, stock and NDA. **MCU = Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027).
+- [ ] **RESUME HERE:** No eval kit (owner, 2026-12-04): the gateway board is the first hardware. Spec draft: silverado-platform `specs/gateway.md`, with 4 open questions. OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
 - [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
-  - Universal inputs: switch-to-GND or switch-to-BAT, 0–5 V, resistive and frequency.
-  - Grouped, protected 5 V sensor supplies and sensor-ground returns.
-  - Wetting current.
+  - Universal inputs, sensor supplies, sensor grounds and wetting current: decided (ADR-026).
   - 2 CAN ports + Ethernet.
   - Limp-home + run latch (B1).
   - Stock-ECM inputs (B5).

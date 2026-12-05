@@ -1,7 +1,7 @@
 # PDCM — Claude Code Instructions
 
 ## What This Is
-> **2026-12-04 — the PDCM becomes a zone controller (ADR-025).** It is now one design built 3 times (cab master/gatekeeper, front, rear; roof later), each with about 24 outputs on an AURIX TC4x (pending the part check). Rev B (described below) is archived and was not fabbed. The vehicle-wide architecture lives in silverado-platform `ARCHITECTURE.md`: the central gateway is the first module, with 6 CAN segments and an "overkill everything" rule. The rest of this file describes Rev B until it is rewritten for the zone controller.
+> **2026-12-04 — the PDCM becomes a zone controller (ADR-025).** It is now one design built 3 times (cab master/gatekeeper, front, rear; roof later), each with about 24 outputs on an **Infineon AURIX TC397XX** (TC397XX256F300SBDKXUMA2, ADR-027). All zones mount in the cab. Rev B (described below) is archived and was not fabbed. The vehicle-wide architecture lives in silverado-platform `ARCHITECTURE.md`: the central gateway is the first module, with 6 CAN segments and an "overkill everything" rule. The rest of this file describes Rev B until it is rewritten for the zone controller.
 
 Full solid-state Power Distribution & Control Module for a 1998 Chevy Silverado custom electronics platform. 46 smart high-side switch channels (Infineon PROFET+2, ADR-016) + 1 DRV8876-Q1 H-bridge = 47 switched outputs. Mount-anywhere: −40 to +125 °C (ADR-014). Per-channel current sensing, software overcurrent protection, 4-tier load shedding. Push-button start with BLE phone-as-key authentication (ADR-013).
 
@@ -111,7 +111,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-025).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-027).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
@@ -138,4 +138,4 @@ firmware/
 **Phase 2 — Firmware Architecture** (complete)
 **Phase 3 — Hardware Design (S32K358)** (complete — KiCad schematic, PCB layout, pin allocation, ERC pass)
 **Phase 3b — EasyEDA Pro build of Rev B** (complete, then archived): 12 layers (ADR-024), all 105 MCU nets routed, full DRC empty. Superseded by ADR-025 before fab.
-**Phase 4 — Zone controller** (current): the AURIX TC4x part check comes first (platform ARCHITECTURE.md E8). The central gateway, the platform's first module, is built before the zone controllers.
+**Phase 4 — Zone controller** (current): MCU chosen, Infineon AURIX TC397XX (ADR-027). Next: bring up the eval kit and toolchain, then the gateway spec. The central gateway, the platform's first module, is built before the zone controllers.
