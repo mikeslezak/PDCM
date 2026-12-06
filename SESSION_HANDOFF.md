@@ -28,8 +28,16 @@
 - **MCU page (A2) DONE:** TC397 (3 sub-parts) + 86 support parts, from `hardware/gateway/mcu_page_spec.js`. All 292 balls checked against the spec through the netlist (0 mismatches, 106 no-connects verified open). ERC: only the 67 nets that end on the CAN-A/CAN-B/Ethernet pages. The pin allocation table is in `specs/gateway.md` §6.1.
   - Critical strap: P14.5 (HWCFG1) 2.2 k to GND = EVR33 off, because VDDP3 comes from the TLS205 (kit R140).
   - Pin functions and pad domains were parsed by word position (`hardware/gateway/tc39x_parse2.py`); the plain-text parser (`tc39x_parse.py`) mis-assigns functions at row boundaries, so don't use it.
-- **Next: CAN-A / CAN-B pages** (4 × TCAN1463-Q1 each, split termination with TLX9185A per ADR-017, PESD2CANFD24VT-QR ESD, INH → WAKE_OR diodes). They need the bank-switch decision (owner) and the TCAN1463-Q1 datasheet (trim EN/STB_N/FLT_N/TERM to its real pins). **Then the Ethernet page** (DP83TG720S-Q1 on RGMII; CLKOUT → ETH_REFCLK on P11.5) and the Connectors page.
-- **Datasheet access:** WebFetch times out on PDF hosts today and LCSC serves script stubs. What works: open `https://pdf.elecfans.com/<MFR>/<PART>.html` in Chrome and read the text from `window.PDFViewerApplication.pdfDocument` (getPage/getTextContent).
+- **Ethernet page (A2) DONE (2026-12-05):** DP83TG720S-Q1 + 70 parts, from `hardware/gateway/ethernet_page_spec.js`. 0 netlist mismatches; NC pins verified open; all 17 MCU↔PHY nets join. Design notes in platform `specs/gateway.md` §6.2. Highlights:
+  - GREFCLK = PHY CLKOUT switched to 125 MHz by firmware (reg 0x453); the default is 25 MHz.
+  - Straps: RGMII TX+RX delay in the PHY, master, managed mode, address 0. ETH_RST_N 2.2 k pull-down.
+  - New PHY rails from V_COM (TLF35584 QCO, otherwise idle): TPS628501-Q1 → 1.05 V core, and a second TLS205 → PHY analog 3.3 V. This keeps the main TLS205 at ~0.3 W instead of ~0.6 W at 125 °C ambient.
+- **Project ERC now:** only the 50 CAN nets that end on the CAN pages, plus 2 grid warnings from the Murata CMC symbol.
+- **Next: CAN-A / CAN-B pages** (4 × TCAN1463-Q1 each, split termination with TLX9185A per ADR-017, PESD2CANFD24VT-QR ESD, INH → WAKE_OR diodes). They need the bank-switch decision (owner) and the TCAN1463-Q1 datasheet (trim EN/STB_N/FLT_N/TERM to its real pins). Then the Connectors page (ETH_MDI_P/N, CAN ports, power).
+- **Datasheet access:**
+  - TI parts: `https://www.ti.com/document-viewer/<PART>/datasheet`. It's HTML; click the TOC links and read `.content-area`.
+  - Others: `https://pdf.elecfans.com/<MFR>/<PART>.html` + pdf.js, or the LCSC datasheet PDF in Chrome (screenshot it).
+  - LCSC stock/price: `fetch('https://wmsc.lcsc.com/ftps/wm/product/detail?productCode=Cxxxx')` from an lcsc.com tab.
 - **Spec corrections (written into silverado-platform `specs/gateway.md` §2a/§2b on 2026-12-05):**
   - TLF11251EP is a **half bridge**, not a buck (datasheet Rev 1.02 p.21-22). The TC397 EVRC must stay **on** in SMPS mode: VGATE1P → PWM, VGATE1N → LSCON (6.2 k pull-down). VS = V_PREREG (5.8 V; range 3.5–7 V), VCC = V_UC. Table 10: C_VS 10 µF, C_VDD 22 µF, L 3.3 µH.
   - Front end re-sized for the gateway load (~8–10 W worst case, ~1.8 A at a 4.5 V crank): R_SNS 33 → **20 mΩ** (2.5 A limit; Rev B's 33 mΩ = 1.5 A implies a 50 mV threshold), fuse 2 → **4 A** (0885004.DR). Still to check against the IPD50N10S3L-16 SOA curve (~34 W for ~28 ms on a short).
