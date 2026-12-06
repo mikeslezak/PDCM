@@ -138,4 +138,6 @@ firmware/
 **Phase 2 — Firmware Architecture** (complete)
 **Phase 3 — Hardware Design (S32K358)** (complete — KiCad schematic, PCB layout, pin allocation, ERC pass)
 **Phase 3b — EasyEDA Pro build of Rev B** (complete, then archived): 12 layers (ADR-024), all 105 MCU nets routed, full DRC empty. Superseded by ADR-025 before fab.
-**Phase 4 — Zone controller** (current): MCU chosen, Infineon AURIX TC397XX (ADR-027). Next: bring up the eval kit and toolchain, then the gateway spec. The central gateway, the platform's first module, is built before the zone controllers.
+**Phase 4 — Zone controller** (current): MCU chosen, Infineon AURIX TC397XX (ADR-027). No eval kit: the central gateway board is the first hardware and is built before the zone controllers.
+- Gateway schematic: EasyEDA "Silverado Gateway Rev A", script-built from silverado-platform `hardware/gateway/`. Power, MCU, Ethernet, CAN-A and CAN-B are done and netlist-verified (2026-12-05).
+- Next: the Connectors page (waits on the owner's connector picks), then the PCB.

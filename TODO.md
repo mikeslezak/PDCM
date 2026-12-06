@@ -8,6 +8,18 @@
 - [x] AURIX part check (E8) done. TC4x is rejected for heat, stock and NDA. **MCU = Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027).
 - [ ] **RESUME HERE:** No eval kit (owner, 2026-12-04): the gateway board is the first hardware. Spec draft: silverado-platform `specs/gateway.md`, with 4 open questions. OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
 - [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.
+  - [x] EasyEDA "Silverado Gateway Rev A", drawn by script from silverado-platform `hardware/gateway/*_page_spec.js` (2026-12-05). Every page is netlist-verified with 0 mismatches:
+    - Power (99 parts), MCU (TC397 + 86), Ethernet (DP83TG720S-Q1 + 70).
+    - CAN-A / CAN-B: 4 × TCAN1463-Q1 each, 64 parts per page.
+  - [ ] OWNER: OK the CAN bank switch (drawn as TPS25200-Q1 eFuse, instead of BTS7040 at 5 V).
+  - [ ] OWNER: pick the gateway power and Ethernet connectors (H-MTD vs MATEnet), then draw the Connectors page (8 × AS208-35 CAN ports + ETH_MDI_P/N + VBAT_IN).
+  - [ ] Checks:
+    - IPD50N10S3L-16 SOA (~34 W, ~28 ms).
+    - PCF85263A VBAT/TS handling.
+    - FTSH-105 pad numbering.
+    - TLF35584 DEVCTRL defaults (QCO/VREF enables).
+  - [ ] PCB layout (after Connectors).
+  - [x] ADR-017 part correction: TLX9185A is a phototransistor coupler. Replaced by VOMDA1271 + 2N7002BKS (DECISIONS.md).
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
   - Universal inputs, sensor supplies, sensor grounds and wetting current: decided (ADR-026).

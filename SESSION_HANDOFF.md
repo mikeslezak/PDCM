@@ -32,8 +32,11 @@
   - GREFCLK = PHY CLKOUT switched to 125 MHz by firmware (reg 0x453); the default is 25 MHz.
   - Straps: RGMII TX+RX delay in the PHY, master, managed mode, address 0. ETH_RST_N 2.2 k pull-down.
   - New PHY rails from V_COM (TLF35584 QCO, otherwise idle): TPS628501-Q1 → 1.05 V core, and a second TLS205 → PHY analog 3.3 V. This keeps the main TLS205 at ~0.3 W instead of ~0.6 W at 125 °C ambient.
-- **Project ERC now:** only the 50 CAN nets that end on the CAN pages, plus 2 grid warnings from the Murata CMC symbol.
-- **Next: CAN-A / CAN-B pages** (4 × TCAN1463-Q1 each, split termination with TLX9185A per ADR-017, PESD2CANFD24VT-QR ESD, INH → WAKE_OR diodes). They need the bank-switch decision (owner) and the TCAN1463-Q1 datasheet (trim EN/STB_N/FLT_N/TERM to its real pins). Then the Connectors page (ETH_MDI_P/N, CAN ports, power).
+- **CAN-A / CAN-B pages DONE (2026-12-05):** 64 parts each, from `hardware/gateway/can_page_spec.js` (one generator, `__canBankSpec(bank, base)`). 0 netlist mismatches. Notes in platform `specs/gateway.md` §6.3.
+  - Per channel: TCAN1463DMTRQ1 (VSUP = VIN_F, VCC = bank 5 V, VIO = V_UC); WAKE and INH_MASK to GND; INH → 100 k + BAV70-Q OR → WAKE_OR; PESD2CANFD24VT-QR; switched split termination.
+  - **ADR-017 corrected:** TLX9185A is a phototransistor coupler. New switch: 2 × 57.6 Ω → 2N7002BKS common-source pair (the source is the split node, 4.7 nF to GND), gates driven by a VOMDA1271 photovoltaic driver; LED from 5V_CAN via 470 Ω, switched by 2N7002KQBZ from TERM (10 k pull-down = unterminated by default).
+  - **Bank switch drawn as TPS25200-Q1 eFuse** (R_ILIM 200 k = 420–554 mA, EN 10 k pull-down). Pending owner OK.
+- **Next: Connectors page.** Blocked on the owner's choice of power and Ethernet connectors. It carries 8 × AS208-35 CAN ports (CANAn_H/L, CANBn_H/L), ETH_MDI_P/N and VBAT_IN. After it: PCB.
 - **Datasheet access:**
   - TI parts: `https://www.ti.com/document-viewer/<PART>/datasheet`. It's HTML; click the TOC links and read `.content-area`.
   - Others: `https://pdf.elecfans.com/<MFR>/<PART>.html` + pdf.js, or the LCSC datasheet PDF in Chrome (screenshot it).

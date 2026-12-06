@@ -637,6 +637,13 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 
 **Open:** commissioning/config protocol spec; CAN ID blocks per instance in silverado-platform; apply the same daisy-chain + switchable-termination block to ECM/HMI/DDM/PDM/Key Node designs.
 
+**Correction 2026-12-05 (part choice in decision 2):** the Toshiba TLX9185A is a **phototransistor** coupler (IRLED + photo-transistor, CTR 50–600 %), not a photorelay. At ~5 mA of LED current it guarantees only 2.5–5 mA of collector current, in one direction only. A 120 Ω split termination carries ~15 mA per leg when dominant, in both directions. Rev B was archived before fab, so no hardware is affected. The concept (isolated, floating split-termination switch, unterminated by default) is unchanged. The replacement block, first used on the gateway CAN pages:
+- CANH → 57.6 Ω → drain of MOSFET A; CANL → 57.6 Ω → drain of MOSFET B. A Nexperia 2N7002BKS dual 60 V N-MOSFET has its sources tied, and that common-source node is the split node (4.7 nF/100 V to GND).
+- The gates are driven from the split node by a Vishay **VOMDA1271** photovoltaic MOSFET driver (AEC-Q102, −40…+125 °C, 8.5 V, integrated fast turn-off). The switch floats with the bus common mode, conducts in both directions, and blocks ±60 V when off.
+- 57.6 Ω instead of 60.4 Ω: with 2 × R_on (~2 Ω at 25 °C, ~3.3 Ω at 125 °C) the total is ~119–122 Ω.
+- LED: 5 V through 470 Ω (~7.8 mA), switched by a 2N7002KQBZ from the MCU TERM pin, with a 10 kΩ gate pull-down so the node stays unterminated until firmware turns it on.
+- No integrated automotive photorelay rated to 125 °C was found in the LCSC library. TLX9175J is 85 °C, TLX9160T is a 1.5 kV part.
+
 ---
 
 ## ADR-018: Connector System — TE Deutsch Autosport (AS), MIL-C-38999 Series 1.5
