@@ -27,7 +27,21 @@
   - Rosenberger H-MTD (E6S147-40MT5-A, sealed, 125 °C) over MATEnet (MATEnet is 105 °C).
   - AS214-97PA keyway A power/wake connector with two battery feeds (LM74700-Q1 ideal diodes replace the D2 Schottky) and a hardwired WAKE_IN.
 - **All six pages are drawn and verified:** 422 parts; every spec pin matches the netlist; no single-pin nets; ERC shows only the 2 CMC grid warnings.
-- **Next: PCB layout (PCB1 is empty).**
+- **Pre-layout checks (2026-12-06, platform `8a1c69a`):**
+  - **Surge-stopper SOA:** fail at 125 °C (Tj ~187 °C in a hard short). Fixed with Q1 → IPB120N10S4-03 (D2PAK) and C_TMR → 4.7 µF: Tj ≤ ~151 °C and ≥ 450 ms load-dump ride-through.
+  - **125 °C audit of all 92 LCSC parts:**
+    - RTC PCF85263A (85 °C) → MCP7940N-E.
+    - 885-series fuses (85 °C) → Littelfuse 0452004.MRL.
+    - Tact switches (85 °C) → Samtec TSW headers JP2 (stay-awake) / JP101 (reset).
+    - PZ254V headers (105 °C) → Samtec TSW.
+    - Indicator LEDs (100 °C) are a documented exception.
+  - **DAP connector (FTSH-105) numbering:** OK.
+- **PCB1 started (platform `e9639b2`):**
+  - 6 layers; outline 160 × 110 mm; 4 plated M3 holes on GND.
+  - 423 parts placed by `hardware/gateway/pcb_placer.js` + `pcb_floorplan.js`: connector field on the top side under one lid, TC397 rotated 270 with its decoupling on the bottom, power down the left side.
+  - DRC: no clearance errors; 292 nets unrouted.
+  - The 20 MHz crystal was hand-moved next to its balls.
+- **Next:** finish placement (TLF35584 switching loops, the MDI chain to J501, CAN channel order), then design rules (JLC 6-layer), stack-up/planes, BGA fanout, routing.
 
 ## Gateway schematic in EasyEDA (built 2026-12-05/06)
 - **EasyEDA project "Silverado Gateway Rev A"** (owner's Personal workspace). Pages: Power, MCU, CAN-A, CAN-B, Ethernet, Connectors. PCB1 is empty.
@@ -70,7 +84,7 @@
   - The EasyEDA symbol for TLF35584QVVS1 (C540204) names pins differently from the kit: 22 = MPS (kit TM), 37/38 = FB1/2 (FB4/5), 39 = N.C. (AG4 → GND per kit). Wired by pin number, as in the kit.
 
 ## RESUME HERE
-0. **Gateway PCB layout** in EasyEDA "Silverado Gateway Rev A" (PCB1 empty). The schematic is complete and verified (2026-12-06). Before fab: run the checks in TODO.md (IPD50N10S3L-16 SOA, footprints vs the makers' drawings, Rosenberger availability).
+0. **Gateway PCB layout** in EasyEDA "Silverado Gateway Rev A": first-pass placement done (2026-12-06); next are placement polish, rules, fanout and routing. The schematic is complete and verified. Before fab: run the checks in TODO.md (IPD50N10S3L-16 SOA, footprints vs the makers' drawings, Rosenberger availability).
 1. **MCU decided: Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027). TC4x was rejected for heat, stock and NDA.
    - No eval kit (owner): the gateway board is the first hardware. Its spec draft is silverado-platform `specs/gateway.md`.
    - The owner still needs a DAP miniWiggler (~CAD $126) to program it.

@@ -21,7 +21,13 @@
     - Footprints vs maker drawings before fab: AS214-97 insert drawing (+ keyway A, C6), Rosenberger RN_143-01 / MB_879 for J501.
     - Rosenberger E6S147-40MT5-A availability (datasheet preliminary); fallback E6S14A-40MT5-A (105 °C, same pins).
   - [ ] OWNER: harness parts for the bench: AS614-97SA plug (keyway A), AS608-35SN plugs, an H-MTD connector-saver lead (coding A), #16/#20/#22D socket contacts.
-  - [ ] PCB layout (next).
+  - [x] Pre-layout checks (2026-12-06):
+    - Surge-stopper SOA: Q1 → IPB120N10S4-03, C_TMR → 4.7 µF.
+    - 125 °C part audit: RTC → MCP7940N-E; fuses → 0452004.MRL; tact switches → TSW headers; headers → Samtec TSW. Indicator LEDs are the one documented exception.
+    - DAP pinout OK.
+  - [x] PCB: 6 layers, 160 × 110 mm outline, first-pass scripted placement of all 423 parts (DRC clean apart from unrouted nets).
+  - [ ] OWNER: OK the mechanical concept: all 10 harness connectors on the top side through one lid, PCB about 14 mm under the lid, and a 160 × 110 mm board.
+  - [ ] PCB: polish placement (TLF35584 switching loops, MDI chain, CAN channels), JLC 6-layer rules and stack-up, BGA fanout, routing, DRC, then a fab-check list.
   - [x] ADR-017 part correction: TLX9185A is a phototransistor coupler. Replaced by VOMDA1271 + 2N7002BKS (DECISIONS.md).
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
