@@ -4,6 +4,38 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
+## Last session (2026-12-06, later): powertrain swap plan from GM service information
+
+- **Donor (by VIN, decodes as 2011, not 2012):** 2011 Silverado 2500HD 4WD.
+  - 6.0 L96 with the E78 ECM, which has **three** connectors.
+  - 6L90 (MYD).
+  - **NQF** electric-shift transfer case (Magna MP1625/1626; label decodes to 12 Nov 2010, P/N 24257578/76, 4LO 2.68:1).
+- **Target:** '98 K1500. OBS axles stay. 3-button 4WD panel (NV243 selectable).
+- **GM SI** via the owner's ACDelco TDS login, until **2026-12-09 3:57 pm**. The owner also has one SPS2 credit for programming the E78.
+  - Saved locally (git-ignored): 1,979 donor pages and 1,248 diagrams; 1,521 OBS pages and 912 diagrams.
+  - Path: silverado-platform `specs/powertrain-swap/gm-reference/`.
+  - The pipeline is in memory (`gm-si-pipeline`).
+- **The plan** is in silverado-platform `specs/powertrain-swap/`:
+  - README, bridge (function-by-function synthesis), powertrain-power, transfer-case-controller, pedal, features
+  - donor/ chapters: engine-ecm, transmission-6l90, transfer-case-nqf, body-network-power
+  - obs/ chapters: obs-1998, obs-controls
+  - harness/ CSVs: connector BOM with GM part numbers, pigtails, terminals and tools; KEEP/BRIDGE/DROP per circuit; bridge pins; OBS switch inventory
+  - tools/ (parsers and generators)
+- **Owner decisions this session:**
+  - **ADR-029:** the gateway transmits a growing whitelist of body-module messages on GM's bus. Needed for cruise, A/C request, crank request, power mode, brake status and charging target, because the L96 E78 has no wired cruise or A/C inputs.
+  - **ADR-030:** our own contactless dual-output sensor in the OBS 6.5 diesel pedal from the start. The diesel pots fault the E78.
+  - **Electric fans** replace the clutch fan.
+  - A **solid-state powertrain power module (PBM-PT)** that follows the ECM's relay commands in hardware is proposed in `powertrain-power.md`. It becomes ADR-031 after the owner's choices.
+- **Open owner calls:**
+  - PBM split vs one module; fuel pump location.
+  - **32 universal inputs per zone board** (changes ADR-026; the cab needs 25–56).
+  - Door modules vs H-bridges for the lock motors.
+  - Headlamp AUTO mapping; hazard vs brake priority.
+  - Jurisdiction for the lighting rules.
+  - The rest are in the swap README.
+- **Owner's next physical step:** the pre-teardown measurements on the running OBS truck (bridge.md §2), above all ABS speed circuit 1827.
+- **Gateway PCB:** the autorouter run (ultra-fast engine, repair phase) was still running at session end and never wrote its result. Next time: rerun with `maxRip: 0` (write the first pass straight away) and hand-finish.
+
 ## Last Session
 - **Date**: 2026-12-04
 - **Summary**:

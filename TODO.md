@@ -35,6 +35,16 @@
   - [ ] PCB: signal routing (ultra-fast autorouter, then hand-finish the ~34 open nets), DRC, RGMII length check, outer-layer GND pour, silkscreen.
   - [ ] PCB fab outputs (Gerbers, BOM, pick-and-place) and a fab-check list. Order on JLC's 6-layer impedance stack-up (e.g. JLC06161H-3313) and check the 100 Ω MDI pair in their calculator.
   - [x] ADR-017 part correction: TLX9185A is a phototransistor coupler. Replaced by VOMDA1271 + 2N7002BKS (DECISIONS.md).
+- [ ] **Powertrain swap** (plan: silverado-platform `specs/powertrain-swap/`, 2026-12-06):
+  - [x] GM service information for both trucks saved; chapters, bridge, harness tables, switch inventory, features.
+  - [x] ADR-029 gateway transmit whitelist; ADR-030 own pedal sensor in the OBS 6.5 diesel pedal.
+  - [ ] OWNER: pre-teardown measurements on the OBS truck (bridge.md §2), above all ABS speed 1827.
+  - [ ] OWNER: order the E78; program it with SPS2 to the donor VIN (GM 2288858). HP Tuners: VATS off, tires/axle, and the transfer case/pedal checks.
+  - [ ] OWNER calls: PBM-PT split and fuel pump location (→ ADR-031); 32 inputs per zone board (→ amend ADR-026); door modules vs H-bridges; headlamp AUTO; hazard vs brake priority; jurisdiction.
+  - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
+  - [ ] Bench: E78 + 6L90 controller + gateway; record the DTCs with no BCM; HP Tuners options; E78 X1:50 speed output rate.
+  - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.
+  - [ ] Transfer case controller: 30 A-class H-bridge on the cab zone (DRV8876-Q1 not adequate), encoder counting and homing, NQH-ready.
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
   - Universal inputs, sensor supplies, sensor grounds and wetting current: decided (ADR-026).

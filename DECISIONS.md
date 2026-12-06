@@ -1296,3 +1296,77 @@ The owner settled the three open gateway questions in one message:
   - IPD50N10S3L-16 SOA check, now for three FETs.
   - Rosenberger availability and the final pin layout (RN_143-01).
   - C6: whether keyway A changes the AS footprint.
+
+---
+
+## ADR-029: Gateway Transmits a Whitelisted Set of Body-Module Messages on the GM Bus
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "Yes the gateway can transmit a whitelist, this is something that can grow over time if needed.")
+
+**Context.** The swap puts a 2011 Silverado 2500HD powertrain (E78 ECM, 6L90, NQF transfer case) in the 1998 K1500, without the 2011 BCM, HVAC module or cluster. The saved GM service information shows the L96 E78 gets these only as GM high-speed bus messages from the BCM:
+- cruise switch status
+- a second brake status (cruise stays inhibited until it has seen one)
+- A/C request
+- crank request
+- power mode
+- charging-voltage target
+
+It has no wired input for cruise switches or the A/C request. A listen-only gateway therefore cannot give the truck cruise control, ECM-managed A/C, or ECM-controlled cranking.
+
+Sources (silverado-platform `specs/powertrain-swap/`):
+- `donor/body-network-power.md` §0, §2.6
+- `donor/engine-ecm.md` §5.3
+- `bridge.md` D1
+
+**Decision.** The gateway may transmit on the GM powertrain segment, limited to a versioned whitelist. The list can grow, one reviewed entry at a time.
+
+Initial whitelist (contents captured, not designed — GM SI does not define the frames):
+- power mode
+- crank request
+- brake status
+- cruise switch status
+- A/C request
+- charging-voltage target
+- optional: tow/haul, tap up/down
+
+Rules:
+1. **Whitelist only.** Each entry is a config record: arbitration ID, payload layout, rate, source signals, vehicle states in which it may be sent, timeout behaviour, and the date and reason it was added. Anything not on the list is never sent. Learning-mode OBD-II requests (§5.2 of ARCHITECTURE) stay a separate, owner-enabled mode.
+2. **Validated sources.** Every value comes from a zone input or platform state that has already been validated (debounced, plausibility-checked, owner zone named).
+3. **Gated.** Frames are sent only while the vehicle state allows it (no crank request without authentication, P/N and the hardwired CRANK_EN path).
+4. **Fail toward GM's defaults.** On any gateway or source fault the gateway stops sending. The ECM then times out: cruise unavailable, A/C off, the engine keeps running. No frame ever holds a stale value.
+5. **Hardware stays as built.** The GM channel's transceiver (TCAN1463-Q1) already supports normal mode. Listen-only (silent) remains the default until the whitelist is active.
+6. **Capture before transmit.** Each frame's ID, payload, rate, counters and checksums come from captures:
+   - a running 2007–2013 GM truck, recorded with the gateway in learning mode;
+   - and/or a used 2011 BCM benched with the E78.
+   Public GMLAN decodes are a starting point only.
+
+**Consequences.**
+- ARCHITECTURE.md §4 (segment table) and `specs/gateway.md` §1 are updated. The gateway listens on the GM segment and transmits only the whitelist.
+- Cruise and A/C now depend on the gateway. The swap plan's test list includes proving that the E78 drops cruise on its wired brake input alone, with the bus brake status stale.
+- This is also groundwork for the future custom ECM (ARCHITECTURE E3), which must send what the stock modules sent.
+
+---
+
+## ADR-030: Accelerator Pedal — Our Own Contactless Sensor in the OBS 6.5 Diesel Pedal
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "I would just want to build our own diesel pedal from the hop.")
+
+**Context.**
+- The owner wants the stock OBS look, which the 1998 6.5L diesel pedal assembly gives (it bolts into the stock location).
+- Its three-potentiometer module cannot drive the E78:
+  - The E78 needs two sensors that both rise with travel: APP1 valid 0.46–4.75 V, APP2 valid 0.32–2.6 V, APP2 about half of APP1.
+  - Its out-of-range codes set after 0.2 s; the sensors-disagree code P2138 sets after 1 s.
+  - The diesel pedal's sensors 2 and 3 fall with travel and rest at 3.6–4.5 V, so the E78 would fault at rest.
+- Source: silverado-platform `specs/powertrain-swap/pedal.md`.
+- The interim Holley 145-113 bracket + GM C6 pedal 19417903 option is dropped.
+
+**Decision.** Build our own accelerator pedal position sensor and fit it to the OBS 6.5 diesel pedal from the start:
+- **Sensing:** a contactless, dual-die (two independent channels), programmable automotive angle sensor (Hall/TMR class, AEC-Q100, functional-safety rated). A magnet sits on the pedal pivot.
+- **Supplies:** each channel is powered from its own E78 5 V reference (ref 3 and ref 4) and its own low reference, so the outputs stay ratiometric to the ECM.
+- **Outputs:** programmed to match a measured GM pedal. Both rise with travel, APP2 ≈ APP1 / 2, and the rest and full-travel voltages sit well inside the E78's valid windows.
+- **Wiring:** the sensor wires straight to ECM X1 (pins 2, 10, 16, 24, 30, 38). No platform module and no software in the path.
+- **Reference:** buy one genuine GM pedal of this ECM's family as the bench reference. Measure its APP1/APP2 curves, then program and validate our sensor against it, and against the E78 on the bench (no DTCs, correct pedal %).
+
+**Consequences.** This is a new platform part: the pedal sensor board, magnet carrier and bracket. Its design goes in silverado-platform `specs/powertrain-swap/pedal.md` and becomes its own spec when started.
