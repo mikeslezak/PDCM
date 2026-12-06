@@ -41,7 +41,21 @@
   - 423 parts placed by `hardware/gateway/pcb_placer.js` + `pcb_floorplan.js`: connector field on the top side under one lid, TC397 rotated 270 with its decoupling on the bottom, power down the left side.
   - DRC: no clearance errors; 292 nets unrouted.
   - The 20 MHz crystal was hand-moved next to its balls.
-- **Next:** finish placement (TLF35584 switching loops, the MDI chain to J501, CAN channel order), then design rules (JLC 6-layer), stack-up/planes, BGA fanout, routing.
+- **Owner, 2026-12-06:** custom case designed around the board, with all harness connectors through one lid.
+- **PCB progress (all saved in EasyEDA PCB1; steps in platform `hardware/gateway/pcb_setup.js`):**
+  - **Placement polished:** crystal 5 mm from its balls; TLF35584 buck-boost tight round its left-side pins; Ethernet chain in a straight line to J501.
+  - **Rules:** 0.1 mm track/space, 0.127 mm other copper, 0.2/0.4 mm vias.
+  - **BGA fanout:** 192 vias, with 27 decoupling caps on the bottom between them.
+  - **GND:** solid pours on Inner1 and Inner4 plus 390 stitching vias, so GND is fully connected.
+  - **Inner3:** VDD, CANA_5V and CANB_5V pours with 36 stitching vias.
+  - **Width rules:** set on 46 power nets.
+  - **DRC:** clean apart from unrouted nets.
+- **Routing:** EasyEDA's *ultra-fast* autorouter, started 2026-12-06 with the `ROUTER` config in `pcb_setup.js`.
+  - It writes nothing until it finishes. Check it with `getAutoJobStatus`/`getAutoJobLog`.
+  - If the session is gone, rerun `__GWPCB.autoroute()` after `top.__eda = eda;`.
+  - The standard engine is unusable on this board.
+  - Expect ~34 open nets after the first pass, to finish by hand.
+- **Next:** finish the open nets, DRC, RGMII length check, outer-layer GND pour, silkscreen, fab outputs (Gerbers, BOM, pick-and-place), then the fab-check list in TODO.md.
 
 ## Gateway schematic in EasyEDA (built 2026-12-05/06)
 - **EasyEDA project "Silverado Gateway Rev A"** (owner's Personal workspace). Pages: Power, MCU, CAN-A, CAN-B, Ethernet, Connectors. PCB1 is empty.
@@ -84,7 +98,7 @@
   - The EasyEDA symbol for TLF35584QVVS1 (C540204) names pins differently from the kit: 22 = MPS (kit TM), 37/38 = FB1/2 (FB4/5), 39 = N.C. (AG4 → GND per kit). Wired by pin number, as in the kit.
 
 ## RESUME HERE
-0. **Gateway PCB layout** in EasyEDA "Silverado Gateway Rev A": first-pass placement done (2026-12-06); next are placement polish, rules, fanout and routing. The schematic is complete and verified. Before fab: run the checks in TODO.md (IPD50N10S3L-16 SOA, footprints vs the makers' drawings, Rosenberger availability).
+0. **Gateway PCB layout** in EasyEDA "Silverado Gateway Rev A": placement, rules, fanout, planes and stitching done (2026-12-06); signal routing in progress (ultra-fast autorouter, then hand finishing). The schematic is complete and verified. Before fab: run the checks in TODO.md (IPD50N10S3L-16 SOA, footprints vs the makers' drawings, Rosenberger availability).
 1. **MCU decided: Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027). TC4x was rejected for heat, stock and NDA.
    - No eval kit (owner): the gateway board is the first hardware. Its spec draft is silverado-platform `specs/gateway.md`.
    - The owner still needs a DAP miniWiggler (~CAD $126) to program it.

@@ -26,8 +26,14 @@
     - 125 °C part audit: RTC → MCP7940N-E; fuses → 0452004.MRL; tact switches → TSW headers; headers → Samtec TSW. Indicator LEDs are the one documented exception.
     - DAP pinout OK.
   - [x] PCB: 6 layers, 160 × 110 mm outline, first-pass scripted placement of all 423 parts (DRC clean apart from unrouted nets).
-  - [ ] OWNER: OK the mechanical concept: all 10 harness connectors on the top side through one lid, PCB about 14 mm under the lid, and a 160 × 110 mm board.
-  - [ ] PCB: polish placement (TLF35584 switching loops, MDI chain, CAN channels), JLC 6-layer rules and stack-up, BGA fanout, routing, DRC, then a fab-check list.
+  - [x] OWNER (2026-12-06): custom case. All 10 harness connectors on the top side through one lid, PCB about 14 mm under it, 160 × 110 mm board.
+  - [ ] Custom case design around the board (after the layout is frozen): lid with AS cut-outs (2-hole flanges) and the H-MTD panel piercing (MB_879), seals, mounting.
+  - [x] PCB:
+    - Placement polished; JLC 6-layer rules.
+    - BGA fanout; GND planes and stitching; Inner3 rail pours and stitching.
+    - Width rules (platform `hardware/gateway/pcb_setup.js`).
+  - [ ] PCB: signal routing (ultra-fast autorouter, then hand-finish the ~34 open nets), DRC, RGMII length check, outer-layer GND pour, silkscreen.
+  - [ ] PCB fab outputs (Gerbers, BOM, pick-and-place) and a fab-check list. Order on JLC's 6-layer impedance stack-up (e.g. JLC06161H-3313) and check the 100 Ω MDI pair in their calculator.
   - [x] ADR-017 part correction: TLX9185A is a phototransistor coupler. Replaced by VOMDA1271 + 2N7002BKS (DECISIONS.md).
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
