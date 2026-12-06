@@ -1204,3 +1204,95 @@ A single central PDCM is a single point of failure: one fault drops the front an
 2. Bring up the toolchain on the kit and measure power before any board design.
 
 **Update (2026-12-04, owner):** No eval kit. The gateway board (silverado-platform `specs/gateway.md`) is the first hardware. A DAP miniWiggler is still needed to program it.
+
+---
+
+## ADR-028: Gateway Connectors, Dual Battery Feed and CAN Bank Switch
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "Overkill and over engineer everything"). Drawn in EasyEDA "Silverado Gateway Rev A" and netlist-verified the same day.
+
+The owner settled the three open gateway questions in one message:
+1. Is the TPS25200-Q1 bank switch okay to keep?
+2. Which Ethernet connector is better? Overkill.
+3. Power connector: over-engineer it.
+
+### 1. CAN bank switch: keep the TPS25200-Q1, and report its faults
+
+- One TPS25200-Q1 5 V eFuse per bank of four transceivers. It is rated −40…+125 °C and limits current to 420–554 mA (R_ILIM 200 kΩ).
+- It clamps its output if the input goes overvoltage, and EN has a 10 kΩ pull-down, so the bank stays off until firmware turns it on.
+- **Why it beats the alternatives:**
+  - The BTS7040-2EPA would run at 5 V, below its 6 V specification range.
+  - With no switch at all, one shorted transceiver would pull down 5V_CAN for all eight ports.
+- **Added for overkill:**
+  - FAULT (open drain, 10 kΩ pull-up to V_UC) goes to the MCU on P02.0 / P02.1.
+  - Each bank rail, divided by 2 (10 k / 10 k + 10 nF), goes to AN6 / AN7.
+  - Firmware can therefore tell a tripped eFuse from a dead rail or a stuck enable.
+
+### 2. Ethernet connector: Rosenberger H-MTD, sealed 125 °C version
+
+- **Part:** E6S147-40MT5-A, a straight PCB plug with a flange.
+  - Sealed to IPX7 / IPX9K (LV 214), rated −40…+125 °C, coding A (black).
+  - 100 Ω, with ≥ 30 dB return loss up to 3 GHz.
+- **Why H-MTD over TE MATEnet:**
+  - It is a shielded pair with a 360° outer contact.
+  - The family runs to multi-gigabit (Rosenberger quotes up to 56 Gbit/s), so the port has room beyond 1000BASE-T1.
+  - The MATEnet headers found (2339800-2, 2305987-9) and the standard H-MTD headers (e.g. E6S20A-40MT5-Y) are rated only −40…+105 °C, below ADR-014.
+- **Fallback:** E6S14A-40MT5-A, the round sealed version (105 °C). It uses the same PCB pin pattern (Rosenberger pinning instruction RN_143-01).
+- **Footprint (personal library, `ROS_E6S147-40MT5_PCB`):**
+  - Signal pins at x = ±1.00 mm: drill 0.60 mm, pad 1.00 mm.
+  - Outer contact pins at (±2.70, ±1.44) mm: drill 0.90 mm, pad 1.40 mm.
+  - Panel flange and fixing follow MB_879, to be added with the enclosure (C7) before PCB layout.
+- **Shield:** the outer contact goes straight to GND.
+- **Caveats:**
+  - Both Rosenberger datasheets are marked Preliminary.
+  - The sealed plug is rated for only 5 mating cycles, so the bench setup keeps a connector-saver lead permanently on J501.
+  - Stock was not shown on Rosenberger's site; order through their distributors.
+
+### 3. Power / wake connector: TE AS214-97PA, two battery feeds
+
+- **Connector:** shell 14, insert 14-97 (MIL-STD-1560C), 4 × #16 + 8 × #20 contacts.
+  - Pin contacts, because the harness side carries power and so gets the sockets.
+  - Keyway A (yellow), which is unique to the gateway (ARCHITECTURE.md §7.1).
+  - Harness plug: AS614-97SA.
+- **Contacts:**
+
+| Contact | Size | Net | Use |
+|---|---|---|---|
+| C | #16 | VBAT_IN | Battery feed A (own fuse in the harness) |
+| M | #16 | GND | Return A |
+| G | #16 | VBAT2_IN | Battery feed B (separate fuse and wire) |
+| L | #16 | GND | Return B |
+| A | #20 | WAKE_IN | Hardwired wake: ignition, or a zone controller output |
+| B, D, E, F, H, J, K | #20 | spare | Filler plugs |
+
+- **Why these contacts:**
+  - #16 contacts (20 A) give 10× margin on the gateway's ~2 A worst case and take 16–18 AWG wire, which keeps the cold-crank drop small.
+  - Each feed and each return can carry the full load alone. They are independent redundant paths, not contacts shared for current, so ADR-018's "no paralleled contacts" rule still holds.
+- **Dual-feed front end (Power page):** each feed has its own fuse, TVS and 100 nF (feed A: F1/D1/C1; feed B: F2/D8/C35). Each then has its own ideal diode:
+  - **LM74700-Q1 + IPD50N10S3L-16:** feed A uses U6/Q4, feed B uses U7/Q5. Both outputs join at VIN_RP.
+  - **D2 removed:** the ideal diodes replace the NRVBS260T3G Schottky and still block a reverse-connected battery.
+  - **Lower drop:** about 0.03 V instead of about 0.45 V, which gives more cold-crank margin.
+  - **Low standby drain:** EN comes from V_PREREG. The controllers run only while the TLF35584 pre-regulator is up. In standby the FET body diodes carry the few-hundred-µA standby current, so the controllers add no quiescent drain.
+  - **Feed monitors:** one per feed, after its fuse. VBAT_ADC (AN0, now on VBAT_F) and VBAT2_ADC (AN4) use 100 k / 10 k + 10 nF.
+  - **Why 100 k / 10 k:** the dividers have to be stiff enough that leakage back through the off FET of a dead feed cannot look like a live feed. A Schottky OR would leak milliamps at 125 °C, so a dead feed could not be detected.
+- **WAKE_IN (Connectors page):** 100 nF/100 V at the pin → 10 kΩ pulse-proof 1206 (CRCW120610K0FKEAHP) → PTVS26VS1UR clamp (26 V standoff, above a 24 V jump start).
+  - It then joins the CAN INH lines through BAV70-Q (both anodes) into WAKE_OR, which drives TLF35584 WAK.
+  - A 100 k / 10 k divider reports it on AN5 and holds an unconnected input low.
+  - It lets the gateway be woken by a wire before any other module exists.
+
+### Consequences
+
+- **Schematic:** all six pages drawn. 422 parts; every spec pin matches the netlist; no single-pin nets; ERC shows only the two known grid warnings from the CMC symbol.
+- **Firmware:**
+  - Read FAULT and the bank-rail ADCs, and set a fault code when a bank trips.
+  - Compare VBAT_ADC with VBAT2_ADC and report a lost feed. If the harness has only one feed fitted, configure the gateway for single-feed operation.
+  - Read WAKE_IN_MON as the ignition/wake state.
+- **Harness:**
+  - Two fused feeds, from different fuses or sources.
+  - Two ground returns, to different chassis points.
+  - One wake wire.
+- **Open:**
+  - IPD50N10S3L-16 SOA check, now for three FETs.
+  - Rosenberger availability and the final pin layout (RN_143-01).
+  - C6: whether keyway A changes the AS footprint.

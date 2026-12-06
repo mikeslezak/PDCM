@@ -21,7 +21,15 @@
     - No parts on hand.
   - **The PDCM becomes a zone controller (ADR-025):** one design built 3 times (cab master/gatekeeper, front, rear; roof later). Each has ~24 outputs, an H-bridge, ~16 inputs, 2 CAN ports + Ethernet, and an AURIX TC397XX (ADR-027). Universal inputs (ADR-026). All zones mount in the cab. The output mix is drafted (platform E9).
 
-## IN PROGRESS (2026-12-05): gateway schematic in EasyEDA
+## Last session (2026-12-06): gateway schematic finished
+- Owner answers ("overkill and over engineer everything") → **ADR-028**:
+  - Kept the TPS25200-Q1 bank switch, now with FAULT and rail monitors.
+  - Rosenberger H-MTD (E6S147-40MT5-A, sealed, 125 °C) over MATEnet (MATEnet is 105 °C).
+  - AS214-97PA keyway A power/wake connector with two battery feeds (LM74700-Q1 ideal diodes replace the D2 Schottky) and a hardwired WAKE_IN.
+- **All six pages are drawn and verified:** 422 parts; every spec pin matches the netlist; no single-pin nets; ERC shows only the 2 CMC grid warnings.
+- **Next: PCB layout (PCB1 is empty).**
+
+## Gateway schematic in EasyEDA (built 2026-12-05/06)
 - **EasyEDA project "Silverado Gateway Rev A"** (owner's Personal workspace). Pages: Power, MCU, CAN-A, CAN-B, Ethernet, Connectors. PCB1 is empty.
   - Created 2026-12-04 20:16 by the previous session as an empty skeleton. The PC restart lost nothing.
 - **Power page (A2) DONE:** 99 parts, built by script from silverado-platform `hardware/gateway/power_page_spec.js` with `hardware/gateway/easyeda_builder.js`. Every pin was checked against the spec through the netlist: 0 mismatches, no duplicates. ERC: only the 8 nets that end on the MCU page (TLF_SDI/SDO/SCL, PORST_N, ESR1_N, TLF_ERR, VGATE1P, TLF_SS1_MCU).
@@ -32,15 +40,27 @@
   - GREFCLK = PHY CLKOUT switched to 125 MHz by firmware (reg 0x453); the default is 25 MHz.
   - Straps: RGMII TX+RX delay in the PHY, master, managed mode, address 0. ETH_RST_N 2.2 k pull-down.
   - New PHY rails from V_COM (TLF35584 QCO, otherwise idle): TPS628501-Q1 → 1.05 V core, and a second TLS205 → PHY analog 3.3 V. This keeps the main TLS205 at ~0.3 W instead of ~0.6 W at 125 °C ambient.
-- **CAN-A / CAN-B pages DONE (2026-12-05):** 64 parts each, from `hardware/gateway/can_page_spec.js` (one generator, `__canBankSpec(bank, base)`). 0 netlist mismatches. Notes in platform `specs/gateway.md` §6.3.
+- **CAN-A / CAN-B pages DONE (2026-12-05; FAULT + rail monitor added 2026-12-06 → 68 parts each):** originally 64 parts each, from `hardware/gateway/can_page_spec.js` (one generator, `__canBankSpec(bank, base)`). 0 netlist mismatches. Notes in platform `specs/gateway.md` §6.3.
   - Per channel: TCAN1463DMTRQ1 (VSUP = VIN_F, VCC = bank 5 V, VIO = V_UC); WAKE and INH_MASK to GND; INH → 100 k + BAV70-Q OR → WAKE_OR; PESD2CANFD24VT-QR; switched split termination.
   - **ADR-017 corrected:** TLX9185A is a phototransistor coupler. New switch: 2 × 57.6 Ω → 2N7002BKS common-source pair (the source is the split node, 4.7 nF to GND), gates driven by a VOMDA1271 photovoltaic driver; LED from 5V_CAN via 470 Ω, switched by 2N7002KQBZ from TERM (10 k pull-down = unterminated by default).
-  - **Bank switch drawn as TPS25200-Q1 eFuse** (R_ILIM 200 k = 420–554 mA, EN 10 k pull-down). Pending owner OK.
-- **Next: Connectors page.** Blocked on the owner's choice of power and Ethernet connectors. It carries 8 × AS208-35 CAN ports (CANAn_H/L, CANBn_H/L), ETH_MDI_P/N and VBAT_IN. After it: PCB.
+  - **Bank switch: TPS25200-Q1 eFuse** (R_ILIM 200 k = 420–554 mA, EN 10 k pull-down). Owner kept it 2026-12-06. FAULT → P02.0/P02.1, rail ÷ 2 → AN6/AN7.
+- **Connectors page DONE (2026-12-06):** 17 parts, from `hardware/gateway/connectors_page_spec.js`; pinout in platform `specs/gateway.md` §6.4.
+  - J500 TE AS214-97PA (C VBAT_IN, M GND, G VBAT2_IN, L GND, A WAKE_IN, 7 spare).
+  - J501 Rosenberger H-MTD E6S147-40MT5-A (1/2 ETH_MDI_P/N, 3–6 shield → GND).
+  - J510–J513 / J520–J523 AS208-35PN (1 H, 2 L, 3 GND).
+  - WAKE_IN: 100 nF, 10 k pulse-proof, PTVS26VS1UR, BAV70-Q → WAKE_OR; monitor on AN5.
+  - New personal-library devices `TE AS214-97PA` and `ROS E6S147-40MT5-A` (footprints from MIL-STD-1560C 14-97 and the Rosenberger datasheet; confirm them against the makers' drawings before fab).
+- **Power page updated 2026-12-06:** 111 parts.
+  - Feed B: F2/D8/C35.
+  - U6/U7 LM74700-Q1 + Q4/Q5 IPD50N10S3L-16 (C3279057) replace D2; EN = V_PREREG.
+  - R7 now monitors VBAT_F (AN0); R28/R29/C39 → VBAT2_ADC (AN4).
+- **Builder fix:** the T/B and L/R shorthand now applies to 2-pin parts only (contacts named B/L had left J500 unwired; caught in the log and rebuilt). Personal-library parts are built with `window.__dev['PL:<name>']` keys.
+- **Next: PCB layout.**
 - **Datasheet access:**
   - TI parts: `https://www.ti.com/document-viewer/<PART>/datasheet`. It's HTML; click the TOC links and read `.content-area`.
   - Others: `https://pdf.elecfans.com/<MFR>/<PART>.html` + pdf.js, or the LCSC datasheet PDF in Chrome (screenshot it).
   - LCSC stock/price: `fetch('https://wmsc.lcsc.com/ftps/wm/product/detail?productCode=Cxxxx')` from an lcsc.com tab.
+  - Rosenberger: `https://products.rosenberger.com/_ocassets/db/<part with -Y>.pdf` (for example E6S14A-40MT5-Y.pdf) opens in Chrome's viewer. The product pages say which housing (single/quad), which coding and which backend.
 - **Spec corrections (written into silverado-platform `specs/gateway.md` §2a/§2b on 2026-12-05):**
   - TLF11251EP is a **half bridge**, not a buck (datasheet Rev 1.02 p.21-22). The TC397 EVRC must stay **on** in SMPS mode: VGATE1P → PWM, VGATE1N → LSCON (6.2 k pull-down). VS = V_PREREG (5.8 V; range 3.5–7 V), VCC = V_UC. Table 10: C_VS 10 µF, C_VDD 22 µF, L 3.3 µH.
   - Front end re-sized for the gateway load (~8–10 W worst case, ~1.8 A at a 4.5 V crank): R_SNS 33 → **20 mΩ** (2.5 A limit; Rev B's 33 mΩ = 1.5 A implies a 50 mV threshold), fuse 2 → **4 A** (0885004.DR). Still to check against the IPD50N10S3L-16 SOA curve (~34 W for ~28 ms on a short).
@@ -50,6 +70,7 @@
   - The EasyEDA symbol for TLF35584QVVS1 (C540204) names pins differently from the kit: 22 = MPS (kit TM), 37/38 = FB1/2 (FB4/5), 39 = N.C. (AG4 → GND per kit). Wired by pin number, as in the kit.
 
 ## RESUME HERE
+0. **Gateway PCB layout** in EasyEDA "Silverado Gateway Rev A" (PCB1 empty). The schematic is complete and verified (2026-12-06). Before fab: run the checks in TODO.md (IPD50N10S3L-16 SOA, footprints vs the makers' drawings, Rosenberger availability).
 1. **MCU decided: Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027). TC4x was rejected for heat, stock and NDA.
    - No eval kit (owner): the gateway board is the first hardware. Its spec draft is silverado-platform `specs/gateway.md`.
    - The owner still needs a DAP miniWiggler (~CAD $126) to program it.

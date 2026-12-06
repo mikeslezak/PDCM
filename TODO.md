@@ -1,24 +1,27 @@
 # TODO — PDCM Project
 
-## Current Phase: Phase 4 — Zone Controller (ADR-025), MCU AURIX TC397XX (ADR-027). Next: eval-kit bring-up and the gateway spec
+## Current Phase: Phase 4 — Zone Controller (ADR-025), MCU AURIX TC397XX (ADR-027). Gateway schematic done (ADR-028); next: gateway PCB
 
 ---
 
 ### Phase 4 — Zone Controller + Gateway (CURRENT — ADR-025, silverado-platform ARCHITECTURE.md)
 - [x] AURIX part check (E8) done. TC4x is rejected for heat, stock and NDA. **MCU = Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027).
-- [ ] **RESUME HERE:** No eval kit (owner, 2026-12-04): the gateway board is the first hardware. Spec draft: silverado-platform `specs/gateway.md`, with 4 open questions. OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
+- [ ] **RESUME HERE:** gateway PCB layout in EasyEDA (schematic complete 2026-12-06). No eval kit: the gateway board is the first hardware (spec: silverado-platform `specs/gateway.md`). OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
 - [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.
-  - [x] EasyEDA "Silverado Gateway Rev A", drawn by script from silverado-platform `hardware/gateway/*_page_spec.js` (2026-12-05). Every page is netlist-verified with 0 mismatches:
-    - Power (99 parts), MCU (TC397 + 86), Ethernet (DP83TG720S-Q1 + 70).
-    - CAN-A / CAN-B: 4 × TCAN1463-Q1 each, 64 parts per page.
-  - [ ] OWNER: OK the CAN bank switch (drawn as TPS25200-Q1 eFuse, instead of BTS7040 at 5 V).
-  - [ ] OWNER: pick the gateway power and Ethernet connectors (H-MTD vs MATEnet), then draw the Connectors page (8 × AS208-35 CAN ports + ETH_MDI_P/N + VBAT_IN).
+  - [x] EasyEDA "Silverado Gateway Rev A", drawn by script from silverado-platform `hardware/gateway/*_page_spec.js`. **All six pages done (2026-12-06), 422 parts, every spec pin netlist-verified, ERC clean except the 2 known CMC grid warnings:**
+    - Power (111 parts, dual battery feed), MCU (TC397 + 86), Ethernet (DP83TG720S-Q1 + 70).
+    - CAN-A / CAN-B: 4 × TCAN1463-Q1 each, 68 parts per page.
+    - Connectors (17): J500 AS214-97PA power/wake, J501 H-MTD, 8 × AS208-35PN CAN ports, WAKE_IN circuit.
+  - [x] OWNER (2026-12-06, "overkill everything"): kept the TPS25200-Q1 bank switch; H-MTD over MATEnet; over-engineered power connector → ADR-028 (FAULT + rail monitors, dual feed with LM74700-Q1 ideal diodes, WAKE_IN).
   - [ ] Checks:
-    - IPD50N10S3L-16 SOA (~34 W, ~28 ms).
+    - IPD50N10S3L-16 SOA (~34 W, ~28 ms); also confirm the LCSC number (C536780 is gone; C3279057 used for Q4/Q5).
     - PCF85263A VBAT/TS handling.
     - FTSH-105 pad numbering.
     - TLF35584 DEVCTRL defaults (QCO/VREF enables).
-  - [ ] PCB layout (after Connectors).
+    - Footprints vs maker drawings before fab: AS214-97 insert drawing (+ keyway A, C6), Rosenberger RN_143-01 / MB_879 for J501.
+    - Rosenberger E6S147-40MT5-A availability (datasheet preliminary); fallback E6S14A-40MT5-A (105 °C, same pins).
+  - [ ] OWNER: harness parts for the bench: AS614-97SA plug (keyway A), AS608-35SN plugs, an H-MTD connector-saver lead (coding A), #16/#20/#22D socket contacts.
+  - [ ] PCB layout (next).
   - [x] ADR-017 part correction: TLX9185A is a phototransistor coupler. Replaced by VOMDA1271 + 2N7002BKS (DECISIONS.md).
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
