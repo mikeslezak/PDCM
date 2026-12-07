@@ -1664,3 +1664,52 @@ Against ~16 per board (ADR-026), the cab zone is short.
 - Gateway Rev A is **not finished** until this is in. Its layout is re-opened for the Ethernet section and re-routed with our router.
 
 **Platform principle (owner):** design every module and harness for the final truck, so wire is run once. Connectors are sized to the **end-state** circuit list (ADR-035 sizing applies to that list).
+
+## ADR-040: All Modules Mount in the Cab; the Transfer Case Gets Its Own Control Module (TCCM)
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "The ECM and all modules including PBM-PT and PBM-AUX will be mounted in the cab anyways to keep the engine bay as clean as possible so if there is a better way, like GM's way or a better way in general we will do that."
+**Supersedes**: the PBM-PT hosting in ADR-038 (its safety rules carry over), and the "engine bay" location of PBM-PT in ADR-031 and `powertrain-power.md`.
+
+### 1. Every electronic module mounts in the cab (owner)
+
+- **In the cab:** the E78 ECM, PBM-PT, PBM-AUX, gateway, zone controllers, Key Node, door-module controllers and TCCM.
+- **Under the hood:** only sensors, actuators and wiring.
+- **Consequences:**
+  - **Heavy feeds** (PBM-PT, PBM-AUX) are fused at the battery in a sealed battery-side fuse block. They enter the cab through sealed firewall pass-throughs.
+  - **The ECM harness** reaches the cab through a sealed firewall bulkhead. The harness plan (bridge.md cut points, harness tables) is updated for an in-cab ECM.
+  - **Benefit:** a cooler, drier place for every module.
+
+### 2. A dedicated transfer-case control module (TCCM), GM's partition
+
+With every module in the cab, putting the drive on PBM-PT no longer shortened the heavy current path. It only split one actuator's control across two modules.
+
+**The TCCM owns the 4WD system end to end:**
+- the transfer-case motor H-bridge (≥30 A for 5 s, 60 A peak; gate driver + MOSFETs + current sense, TCC §5);
+- the encoder interface (8 V supply) and the position loop;
+- the front-axle actuator;
+- the front and rear driveshaft speed sensors;
+- the NQH provisions (lock solenoid, rotary sensor);
+- the OBS 4WD buttons and lamps (as GM's TCCM reads its own switch);
+- the ECM X1:4 (4LO) and X1:5 lines.
+
+**Power and links:**
+- Its own fused 30 A feed from the cab power distribution.
+- CAN FD on Chassis/Safety: it receives GM speed, gear and range from the gateway, publishes its state, and accepts signed requests.
+- A **hardwired TC_EN from the cab zone** (gatekeeper), so the truck cannot shift unless it is authorized and running. A bus fault cannot move it.
+- Button backlight and status colours go through the cab zone's OSP LED boards (ADR-036), driven by TCCM state over CAN.
+- **MCU:** a smaller automotive MCU per the platform rule (smaller AURIX or S32K3).
+
+**Why this is better:**
+- One controller owns the actuator; no control loop runs across modules.
+- The heavy current sits on a purpose-built board.
+- The shared zone design and PBM-PT stay as designed: PBM-PT engine loads only (ADR-031 rationale); zones within their 15 A / 20 A rules (ADR-018/019).
+- A later NQH swap touches only this module.
+- It is the custom TCCM the owner wanted from the start ("if we can build one... towards the goal of having a full custom control system").
+
+**Cost:** one more small module. It joins the drivetrain build list after PBM-PT.
+
+**Consequences:**
+- `transfer-case-controller.md` becomes the TCCM spec.
+- The cab-zone requirements lose the transfer-case and axle rows (the 4WD buttons and lamps move to the TCCM).
+- The MODULES.md TCU row becomes the TCCM.

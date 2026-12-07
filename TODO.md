@@ -9,8 +9,11 @@
 - [ ] **RESUME HERE: design the other drivetrain-critical modules.** The owner orders everything at once (2026-12-06), so gateway fab outputs wait for the combined order. Order (platform ARCHITECTURE A7):
   1. cab zone controller;
   2. PBM-PT;
-  3. pedal sensor;
-  4. cluster.
+  3. TCCM, the dedicated transfer-case controller (ADR-040);
+  4. pedal sensor;
+  5. cluster.
+  - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
+  - Gateway: add the automotive Ethernet switch (ADR-039) before the combined order.
   - Gateway Rev A layout is done and saved (8 layers, DRC 0 / ratlines 0, silkscreen clean; ADR-034/035). Spec: silverado-platform `specs/gateway.md`.
   - OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
 - [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.
