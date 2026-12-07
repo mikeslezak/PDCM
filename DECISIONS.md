@@ -1438,3 +1438,27 @@ Against ~16 per board (ADR-026), the cab zone is short.
 **Consequences.**
 - The zone-controller spec (inputs, connector pin count, MCU pin allocation) is sized for 32 inputs.
 - The DDM/PDM door modules move up the build order before the door features (auto-lock, passive entry).
+
+---
+
+## ADR-033: Gauge Cluster Built From Scratch on Automotive-Temperature-Grade Parts
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "Ya we need to build the cluster from scratch, overkill over engineered with temputure grade parts.")
+
+**Context.**
+- The swap removes the 1998 engine computer, which drove the OBS cluster's tach, speedo, temperature and fuel gauges. So a new cluster is on the drivetrain-critical build list (ARCHITECTURE A7, item 6).
+- The existing IPC-Silverado design (Jetson Orin Nano renderer + Teensy 4.1 front-end, 17.3" consumer panel) breaks the no-Teensy, vehicle-grade rule.
+
+**Decision.** The Gauge Cluster Module (GCM) is designed from scratch, overkill, with automotive-temperature-grade parts throughout.
+- **Grade:** AEC-Q100/Q200 parts and an automotive-grade display. Rated for the cab with dash sun-load margin: operating at least −40…+85 °C, storage higher. It meets the platform's power rules (cold crank, load dump, reverse battery; ADR-014).
+- **Instant-on:** warning lights and speed show within about a second of wake, with no dependence on a slow-booting OS.
+- **Data:** comes from the gateway (GM-bus speed, rpm, temperatures, oil pressure, gear, MIL) and the zones (fuel sender, 4WD state, lamps) over CAN FD. No direct sensor wiring.
+- **Kept from IPC-Silverado:** the scanned faceplate artwork, needle sprites, geometry (coords.json, scale lock) and telltale map. Everything else is new.
+- **Architecture direction** (for the cluster spec to settle):
+  - First choice: an automotive cluster-class MCU with its own 2D graphics engine (Infineon TRAVEO T2G Cluster or Renesas RH850/D1x class) renders the faceplate and needles directly. It is deterministic and instant-on.
+  - An automotive application SoC is added only if that MCU cannot render the scanned faceplate at full quality. The MCU then stays the safety and fallback path.
+  - External memory (DDR/HyperRAM) is a failure point; it is called out and justified where used.
+- **Display:** an automotive TFT sized to the OBS bezel opening (about 349 × 137 mm, 2.56:1). Wide temperature, sunlight-readable, optically bonded, auto-dimming. Candidates (automotive bar panels) are to be researched.
+
+**Consequences.** The IPC-Silverado Jetson/Teensy plan is superseded; its artwork assets are reused. MODULES.md and ARCHITECTURE E6 are updated. A cluster spec (`specs/cluster.md` in silverado-platform) comes next, in parallel with the gateway.
