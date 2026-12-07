@@ -4,7 +4,7 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-07, evening): zone controller in EasyEDA, 8 of 14 pages built and verified
+## Latest (2026-12-07, evening): zone controller in EasyEDA, 9 of 14 pages built and verified (LED ports added, 748 parts)
 
 - **EasyEDA:**
   - The owner logged the editor tab back in, which reloaded it. After any reload, re-run `top.__eda = eda;` from Advanced > Run Script, then reload the builder and specs (hidden file input from `PDCM/.upload/`; see `easyeda-quirks.md`).
@@ -20,7 +20,7 @@
   - zone-spec lines that had gone stale (Ethernet RMII, sensor supplies, wetting, the page table).
 - **New spec files (silverado-platform `hardware/zone/`):** `gen/gen_comms.py` → `comms_pages_spec.js`. `gen_lowside.py` is fixed. `power_page_spec.js` has C40 at y = 80.
 - **Next (TODO Phase 4, cab zone block):**
-  1. LED ports page (TCAN1462DRBRQ1 ×6).
+  1. ~~LED ports page~~ done (TCAN1462V ×6, CMC footprints not fitted).
   2. Load power page (bank TVS vs reverse battery: check before picking).
   3. Universal-input review, then Inputs ×2 and Input control and wake, which carries the '595 chain: DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB.
   4. Connectors (TE AS + H-MTD).
