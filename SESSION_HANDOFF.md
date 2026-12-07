@@ -4,7 +4,23 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-06, late night): decisions for the remaining modules; cab zone spec started
+## Latest (2026-12-07, morning): LED and switch questions; GM repair pages saved
+
+- **OSIRE re-checked against ISELED, Melexis MeLiBu and AS1163: it stays the pick** (ADR-036 amendment).
+  - No smart LED with the driver inside is rated above 110 °C.
+  - The proposal for sun-exposed spots is AS1163 + 125 °C LEDs on the same OSP bus.
+- **Backlight method** (ADR-036 amendment):
+  - factory controls that are kept get a flex carrier that puts each LED where the bulb's glass sat. A factory socket has only 2 contacts, so the flex chains that control's LEDs to one connector;
+  - boards we design put the LEDs on the button side, with no holes.
+- **88Q5192 documents are NDA-only** (ADR-043 note; `specs/gateway-ethernet-switch-research.md`).
+  - Route: an NDA through a franchised distributor, then a MyCases ticket for MyICP access.
+  - Only the package outline and footprint are public.
+  - Owner decides: pursue the NDA, or switch to 3 × SJA1105S.
+- **GM SI batch 3 saved locally (git-ignored):** 612 repair and removal documents and 691 images (IP/cluster, lighting, HVAC, trim, doors, switches, transfer case, column, seats, body, brakes). Access ends 2026-12-09.
+- **Pending owner answers:** E3731i 110 °C exception; 88Q5192 NDA or SJA1105S.
+- **Next:** write `specs/zone-controller.md` (cab role first).
+
+## Earlier (2026-12-06, late night): decisions for the remaining modules; cab zone spec started
 
 - **Decisions this stretch (all in DECISIONS.md, pushed):**
   - ADR-036: cab lighting with OSIRE E3731i / OSP, about 6 cab-zone ports.
