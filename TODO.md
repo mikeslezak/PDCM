@@ -102,6 +102,7 @@
   - **Adopted (ADR-045):** the Key Node becomes the overhead **Security and Access Node (SAN)**: BLE phone-as-key, UHF two-way fob receiver, wake-on-sound mic, accelerometer, 60 GHz in-cabin radar, optional light/rain sensor. The owner may build it early.
   - Provisions now: siren output, security inputs, overhead harness run.
 - [ ] OWNER: look for a two-way remote you like, or approve our own fob (plan §3).
+- [ ] Docs cleanup (the agent's conflict list, cab requirements §6): MODULES.md registry gains the gateway, zones, SAN, PBM-PT/AUX, TCCM, DDM/PDM, TCU_C (CAN ranges per ARCH D5). Stale Rev B lines in PDCM CLAUDE.md. Superseded loads in ARCH §6 / bridge.md.
 
 ### Phase 1 — Project Setup ✅
 - [x] Repository setup with platform submodule
