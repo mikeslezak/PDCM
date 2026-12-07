@@ -37,7 +37,16 @@
   5. cluster.
 
   Plus: the gateway Ethernet redesign before the combined order.
-- **In progress:** the cab zone spec. Two research agents were started (output switches + 64-input front end; OSIRE/OSP port hardware). If their reports aren't recorded in `specs/`, rerun them. The briefs are the "Block 1/2" and OSP questions in this session.
+- **In progress:** the cab zone spec. Both research reports are in silverado-platform `specs/`:
+  - `osp-led-ports-research.md`: TCAN1462-Q1 per port, 6-way port, power budget.
+  - `zone-io-silicon-research.md`:
+    - PROFET+2 Grade 1: BTS70020-1ESP / BTS7008-2EPA / BTS7040-2EPA (+ TPS2HB35-Q1 below 1 A).
+    - BSP75N is obsolete → BTF3080EJ / BSP75NQ-13; heavy low-side BTS3011TE + INA186-Q1.
+    - Discrete 64 inputs with ADS7038-Q1 + TLV7044-Q1.
+  - **Next:** write `specs/zone-controller.md` (cab role first) from the requirements plus these. Board size and layers follow from about 40 + 30 cm² of I/O.
+- **Pending owner answers:**
+  - OSIRE E3731i 110 °C exception (ADR-036);
+  - Infineon 88Q5192 documents (owner tries myInfineon on 2026-12-07; fallback 3 × SJA1105S).
 - **Owner actions:**
   - get the Infineon 88Q5192 documents (myInfineon) into `PDCM/hardware/datasheets/88Q5192/`;
   - look for a two-way remote, or approve our own fob;
