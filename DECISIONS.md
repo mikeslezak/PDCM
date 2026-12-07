@@ -668,7 +668,7 @@ DRV8876 H-bridge (→ DRV8876-Q1) is unchanged.
 | J4 | **AS222-21** (shell 22) | 21 × #16 | FUELPUMP, WIPER, HORN (1 × #16 each), 14 medium outputs, TC_MOTOR_A/B — 19 used, 2 spare |
 | J5 | AS218-32 (shell 18) | 32 × #20 | Low tier, 24 outputs ≤3.5 A — 24 used, 8 spare |
 | J6 | AS214-35 (shell 14) | 37 × #22D | 15 SWIN_*, SENS_5V / TC_POS_SIG / sensor GND, BTN_LED_P/N, KEY_WAKE_N, FAN1/FAN2/BLOWER_CMD, 4 switch-return GNDs — 28 used, 9 spare |
-| J7 | AS208-35 (shell 08) | 6 × #22D | CAN IN: CAN0_H, CAN0_L, CAN GND/shield + 3 spare |
+| J7 | AS208-35 (shell 08) | 6 × #22D | CAN IN: CAN0_H, CAN0_L, CAN GND/shield + 3 spare (**now AS208-98, 3 × #20: ADR-035**) |
 | J8 | AS208-35 (shell 08) | 6 × #22D | CAN OUT — identical to J7, same keyway (daisy chain pass-through) |
 
 - **Gender:** J4/J5/J6 **socket** (PDCM is the energized side — outputs, SENS_5V, LED drive); J7/J8 **pin**, so every CAN daisy-chain cable is identical (socket plugs both ends). CRANK_EN is a low-tier output on J5 contact F.
@@ -1249,7 +1249,7 @@ The owner settled the three open gateway questions in one message:
   - The sealed plug is rated for only 5 mating cycles, so the bench setup keeps a connector-saver lead permanently on J501.
   - Stock was not shown on Rosenberger's site; order through their distributors.
 
-### 3. Power / wake connector: TE AS214-97PA, two battery feeds
+### 3. Power / wake connector: TE AS214-97PA, two battery feeds (connector replaced by AS210-98PA, 6 × #20: ADR-035)
 
 - **Connector:** shell 14, insert 14-97 (MIL-STD-1560C), 4 × #16 + 8 × #20 contacts.
   - Pin contacts, because the harness side carries power and so gets the sockets.
@@ -1501,3 +1501,51 @@ Against ~16 per board (ADR-026), the cab zone is short.
   - tune with serpentines only if bring-up shows a margin problem.
 - The router is reusable for the zone controllers.
 - Still to do: silkscreen pass, fab outputs (Gerber, BOM, pick-and-place), the case.
+
+## ADR-035: Connectors Sized to Their Circuits: 3-Way CAN Ports, 6-Way Gateway Power
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "I'm certain there are two terminal connectors for the CAN network connections. Most of the connectors you've used look like way too many conductor paths", then chose the two options below)
+**Supersedes**: the CAN IN/OUT part in ADR-018 (AS208-35) and the J500 part in ADR-028 §3 (AS214-97PA)
+
+**Context.**
+- The universal CAN port was an AS208-35 (shell 8, 6 × #22D) carrying only CAN_H, CAN_L and a ground reference: 3 of 6 contacts unused. It was carried over from Rev B without being sized to what CAN needs.
+- The gateway power/wake connector J500 was an AS214-97 (shell 14, 12 contacts) carrying 5 circuits.
+
+**What TE's AS family offers.**
+- Shell 8 inserts: 08-35 (6 × #22D) and 08-98 (3 × #20).
+- The only 2-contact AS insert is 10-02, in the larger shell 10.
+- The mini AS lines (ASU, ASL, ASX) start at 3 contacts.
+- True 2-way sealed parts (Deutsch DT/DTM) are the plastic family that ADR-018 replaced.
+
+**Decision.**
+- **Universal CAN port (every module): TE AS208-98PN.**
+  - Shell 8, insert 8-98, 3 × #20 pin contacts, keyway N. Harness plug AS608-98SN.
+  - A = CAN_H, B = CAN_L, C = CAN GND (signal reference).
+  - Same shell and panel cut-out as the AS208-35. The #20 contacts (7.5 A, 20–24 AWG) are sturdier than #22D.
+  - A cable shield, if fitted, still ends 360° in the backshell.
+- **Gateway power/wake J500: TE AS210-98PA.**
+  - Shell 10, insert 10-98, 6 × #20 pin contacts, keyway A (yellow). Harness plug AS610-98SA.
+  - Contacts:
+    - A = VBAT_IN (feed A), B = GND (return A);
+    - E = VBAT2_IN (feed B), D = GND (return B);
+    - F (centre) = WAKE_IN;
+    - C = spare.
+  - Each #20 contact carries the ~2 A worst-case gateway load alone with 3.75× margin (it was 10× with #16). The feeds and returns stay independent paths (ADR-018 "no paralleled contacts" rule kept).
+- **Footprints** (personal library: `TE_AS208-98PN_PCB`, `TE_AS210-98PA_PCB`):
+  - MIL-STD-1560C 8-98 / 10-98 pin-face coordinates.
+  - TE dwg 603592: #20 tails 0.72 max → 1.0 mm drill / 2.0 mm pad.
+  - Shell 8: ØG 11.10 / ØH 14.50. Shell 10: ØG 14.27 / ØH 17.40.
+  - Symbols and devices `TE AS208-98PN` and `TE AS210-98PA`.
+
+**Board (Gateway Rev A, same day).**
+- The nine connectors were replaced in the schematic, netlist-verified, and pushed to PCB1 at their old positions.
+- 21 nets were re-routed by our router (3 passes, 3.8 s): the 16 CAN lines, VBAT_IN, VBAT2_IN, WAKE_IN, plus 2 nets whose tracks crossed the new pads.
+- One GND stitching via that sat on J500's centre contact was removed.
+- EasyEDA DRC 0 errors, 0 ratlines.
+
+**Consequences.**
+- **Confirm before ordering:** the PCB box-mount part numbers AS208-98PN and AS210-98PA come from TE's AS ordering code. Drawing 603592 covers AS2 shells 8–24, and the 8-98 insert is listed for AS608-98PN / AS108-98PN. Confirm the box-mount parts and stock with TE or a distributor.
+- **Tooling:** CAN and gateway power now use only #20 contacts: crimp M22520/2-01 with positioner M22520/2-10, insert/extract M81969/14-10.
+- **CAN harness:** 3-wire (twisted pair + reference), or 2-wire with C plugged.
+- **Still open:** C6 (whether keyway A rotates the insert on the footprint) applies to J500 as before.

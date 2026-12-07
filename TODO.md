@@ -11,16 +11,16 @@
   - [x] EasyEDA "Silverado Gateway Rev A", drawn by script from silverado-platform `hardware/gateway/*_page_spec.js`. **All six pages done (2026-12-06), 422 parts, every spec pin netlist-verified, ERC clean except the 2 known CMC grid warnings:**
     - Power (111 parts, dual battery feed), MCU (TC397 + 86), Ethernet (DP83TG720S-Q1 + 70).
     - CAN-A / CAN-B: 4 × TCAN1463-Q1 each, 68 parts per page.
-    - Connectors (17): J500 AS214-97PA power/wake, J501 H-MTD, 8 × AS208-35PN CAN ports, WAKE_IN circuit.
+    - Connectors (17): J500 power/wake, J501 H-MTD, 8 CAN ports, WAKE_IN circuit. **Resized 2026-12-06 (ADR-035):** J500 → AS210-98PA (6 × #20), CAN ports → AS208-98PN (3 × #20); board re-routed, DRC 0.
   - [x] OWNER (2026-12-06, "overkill everything"): kept the TPS25200-Q1 bank switch; H-MTD over MATEnet; over-engineered power connector → ADR-028 (FAULT + rail monitors, dual feed with LM74700-Q1 ideal diodes, WAKE_IN).
   - [ ] Checks:
     - IPD50N10S3L-16 SOA (~34 W, ~28 ms); also confirm the LCSC number (C536780 is gone; C3279057 used for Q4/Q5).
     - PCF85263A VBAT/TS handling.
     - FTSH-105 pad numbering.
     - TLF35584 DEVCTRL defaults (QCO/VREF enables).
-    - Footprints vs maker drawings before fab: AS214-97 insert drawing (+ keyway A, C6), Rosenberger RN_143-01 / MB_879 for J501.
+    - Footprints vs maker drawings before fab: AS210-98 / AS208-98 insert drawings (+ keyway A on J500, C6), Rosenberger RN_143-01 / MB_879 for J501. Confirm the box-mount part numbers AS208-98PN / AS210-98PA and stock (ADR-035).
     - Rosenberger E6S147-40MT5-A availability (datasheet preliminary); fallback E6S14A-40MT5-A (105 °C, same pins).
-  - [ ] OWNER: harness parts for the bench: AS614-97SA plug (keyway A), AS608-35SN plugs, an H-MTD connector-saver lead (coding A), #16/#20/#22D socket contacts.
+  - [ ] OWNER: harness parts for the bench: AS610-98SA plug (keyway A), AS608-98SN plugs, an H-MTD connector-saver lead (coding A), #20 socket contacts (ADR-035).
   - [x] Pre-layout checks (2026-12-06):
     - Surge-stopper SOA: Q1 → IPB120N10S4-03, C_TMR → 4.7 µF.
     - 125 °C part audit: RTC → MCP7940N-E; fuses → 0452004.MRL; tact switches → TSW headers; headers → Samtec TSW. Indicator LEDs are the one documented exception.

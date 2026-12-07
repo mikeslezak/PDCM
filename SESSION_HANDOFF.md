@@ -25,6 +25,13 @@
   2. Fab outputs: confirm the JLC 8-layer impedance stack-up and the MDI pair geometry first.
   3. Case design.
 - RGMII skew is ≤ ~50 ps; accepted (ADR-034).
+- **Connectors resized (ADR-035), owner:** "two terminal connectors for the CAN network… way too many conductor paths".
+  - CAN ports: AS208-35 (6-way) → **AS208-98PN** (3 × #20): A H, B L, C GND. Platform-wide.
+  - J500: AS214-97PA (12-way) → **AS210-98PA** (6 × #20): A VBAT_IN, B GND, E VBAT2_IN, D GND, F WAKE_IN, C spare.
+  - New footprints, symbols and devices in the personal library.
+  - Schematic swapped and netlist-verified, PCB updated at the same positions.
+  - 21 nets re-routed by the router. **DRC 0, ratlines 0, saved.**
+  - Confirm the box-mount part numbers and stock before ordering.
 
 ## Last session (2026-12-06, later): powertrain swap plan from GM service information
 
