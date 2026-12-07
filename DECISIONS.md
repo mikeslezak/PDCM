@@ -1998,9 +1998,41 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - **F2 TLF35584 boost (both):** re-size R9 and check L2, D3 and Q2. Then re-size the front end (LTC4380 sense/timer, fuses) for the crank current.
 - **F3 QST overload (both):** VEVRSB is fed from V_UC while running and from QST in standby (OR or switch, checked against the TC3xx kit/UM before drawing).
 - **F4 (zone):** D2 above.
-- **F5 (zone):** the wetting PROFET moves off VIN_PROT (the surge-stopper output). It is fed from VIN_F instead (after the ideal diodes), and F1/F2 are re-sized. The banks' PROFETs already see raw battery.
+- **F5 (zone):** the wetting PROFET moves off VIN_PROT (the surge-stopper output). It is fed from **VIN_RP** instead (after the ideal diodes, ahead of the surge stopper), and F1/F2 are re-sized. The banks' PROFETs already see raw battery.
+  - *Corrected the same day:* the first draft said VIN_F. VIN_F is the π-filter output downstream of the surge stopper, so moving U8 there would have fixed nothing. The power-entry analysis caught it.
 - **R1–R18:** as listed in the audit README, with these choices:
   - R8: SS1 is buffered once through a TTL-threshold AEC-Q100 gate, plus a pull-down.
   - R9: discharge diode on the latch POR.
   - R13: Infineon's 7 V Zener on each IS line.
   - R10: RGMII RX series → 0 Ω if the PHY datasheet confirms its internal termination.
+
+**ADR-047 amendment (2026-12-07, night): power-entry redesign; owner answered P1–P4 one at a time.**
+- **Analysis:** silverado-platform `hardware/audit-2026-12-07/fix_power.md`. The current design fails on both boards:
+  - the boost trips at 0.75–0.93 A against 1.9 A (gateway) / 2.9 A (zone) needed at the 4.5 V crank point;
+  - crank current exceeds the LTC4380's 2.23 A minimum limit;
+  - Test B ride-through is 0.36 s / 0.11 s against 400 ms;
+  - the TLF35584 reaches 156–185 °C at 105 °C ambient.
+- **P1:** the TLF35584 step-down runs at **400 kHz** (FRE → GND, 22 µH, 4 × 22 µF). Spread spectrum and an AM-band EMC pre-scan are required.
+- **P2:** the zone's TLF trackers (sensor 5 V) are **capped at 2 × 50 mA**. Heavier sensors get external trackers (TPS7B4253-Q1 class) on the input pages.
+- **P3:** the surge-stopper FET's internal hard-short risk is **accepted for Rev A**, with:
+  - SQM120N10-3m8 (published 10/100 ms SOA);
+  - the board fuses as backstop;
+  - soft-termination capacitors on VIN_PROT/VIN_F;
+  - a bench hard-short test.
+- **P4:** keep the **LTC4380-2 auto-retry** (cool-down about 104–313 s).
+- **Applied, both boards:**
+  - R9 68 mΩ; L2 and L3 XAL6060-223MEC; D3 SS5P6HM3 (60 V/5 A, TO-277A); Q1 SQM120N10-3m8 (EasyEDA pin 4 = drain); R1 10k;
+  - C47 47 µF 50 V hybrid on VIN_PROT; C5/C6/C9/C30 soft termination; U2 FRE → GND; C48–C50 (+3 × 22 µF on V_PREREG); C19 2.2 µF;
+  - PHY buck/LDO moved from V_COM to 5V_CAN.
+- **Applied, gateway:** R5 15 mΩ.
+- **Applied, zone:**
+  - R5 12 mΩ; F1/F2 5 A;
+  - U8 (wetting) on **VIN_RP**, with R40 47 Ω RGND (WET_GND) and C42 to WET_GND;
+  - R34 0805; D41 DZ1 on WET_IS.
+- **Requirement:** the input pages rate the wetting rails for 35 V/400 ms and about 53 V/50 µs.
+- **Results:**
+  - crank margin to the LTC4380 limit 1.2–1.5×;
+  - Test B ≥ 0.45 s at every tolerance limit;
+  - TLF35584 at 105 °C ambient: 132–135 °C (gateway), 142–145 °C (zone);
+  - tightest remaining part: TLS205B0 +3V3 at 117–119 °C against 125 °C.
+- **Sourcing:** XAL6060-223MEC, LTC4380, TLS4120 and the 100 µF hybrid have 0 LCSC stock, so they go through JLC global sourcing.
