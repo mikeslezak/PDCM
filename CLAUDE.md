@@ -130,9 +130,26 @@ firmware/
 - **Required**: Key Node (BLE phone-as-key, CAN FD + wake line — ADR-015)
 - **Optional**: HMI (lighting/4WD commands, PIN auth backup), PDM (passenger door), TCU (transfer case feedback)
 
+## Governing principles (owner, 2026-12-06)
+Every Silverado build follows the governing principles in silverado-platform `CLAUDE.md`:
+- overkill design to the gateway standard;
+- top-of-the-line, automotive-grade parts with no downgrades;
+- wire once;
+- connectors sized to the end-state circuits;
+- all modules in the cab;
+- the same build process for every board;
+- keep improving value, function and novelty until the single combined order.
+
 ## Session Protocol
-**Start**: Read CLAUDE.md → DECISIONS.md → TODO.md → SESSION_HANDOFF.md → ask what we're working on.
-**End**: Update TODO.md, SESSION_HANDOFF.md, DECISIONS.md, CLAUDE.md if needed. Commit with meaningful message.
+**Start**:
+1. Read CLAUDE.md → DECISIONS.md → TODO.md (including the Owner ideas backlog) → SESSION_HANDOFF.md.
+2. Ask what we're working on.
+3. While working, run a **value review**: for each module in play, look for improvements, added value, functionality and novelty, and propose them.
+
+**End**:
+1. Update TODO.md (and the ideas backlog), SESSION_HANDOFF.md, DECISIONS.md, and CLAUDE.md if needed.
+2. Note what the value review found.
+3. Commit with a meaningful message.
 
 ## Current Phase
 **Phase 2 — Firmware Architecture** (complete)
