@@ -1617,3 +1617,50 @@ Against ~16 per board (ADR-026), the cab zone is short.
   - On an event it wakes the cab zone, which runs the alarm (ADR-013), and the head unit, which can record with the full array.
 - **The head unit keeps** voice control, hands-free calling and road-noise cancellation. These run only while the truck is on, when the head unit is running anyway.
 - To check: the CC2744R7-Q1 audio interface. A mic with a built-in acoustic-activity wake output can wake the Key Node if the chip has no PDM/I2S port.
+
+## ADR-038: Transfer-Case and Under-Truck Drivetrain Actuation on PBM-PT
+
+**Date**: 2026-12-06
+**Status**: Accepted. The owner proposed it: "Wouldn't it make sense to run the heavy transfer case current through the power module we are building?" Claude extended it to all under-truck drivetrain wiring, which follows the owner's rule: "if I can run wire right once, I don't want to have to pull wire loom apart again."
+
+**Decision.**
+- **The PBM hardware design gains a drivetrain-actuator section.** On the truck it is used on PBM-PT (engine bay, next to the battery and the ECM):
+  - the transfer-case **H-bridge** at ≥30 A for 5 s and 60 A peak, with gate driver, MOSFETs and current sense to TCC §5;
+  - the **encoder interface** (8 V supply, impulse/direction conditioning) and the **local position loop**;
+  - the **front-axle actuator** (feed, current-limited low-side command, engaged feedback);
+  - the **front and rear driveshaft Hall speed inputs**;
+  - the **NQH provisions** (lock solenoid low-side ≥5 A, rotary position sensor);
+  - the **ECM X1:4 (4LO) and X1:5 lines**.
+- **The cab zone keeps** the 4WD buttons, lamps and backlight, and the shift logic and interlocks (driver intent, brake, neutral gesture, speed and gear from the gateway).
+  - It commands PBM-PT with **signed CAN messages** on Chassis/Safety (ARCH B4) **plus a hardwired TC_EN line**, so a bus fault or a stray frame cannot move the transfer case.
+  - PBM-PT checks the interlocks again on its own before it moves the actuator.
+- **The heavy current never enters the cab:** battery → PBM-PT → transfer case. No zone board carries more than its PROFET tiers, so the 15 A load limit and the 20 A contact limit (ADR-018/019) hold.
+- **Harness rule:** everything mounted under the truck wires to PBM-PT; everything in the cab wires to the cab zone.
+
+**Consequences.**
+- `transfer-case-controller.md` and `powertrain-power.md` are updated: the TCC splits into the cab-zone user interface and logic, and the PBM-PT actuator.
+- The cab-zone requirements lose rows 6–7, 9–14, 23–29 and the 30 A feed. The 4WD buttons and lamps stay.
+- PBM-PT joins the Chassis/Safety segment.
+
+## ADR-039: Ethernet Works From Day One: the Gateway Gets an Automotive Ethernet Switch
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "we will need to make the ethernet work now. I don't want to have to redo any of this if I can help it at all. Especially the wiring portion."
+
+**Context.** Zones and the head unit link to the gateway by Ethernet (ARCH A5, ADR-025). Gateway Rev A has one 1000BASE-T1 port, which goes to the head unit.
+
+**Decision.**
+- **Gateway Rev A gains an automotive Ethernet switch.** The TC397's GETH connects as the CPU port. The switch has links for:
+  - the head unit;
+  - all four zones (cab, front, rear, roof);
+  - the future ADAS computer (A6);
+  - spares.
+- **Every link runs on H-MTD cable rated well beyond gigabit,** installed once. Link speeds can change later by changing boards, never wires.
+- The switch part, port count and link speeds are chosen in the gateway's Ethernet redesign. The criteria:
+  - automotive grade;
+  - public documentation;
+  - TSN/security features;
+  - stock with authorized distributors.
+- Gateway Rev A is **not finished** until this is in. Its layout is re-opened for the Ethernet section and re-routed with our router.
+
+**Platform principle (owner):** design every module and harness for the final truck, so wire is run once. Connectors are sized to the **end-state** circuit list (ADR-035 sizing applies to that list).
