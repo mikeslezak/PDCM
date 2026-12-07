@@ -111,7 +111,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-044).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-045).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)

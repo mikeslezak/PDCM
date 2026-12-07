@@ -99,7 +99,7 @@
 - [ ] **Security system + remote start** (plan: silverado-platform `specs/security-remote-start.md`):
   - Alarm/immobilizer on the cab zone; sensors: jambs, hood, tailgate/bed/toolbox (rear zone), mic, accelerometer, 60 GHz in-cabin radar (also child/pet left inside), battery tamper, battery-backed siren, GPS/cellular tracking.
   - Remote start: phone over Bluetooth (near) and cellular (anywhere, signed end to end); a two-way fob (own UHF fob, or an aftermarket system via its data port).
-  - Proposed: Key Node grows into an overhead **security and access node** (BLE, UHF fob receiver, mic, accelerometer, radar).
+  - **Adopted (ADR-045):** the Key Node becomes the overhead **Security and Access Node (SAN)**: BLE phone-as-key, UHF two-way fob receiver, wake-on-sound mic, accelerometer, 60 GHz in-cabin radar, optional light/rain sensor. The owner may build it early.
   - Provisions now: siren output, security inputs, overhead harness run.
 - [ ] OWNER: look for a two-way remote you like, or approve our own fob (plan §3).
 

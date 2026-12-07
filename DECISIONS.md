@@ -1800,3 +1800,27 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
    - Capacity needs automotive eMMC, which is typically Grade 2. The part choice is made in the gateway spec; a 105 °C part would be a new exception for the owner to approve.
    - Power-loss-safe writes (hold-up capacitance and a journaled file layout).
 3. **Parked-security accelerometer.** An automotive MEMS accelerometer with a motion/tilt wake output detects bumps, towing, jacking and wheel or catalytic-converter theft while parked. It lives on the always-on security node (ADR-037 amendment; see `specs/security-remote-start.md`). It wakes the cab zone, which runs the alarm.
+
+## ADR-045: The Key Node Becomes the Overhead Security and Access Node (SAN)
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "Adopt it." Plan: silverado-platform `specs/security-remote-start.md` §4.
+
+**Decision.** One always-on module in the overhead console, by the mirror, combines:
+- **Bluetooth phone-as-key:** TI CC2744R7-Q1 with Channel Sounding (ADR-015 carries over).
+- **Two-way fob receiver:** an automotive UHF remote-keyless-entry transceiver (NXP NCK29xx / OL2385 class), so our own two-way fob works (plan §3, route A).
+- **Wake-on-sound microphone** (AEC-Q103) for parked acoustic security (ADR-037 amendment).
+- **Accelerometer** with motion/tilt wake for shock, tow and jacking (ADR-044).
+- **60 GHz in-cabin radar** (Infineon BGT60 / TI AWRL6432 class, AEC-Q100) for intrusion and **child or pet left inside**.
+- **Optionally** the ambient-light / rain sensor feed (auto headlamps and wipers).
+
+**Rules.**
+- **The SAN senses and authenticates; the cab zone decides.** The SAN wakes the cab zone and reports events. The cab zone runs the alarm, immobilizer and remote start (ADR-013).
+- **The lowest parked current of any module.** It is the one module (with the cab zone's standby domain) that listens while the truck is parked; a parked-current budget is set in its spec (ARCH C4).
+- **One harness run** to the cab zone: CAN FD (Body), the wake line and a fused feed. The head unit's A2B mic array cable shares the overhead route but stays a separate, untrusted-domain cable.
+
+**Consequences.**
+- MODULES.md: the Key Node row becomes the SAN.
+- ADR-015's Key Node spec items become part of the SAN spec.
+- The cab zone provides the SAN wake input, CAN branch and fused feed (wire once).
+- The owner may build it early. It is not on the drivetrain build list.
