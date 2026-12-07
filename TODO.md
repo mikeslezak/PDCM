@@ -13,7 +13,10 @@
   4. pedal sensor;
   5. cluster.
   - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
-  - Gateway: add the automotive Ethernet switch (ADR-039) before the combined order.
+  - Gateway: add the automotive Ethernet switch before the combined order (ADR-039/043: Infineon 88Q5192).
+    - [ ] **OWNER:** create a myInfineon account and get the 88Q5192 datasheet, ball map, hardware design guide and user/register manual (possibly an NDA). Save them in `PDCM/hardware/datasheets/88Q5192/`. If they're refused, fall back to the NXP SJA1110A.
+    - [ ] Ethernet page redesign: switch + 2 × DP83TG720S-Q1 (cellular, ADAS) + the existing head-unit PHY behind the switch + KSZ9131 Starlink chain (magnetics, M12 X-coded).
+    - [ ] Lid connectors: about 8 H-MTD + 1 M12. PCB: re-place and re-route the Ethernet section.
   - Gateway Rev A layout is done and saved (8 layers, DRC 0 / ratlines 0, silkscreen clean; ADR-034/035). Spec: silverado-platform `specs/gateway.md`.
   - OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
 - [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.

@@ -1748,3 +1748,36 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - the Key Node's harness branch (CAN + wake line) and the cab-zone wake input are fitted from day one;
   - the cab-zone firmware carries both credential paths, selected by configuration.
 - The Key Node may be built early, alongside the drivetrain modules (owner's call later).
+
+## ADR-043: Gateway Ethernet Switch: Infineon BRIGHTLANE 88Q5192; 105 °C Exception; Sealed Starlink Port
+
+**Date**: 2026-12-06
+**Status**: Accepted. The owner chose the recommended option on all three questions. Research: silverado-platform `specs/gateway-ethernet-switch-research.md`.
+
+**Decision.**
+- **Switch: Infineon 88Q5192.**
+  - 16 ports: 4 integrated 1000/100BASE-T1 PHYs, 6 × 100BASE-T1/10BASE-T1S, 2 × 100BASE-T1/TX, 2 × RGMII, 2 × 2.5G + 2 × 10G SerDes.
+  - MACsec, a built-in security module, dual R52 in lockstep, secure boot; TSN (802.1AS-2020, Qbv, Qci and others).
+  - TFBGA-478, 0.8 mm pitch.
+- **Port plan:**
+  - TC397 GETH on RGMII-1.
+  - **4 zones** on the integrated 1000/100BASE-T1 PHYs.
+    - Zones fit the **DP83TC818S-Q1** (100BASE-T1 with MACsec, Grade 1, public datasheet). The TC397 GETH has no MACsec, so the zone's PHY provides it.
+    - It shares a footprint with the DP83TG720S/721S-Q1, so a zone can move to gigabit by changing that chip, with no wiring or gateway change.
+  - **Head unit, cellular and ADAS** each on SerDes, through a DP83TG720S-Q1. The existing head-unit PHY moves behind the switch.
+  - **Starlink** on RGMII-2.
+  - That uses 9 of 16 ports, leaving up to 7 spares.
+- **105 °C exception (owner):**
+  - The 88Q5192 is AEC-Q100 Grade 2 (−40…+105 °C). No automotive switch is Grade 1 in this configuration.
+  - The Starlink copper PHY (Microchip KSZ9131RNXV-VAO, −40…+105 °C) is the same: no Grade 1 four-pair gigabit PHY exists.
+  - Accepted because every module mounts in the cab (ADR-040). The layout keeps the switch cool with planes, thermal vias and spacing from hot parts.
+  - Listed with the indicator LEDs as the documented exceptions to ADR-014.
+- **Starlink port, sealed on the gateway:** KSZ9131RNXV-VAO, AEC-Q200 magnetics (Pulse HM5004ENL/HM6098NL class), and an IP67 M12 X-coded PCB receptacle in the lid. A Cat6A S/FTP M12-X → RJ45 cable runs to the Starlink router.
+
+**Consequences.**
+- **Go/no-go before layout:** the 88Q5192 datasheet, ball map, hardware design guide and register/user manual. They need a myInfineon account (the owner's) and possibly an NDA. If Infineon will not release them, fall back to the NXP SJA1110A (research file).
+- **Gateway changes:**
+  - Ethernet page redesign: switch, 2 more DP83TG720S-Q1, the KSZ9131 chain;
+  - more lid connectors: about 8 H-MTD positions plus the M12 (multi-port H-MTD headers considered);
+  - PCB re-placement and re-route of the Ethernet section.
+- **Zone and module specs** use the DP83TC818S-Q1 footprint for their Ethernet link.
