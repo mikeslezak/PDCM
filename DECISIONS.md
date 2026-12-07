@@ -1370,3 +1370,71 @@ Rules:
 - **Reference:** buy one genuine GM pedal of this ECM's family as the bench reference. Measure its APP1/APP2 curves, then program and validate our sensor against it, and against the E78 on the bench (no DTCs, correct pedal %).
 
 **Consequences.** This is a new platform part: the pedal sensor board, magnet carrier and bracket. Its design goes in silverado-platform `specs/powertrain-swap/pedal.md` and becomes its own spec when started.
+
+---
+
+## ADR-031: Power Bank Module Built Twice — PBM-PT (Powertrain) and PBM-AUX; Electric Fans Replace the Clutch Fan
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "Go with all your recommendations.")
+**Amends**: ADR-019.
+
+**Context.** The powertrain swap (silverado-platform `specs/powertrain-swap/`) has to replace the 2011 fuse block and relays that powered the E78 ECM, the 6L90 TCM and the engine loads. The owner asked for a solid-state module that powers everything the ECM needs, and for electric fans instead of the L96's clutch fan. Design: `specs/powertrain-swap/powertrain-power.md`.
+
+**Decision.**
+1. **One PBM hardware design, built twice by role** (the same approach as ADR-025):
+   - **PBM-PT**, in the engine bay next to the battery and ECM.
+   - **PBM-AUX**, for blower, light bar, accessory feed and spares.
+   An accessory fault, reset or update can never stop the engine.
+2. **PBM-PT channels:**
+   - **ECM BATT and TCM BATT:** always on by hardware default, latching off only on a hard short.
+   - **ECM IGN, TRANS IGN, MISC IGN:** on a **hardwired RUN_EN** from the cab master, not CAN, so a bus fault cannot kill a running engine.
+   - **The six-channel powertrain-relay group** (INJ-A, INJ-B, O2-A, O2-B, ENG, ECM/THROT): following ECM X1:40, low drop, within 3 V of ECM IGN (P1682).
+   - **Fuel pump:** follows ECM X1:28, plus a platform prime pulse.
+   - **A/C clutch:** follows ECM X1:53.
+   - **Starter:** a hardware AND of ECM X1:27, the cab's hardwired CRANK_EN and P/N (circuit 1786).
+   - **FAN1, FAN2.**
+   - **GM-segment DLC power.**
+   - **Balance pump**, only with a second tank (ECM X1:14).
+   - **Spares**, at least 2.
+3. **Passive executor in hardware:**
+   - **Coil emulators:** each ECM relay-command line ends in a real load equal to a measured GM relay coil, so the ECM's output diagnostics see what they expect. An isolated sense stage then drives the channel enable directly, with no firmware in the path.
+   - **MCU role:** it only supervises (current sense, digital fuse, open load, temperature, logging, CAN). It may switch an engine channel off only for protection. It never switches on a channel the ECM did not request, except the fans and the fuel-pump prime.
+4. **PT_WAKE** (GM circuit 5985) stays a cab-zone output, next to VehicleState.
+5. **Electric fans replace the clutch fan:**
+   - Hardware: dual brushless PWM fans in a shroud (ADR-019 FAN1/FAN2 channels and PWM commands).
+   - Control on PBM-PT: two independent coolant temperatures, the ECM's (gateway GW-RX) and a dedicated sensor read by PBM-PT. A/C pressure, vehicle speed and transmission temperature also feed the fan demand.
+   - Failsafes: 100 % on bus loss or sensor disagreement, a hardware thermal override with no firmware involved, and battery-limited after-run.
+
+**Consequences.**
+- The powertrain channels move off the front zone. The front zone keeps lighting, horn, wiper and similar loads.
+- Open, all from bench measurements:
+  - every load current;
+  - the GM relay coil resistance;
+  - whether the ECM checks its relay outputs for open load;
+  - the fan model and the second coolant sensor's location.
+
+---
+
+## ADR-032: Zone Controller — 32 Universal Inputs per Board; Door-Mounted Controls on the Door Modules
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "Go with all your recommendations.")
+**Amends**: ADR-026 (input count; the input design itself is unchanged).
+
+**Context.** The OBS switch inventory (silverado-platform `specs/powertrain-swap/obs/obs-controls.md`, `harness/obs_switch_inventory.csv`) counts the inputs each zone needs:
+- **Cab:** 25 inputs for the stock controls alone, and 30–56 with the transfer case controller, the E78 interface, options and automatic-climate sensors.
+- **Front:** 12–17, with no margin.
+- **Rear:** 4–7.
+
+Against ~16 per board (ADR-026), the cab zone is short.
+
+**Decision.**
+1. **32 universal inputs on every zone board** (same PCB for all zones). Each keeps the full ADR-026 design: software-selected type, configurable wetting current, ADC plus timer, open/short detection, protected 5 V sensor supplies, dedicated sensor returns.
+2. **Door-mounted controls go on the door modules (DDM/PDM)** already listed as PDCM dependencies: lock switches, window and mirror switches, lock motors (which need reversing drive), and the door jamb switches where practical. This frees cab-zone inputs, and keeps the cab zone's H-bridge for the transfer case motor.
+3. **Wetting:** most OBS switches originally carried lamp or motor current. Read at signal level, they get the inventory's wetting current (about 15 mA) to keep their contacts clean.
+4. **Turn and hazard:** the OBS turn switch has separate front and rear contacts. Each zone reads the lever directly, so turn signals keep working on bus failure (stronger than the ARCHITECTURE B6 fallback).
+
+**Consequences.**
+- The zone-controller spec (inputs, connector pin count, MCU pin allocation) is sized for 32 inputs.
+- The DDM/PDM door modules move up the build order before the door features (auto-lock, passive entry).

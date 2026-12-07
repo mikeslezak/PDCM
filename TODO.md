@@ -40,7 +40,13 @@
   - [x] ADR-029 gateway transmit whitelist; ADR-030 own pedal sensor in the OBS 6.5 diesel pedal.
   - [ ] OWNER: pre-teardown measurements on the OBS truck (bridge.md §2), above all ABS speed 1827.
   - [ ] OWNER: order the E78; program it with SPS2 to the donor VIN (GM 2288858). HP Tuners: VATS off, tires/axle, and the transfer case/pedal checks.
-  - [ ] OWNER calls: PBM-PT split and fuel pump location (→ ADR-031); 32 inputs per zone board (→ amend ADR-026); door modules vs H-bridges; headlamp AUTO; hazard vs brake priority; jurisdiction.
+  - [x] OWNER calls (2026-12-06, "go with all your recommendations"):
+    - ADR-031: PBM-PT/PBM-AUX, fuel pump on PBM-PT, electric fans.
+    - ADR-032: 32 inputs per zone board, door modules.
+    - Headlamp OFF = AUTO; brake wins over hazards.
+    - Lighting laws out of scope.
+  - [ ] Zone-controller spec: size for **32 universal inputs** (ADR-032).
+  - [ ] PBM design (now PBM-PT + PBM-AUX, ADR-031): coil emulators, hardware-follow paths, RUN_EN/CRANK_EN, fan logic with two coolant sensors and a hardware override.
   - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
   - [ ] Bench: E78 + 6L90 controller + gateway; record the DTCs with no BCM; HP Tuners options; E78 X1:50 speed output rate.
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.

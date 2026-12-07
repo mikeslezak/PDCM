@@ -26,13 +26,11 @@
   - **ADR-030:** our own contactless dual-output sensor in the OBS 6.5 diesel pedal from the start. The diesel pots fault the E78.
   - **Electric fans** replace the clutch fan.
   - A **solid-state powertrain power module (PBM-PT)** that follows the ECM's relay commands in hardware is proposed in `powertrain-power.md`. It becomes ADR-031 after the owner's choices.
-- **Open owner calls:**
-  - PBM split vs one module; fuel pump location.
-  - **32 universal inputs per zone board** (changes ADR-026; the cab needs 25–56).
-  - Door modules vs H-bridges for the lock motors.
-  - Headlamp AUTO mapping; hazard vs brake priority.
-  - Jurisdiction for the lighting rules.
-  - The rest are in the swap README.
+- **Owner calls resolved** ("Go with all your recommendations. Don't worry about the lighting laws"):
+  - **ADR-031:** PBM built twice. PBM-PT powers everything the ECM/TCM need plus fans, starter and fuel pump; PBM-AUX takes the accessories. Electric fans replace the clutch fan.
+  - **ADR-032:** 32 universal inputs per zone board (amends ADR-026); door modules (DDM/PDM) take the door switches and lock motors.
+  - **Swap D3–D5:** NQF now with an NQH-ready controller; axle actuator on the cab zone; 4LO through ECM X1:4 first.
+  - **Lighting:** headlamp OFF = AUTO; brake wins over hazards; lighting laws out of scope.
 - **Owner's next physical step:** the pre-teardown measurements on the running OBS truck (bridge.md §2), above all ABS speed circuit 1827.
 - **Gateway PCB:** the autorouter run (ultra-fast engine, repair phase) was still running at session end and never wrote its result. Next time: rerun with `maxRip: 0` (write the first pass straight away) and hand-finish.
 
