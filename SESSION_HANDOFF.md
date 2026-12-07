@@ -4,6 +4,46 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
+## Latest (2026-12-06, late night): decisions for the remaining modules; cab zone spec started
+
+- **Decisions this stretch (all in DECISIONS.md, pushed):**
+  - ADR-036: cab lighting with OSIRE E3731i / OSP, about 6 cab-zone ports.
+  - ADR-037: cabin mic array on the head unit (A2B); parked listening on the Key Node.
+  - ADR-038, then ADR-040: every module mounts in the cab, and a dedicated **TCCM** owns the whole 4WD system.
+  - ADR-039: Ethernet from day one; the gateway gets a switch.
+  - ADR-041: 64 universal inputs per zone.
+  - ADR-042: the OBS key is the start credential until the Key Node; switchover is configuration only.
+  - ADR-043: **Infineon 88Q5192** switch; 105 °C exception; sealed M12 Starlink port; zones use the DP83TC818S-Q1.
+  - ADR-044: DP83TG721S-Q1 PHYs (time sync, TC10), gateway black-box recorder, parked accelerometer.
+  - ADR-045: the Key Node becomes the overhead **Security and Access Node (SAN)**.
+- **Governing principles** (owner) are now in silverado-platform `CLAUDE.md` and PDCM `CLAUDE.md`:
+  - overkill to the gateway standard;
+  - top-tier automotive parts, no downgrades;
+  - wire once;
+  - connectors sized to the end state;
+  - all modules in the cab;
+  - one build process;
+  - **keep improving until the single combined order**;
+  - a **value review** every session.
+- **Plans written:**
+  - `specs/zone-controller-cab-requirements.md`: cab I/O, capacity, reuse, open decisions, conflicts, and the binding design standard;
+  - `specs/gateway-ethernet-switch-research.md`;
+  - `specs/security-remote-start.md`: sensors, alarm owner, remote start, two-way fob, SAN.
+- **Build list:**
+  1. cab zone;
+  2. PBM-PT;
+  3. TCCM;
+  4. pedal sensor;
+  5. cluster.
+
+  Plus: the gateway Ethernet redesign before the combined order.
+- **In progress:** the cab zone spec. Two research agents were started (output switches + 64-input front end; OSIRE/OSP port hardware). If their reports aren't recorded in `specs/`, rerun them. The briefs are the "Block 1/2" and OSP questions in this session.
+- **Owner actions:**
+  - get the Infineon 88Q5192 documents (myInfineon) into `PDCM/hardware/datasheets/88Q5192/`;
+  - look for a two-way remote, or approve our own fob;
+  - reserve the TC397s.
+- **Value review notes:** the three ADR-044 improvements were proposed and accepted. Next candidates: zone-side 1588 time sync, and the black-box part temperature grade.
+
 ## Last session (2026-12-06, night): gateway PCB routed at 8 layers (ADR-034)
 
 - **Owner:** "Go to 8 layers", then (after EasyEDA's autorouters failed) "you can figure this one out even if it means you doing it manually in the browser". No downloads (Freerouting was declined).
