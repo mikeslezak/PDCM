@@ -1906,9 +1906,32 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
    - OSP transmit uses ASCLIN in SPI mode;
    - the latch, gating and wake lines are on the standby P33/P34 balls.
 5. **Wetting supply:** VIN_PROT feeds a BTS7040-2EPA with two rails of 32 inputs each, each with sense and a voltage monitor.
-6. **Ethernet PHY:** TI's common footprint with the DP83TC812S-Q1 fitted (full datasheet public). The DP83TC818S-Q1 (MACsec) and DP83TG720S-Q1 (1G) drop in.
+6. **Ethernet PHY:** TI's common footprint with the DP83TC812S-Q1 fitted (full datasheet public). The DP83TC818S-Q1 (MACsec) drops in.
+   - *Corrected 2026-12-07:* the DP83TG720S-Q1 (1G) does **not** drop in on this board. It supports only RGMII/SGMII, and decision 4 uses RMII. A gigabit zone uplink would need RGMII (about 5 more port balls).
 7. **Open:** the universal-input circuit design is reviewed before those pages are drawn: pull-up and pull-down switching, the RES switch, and the wake thresholds.
 
 **Consequences.**
 - Page specs are written for Power, MCU, Outputs × 3 and Low-side & lines.
-- The EasyEDA project is created once the owner logs in to EasyEDA again; the session had expired on 2026-12-07.
+- EasyEDA project "Silverado Zone Controller Rev A" created 2026-12-07 with 13 pages. The editor tab's session was stale until the owner logged in again. `dmt_Project.createProject` still returned nothing with a valid session, so the project was created through the UI.
+- **Pre-build symbol probe (2026-12-07):** the PROFET+2, BTF3080EJ and Nexperia gate pin maps matched the specs. The BSP75NQTA map did not: the tab is the source, not the drain (Diodes datasheet, SOT223 Type DN). The fix is `2 = OUT, 3/4 = GND` in `gen_lowside.py`, done before the page was drawn.
+
+**Amendment (2026-12-07, evening): first build, Comms and Ethernet.**
+- **Built and netlist-verified (0 pin mismatches on every page, 688 parts):**
+  - Power 129; MCU 88 parts + TC397 ×3 sub-parts (56 defaulted power balls checked = GND);
+  - Outputs 1–3: 284 (all 36 HS channels);
+  - Low-side and lines 81; Comms 53; Ethernet 53.
+  - ERC shows only the 85 dangling nets that go to pages not yet drawn. One off-sheet GND flag (C40, wetting sense filter) was moved up 20 units.
+- **F-RAM:** Infineon **CY15B204QN-40SXE** (4 Mbit SPI, Excelon Auto, Grade 1, 1.8–3.6 V).
+  - QSPI1's balls are VEXT (5 V) pads, so a **TI TXU0304-Q1** translates: SCLK/MOSI/CS_N down, MISO up. VCCA = V_UC, VCCB = +3V3, OE on VCCB.
+  - CS_N has pull-ups on both sides; WP_N has 10k to VDD (the datasheet requires this when unused).
+  - Pin 7 is DNU and stays open. This part has no HOLD pin.
+  - LCSC had 0 stock on 2026-12-07, so it comes through JLC global sourcing.
+- **Ethernet (own page, 14th):** DP83TC812S-Q1 strapped as **RMII leader**: MAC[2:0] = 011, 25 MHz crystal, 50 MHz out on RX_D3 to GETH REF_CLK (P11.12).
+  - Strapped as **100BASE-T1 follower** and **managed** (TI init script first).
+  - Supplies: VDDA/VSLEEP from a dedicated TLS205B0 on V_COM (as the gateway). VDDIO/VDDMAC on +3V3 through ferrites. All RMII/MDIO/RST/INT balls are VFLEX (3.3 V).
+  - Pin 9 → pin 21 with 2.2 µF + 0.1 µF (current TI datasheet; the EasyEDA symbol still calls them NC).
+  - MDI per TI Fig 9-4: ESD, then the **DLW32MH201XK2L** (200 µH, TI-recommended for the 812), then 100 nF C0G DC blocks, then 2 × 1k 1 % into 4.7 nF ∥ 100k. A second PESD2ETH1GXT-Q sits at the connector side.
+  - No TC10 in Rev A: WAKE 10k to VSLEEP, INH open.
+- **Comms:** CAN1–3 are the gateway channel (TCAN1463-Q1 with switched split termination).
+  - VCC comes straight from 5V_CAN. The zone has no per-bank eFuse: 3 transceivers, monitored on MON_5VCAN.
+  - CANn_TERM comes from the '595 chain. INH is ORed into WAKE_OR by BAV70s.

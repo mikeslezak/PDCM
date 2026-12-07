@@ -13,6 +13,15 @@
   4. pedal sensor;
   5. cluster.
   - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
+  - **Cab zone controller, EasyEDA "Silverado Zone Controller Rev A"** (ADR-046; silverado-platform `specs/zone-controller.md`, `hardware/zone/`). Project created 2026-12-07 through the UI (the API's createProject fails), 14 pages.
+    - [x] Built and netlist-verified (0 pin mismatches each): Power (129), MCU (88 + TC397 ×3 sub-parts), Outputs 1–3 (284: 36 HS channels), Low-side and lines (81), Comms (53: CAN ×3, INH wake OR, F-RAM + TXU0304), Ethernet (53: DP83TC812S RMII leader).
+    - [x] Pre-build symbol probe: the BSP75NQTA tab is the SOURCE (Diodes datasheet); the spec was fixed before drawing. F-RAM pin 7 is DNU (no HOLD). The PHY symbol labels pins 9/21 NC; wired per the current TI datasheet (9 → 21, 2.2 µF + 0.1 µF).
+    - [x] F-RAM picked: Infineon CY15B204QN-40SXE (4 Mbit, Grade 1). QSPI1 is on 5 V VEXT pads, so a TXU0304-Q1 translates. LCSC stock 0 → JLC global sourcing.
+    - [ ] LED ports page: 6 × TCAN1462-Q1 (TCAN1462DRBRQ1, no VIO; VEXT = VCC = 5 V), 2 × 60.4 Ω + 4.7 nF split termination, PESD2CANFD24VT-Q, CMC footprint; STB from the '595 chain.
+    - [ ] Load power page: bank studs, bank TVS (check reverse-battery behaviour with the bank fuse), bulk caps, BANK_A/B_MON, NTC1–4.
+    - [ ] Universal-input circuit review (ADR-046 decision 7), then Inputs 1–32 / 33–64 and Input control and wake ('595 chain incl. DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB; comparators; wake OR; sensor-supply monitors; SAN wake).
+    - [ ] Connectors page (TE AS layouts + H-MTD for ETH_MDI_P/N).
+    - [ ] Visual pass and ERC on every page; sourcing check like the gateway's.
   - [x] GM SI fully saved (2026-12-07, owner "go ahead"): 100 % of both trucks' menus, plus linked pages.
     - '98: 4,104 menu pages + 537 linked. Donor: 4,704 + 1,375 linked. 7,988 new images.
     - Local and git-ignored: `silverado-platform/specs/powertrain-swap/gm-reference/`.

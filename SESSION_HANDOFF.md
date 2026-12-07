@@ -4,7 +4,29 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-07, afternoon): GM SI 100 % saved; zone controller spec and first page specs
+## Latest (2026-12-07, evening): zone controller in EasyEDA, 8 of 14 pages built and verified
+
+- **EasyEDA:**
+  - The owner logged the editor tab back in, which reloaded it. After any reload, re-run `top.__eda = eda;` from Advanced > Run Script, then reload the builder and specs (hidden file input from `PDCM/.upload/`; see `easyeda-quirks.md`).
+  - `createProject` fails even with a valid session, so the project "Silverado Zone Controller Rev A" was created with the UI's New Project button. Pages were added by API (14).
+- **Built and netlist-verified, 0 pin mismatches each (ADR-046 amendment):**
+  - Power 129, MCU 88 + TC397 sub-parts, Outputs 1–3 284, Low-side and lines 81, Comms 53, Ethernet 53. Total 688.
+  - ERC: only the 85 dangling nets that go to the unbuilt pages.
+- **Caught before drawing:**
+  - the BSP75NQTA tab is the source (spec fixed);
+  - F-RAM pin 7 is DNU;
+  - the F-RAM QSPI balls are 5 V pads (TXU0304-Q1 added);
+  - ADR-046's claim that the 1G PHY drops in was wrong under RMII (corrected);
+  - zone-spec lines that had gone stale (Ethernet RMII, sensor supplies, wetting, the page table).
+- **New spec files (silverado-platform `hardware/zone/`):** `gen/gen_comms.py` → `comms_pages_spec.js`. `gen_lowside.py` is fixed. `power_page_spec.js` has C40 at y = 80.
+- **Next (TODO Phase 4, cab zone block):**
+  1. LED ports page (TCAN1462DRBRQ1 ×6).
+  2. Load power page (bank TVS vs reverse battery: check before picking).
+  3. Universal-input review, then Inputs ×2 and Input control and wake, which carries the '595 chain: DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB.
+  4. Connectors (TE AS + H-MTD).
+  5. Then PBM-PT, TCCM, pedal sensor, cluster.
+
+## Earlier (2026-12-07, afternoon): GM SI 100 % saved; zone controller spec and first page specs
 
 - **GM SI is fully saved** (owner "go ahead"):
   - 100 % of both trucks' menus plus linked pages: '98 4,104 + 537; donor 4,704 + 1,375.
