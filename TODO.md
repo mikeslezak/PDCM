@@ -43,7 +43,7 @@
   - [x] OWNER calls (2026-12-06, "go with all your recommendations"):
     - ADR-031: PBM-PT/PBM-AUX, fuel pump on PBM-PT, electric fans.
     - ADR-032: 32 inputs per zone board, door modules.
-    - Headlamp OFF = AUTO; brake wins over hazards.
+    - Headlamp OFF = off, HEAD = AUTO (owner correction); brake wins over hazards.
     - Lighting laws out of scope.
   - [ ] Zone-controller spec: size for **32 universal inputs** (ADR-032).
   - [ ] PBM design (now PBM-PT + PBM-AUX, ADR-031): coil emulators, hardware-follow paths, RUN_EN/CRANK_EN, fan logic with two coolant sensors and a hardware override.
