@@ -17,6 +17,15 @@
     - 5 faults: F1 HWCFG6 strap (both boards), F2 TLF35584 boost limit (both), F3 QST overload (both), F4 BSP75NQ drive (zone), F5 surge-stopper budget (zone);
     - 18 risks with fixes (R1–R18). No pin is wired to the wrong function on either board.
     - [x] Owner decisions (ADR-047): D1 105 °C ambient for cab modules; D2 LS7/LS8 → BTF3080EJ; D3 crank also needs the run latch; D4 the latch drops in FAILSAFE (spec corrected).
+    - [x] Power decisions (ADR-047 amendment): P1 TLF35584 at 400 kHz; P2 zone trackers capped at 2 × 50 mA; P3 hard-short risk accepted for Rev A; P4 LTC4380-2 auto-retry.
+    - [ ] **Gateway PCB1 audit ECO, done together with the Ethernet switch rework (owner, 2026-12-07)** so the board is reworked once. Items:
+      - L2/L3 → XAL6060 (larger footprint); D3 → TO-277A; Q1 → SQM120N10-3m8 (D2PAK; symbol pin 4 = drain);
+      - new C47 (D8 hybrid on VIN_PROT) and C48–C50 (1210 on V_PREREG); new R131–R133 (HWCFG6 / HWCFG4 / HWCFG5 straps);
+      - C111 removed; U2 pin 24 (FRE) → GND; D500 → SOD-123F;
+      - PHY buck/LDO input V_COM → 5V_CAN (re-route);
+      - value-only swaps (R9, R1, R5, C5/C6/C9/C30, C19, LED and PHY resistors);
+      - TLF35584 corner edge-pin keep-outs.
+      - The schematic keeps every part's unique ID, so the PCB import shows only these changes.
   - **Cab zone controller, EasyEDA "Silverado Zone Controller Rev A"** (ADR-046; silverado-platform `specs/zone-controller.md`, `hardware/zone/`). Project created 2026-12-07 through the UI (the API's createProject fails), 14 pages.
     - [x] Built and netlist-verified (0 pin mismatches each): Power (129), MCU (88 + TC397 ×3 sub-parts), Outputs 1–3 (284: 36 HS channels), Low-side and lines (81), Comms (53: CAN ×3, INH wake OR, F-RAM + TXU0304), Ethernet (71: **DP83TG720S gigabit, RGMII, follower**; rebuilt 2026-12-07 night after the owner chose gigabit; LS2–LS7_IN moved to F2/G19/D19/U11/T12/U12).
     - [x] Pre-build symbol probe: the BSP75NQTA tab is the SOURCE (Diodes datasheet); the spec was fixed before drawing. F-RAM pin 7 is DNU (no HOLD). The PHY symbol labels pins 9/21 NC; wired per the current TI datasheet (9 → 21, 2.2 µF + 0.1 µF).
