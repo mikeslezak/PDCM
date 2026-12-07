@@ -14,14 +14,14 @@
   5. cluster.
   - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
   - **Cab zone controller, EasyEDA "Silverado Zone Controller Rev A"** (ADR-046; silverado-platform `specs/zone-controller.md`, `hardware/zone/`). Project created 2026-12-07 through the UI (the API's createProject fails), 14 pages.
-    - [x] Built and netlist-verified (0 pin mismatches each): Power (129), MCU (88 + TC397 ×3 sub-parts), Outputs 1–3 (284: 36 HS channels), Low-side and lines (81), Comms (53: CAN ×3, INH wake OR, F-RAM + TXU0304), Ethernet (53: DP83TC812S RMII leader).
+    - [x] Built and netlist-verified (0 pin mismatches each): Power (129), MCU (88 + TC397 ×3 sub-parts), Outputs 1–3 (284: 36 HS channels), Low-side and lines (81), Comms (53: CAN ×3, INH wake OR, F-RAM + TXU0304), Ethernet (71: **DP83TG720S gigabit, RGMII, follower**; rebuilt 2026-12-07 night after the owner chose gigabit; LS2–LS7_IN moved to F2/G19/D19/U11/T12/U12).
     - [x] Pre-build symbol probe: the BSP75NQTA tab is the SOURCE (Diodes datasheet); the spec was fixed before drawing. F-RAM pin 7 is DNU (no HOLD). The PHY symbol labels pins 9/21 NC; wired per the current TI datasheet (9 → 21, 2.2 µF + 0.1 µF).
     - [x] F-RAM picked: Infineon CY15B204QN-40SXE (4 Mbit, Grade 1). QSPI1 is on 5 V VEXT pads, so a TXU0304-Q1 translates. LCSC stock 0 → JLC global sourcing.
     - [x] LED ports page (60 parts, verified): 6 × TCAN1462V-Q1 (VIO = V_UC), 2 × 60.4 Ω + 4.7 nF split termination, PESD2CANFD24VT-Q, ACT45B CMC footprints not fitted (Add into BOM off) bridged by 0 Ω links; STB from the '595 chain.
     - [ ] Load power page: bank studs, bank TVS (check reverse-battery behaviour with the bank fuse), bulk caps, BANK_A/B_MON, NTC1–4.
     - [ ] Universal-input circuit review (ADR-046 decision 7), then Inputs 1–32 / 33–64 and Input control and wake ('595 chain incl. DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB; comparators; wake OR; sensor-supply monitors; SAN wake).
     - [ ] Connectors page (TE AS layouts + H-MTD for ETH_MDI_P/N).
-    - [ ] Visual pass and ERC on every page; sourcing check like the gateway's.
+    - [ ] Visual pass and ERC on every page; sourcing check like the gateway's. ERC now: only the dangling nets to unbuilt pages plus the 2 known CMC grid warnings (DLW32MH101XT2L symbol, as the gateway).
   - [x] GM SI fully saved (2026-12-07, owner "go ahead"): 100 % of both trucks' menus, plus linked pages.
     - '98: 4,104 menu pages + 537 linked. Donor: 4,704 + 1,375 linked. 7,988 new images.
     - Local and git-ignored: `silverado-platform/specs/powertrain-swap/gm-reference/`.
@@ -33,6 +33,7 @@
       - Recommendation: 4 × SJA1105S, 13 links.
     - [ ] **OWNER:** request the DP83TC818S-Q1 full datasheet with a TI login. Zone MACsec needs it with either switch. The public datasheet is an 18-page summary.
     - [ ] Ethernet page redesign: switch + 2 × DP83TG720S-Q1 (cellular, ADAS) + the existing head-unit PHY behind the switch + KSZ9131 Starlink chain (magnetics, M12 X-coded).
+    - [ ] **Zone uplinks are gigabit (ADR-046 gigabit amendment):** every zone-facing switch port gets a 1000BASE-T1 PHY (DP83TG720S-Q1, leader strap), and the zone harness runs use 1000BASE-T1-rated shielded cable on H-MTD.
     - [ ] Lid connectors: about 8 H-MTD + 1 M12. PCB: re-place and re-route the Ethernet section.
   - Gateway Rev A layout is done and saved (8 layers, DRC 0 / ratlines 0, silkscreen clean; ADR-034/035). Spec: silverado-platform `specs/gateway.md`.
   - OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.

@@ -4,7 +4,7 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-07, evening): zone controller in EasyEDA, 9 of 14 pages built and verified (LED ports added, 748 parts)
+## Latest (2026-12-07, evening): zone controller in EasyEDA, 9 of 14 pages built and verified (LED ports added; gigabit Ethernet; 766 parts)
 
 - **EasyEDA:**
   - The owner logged the editor tab back in, which reloaded it. After any reload, re-run `top.__eda = eda;` from Advanced > Run Script, then reload the builder and specs (hidden file input from `PDCM/.upload/`; see `easyeda-quirks.md`).
@@ -18,6 +18,7 @@
   - the F-RAM QSPI balls are 5 V pads (TXU0304-Q1 added);
   - ADR-046's claim that the 1G PHY drops in was wrong under RMII (corrected);
   - zone-spec lines that had gone stale (Ethernet RMII, sensor supplies, wetting, the page table).
+- **Gigabit uplink (owner "Go ahead", ADR-046 gigabit amendment):** Ethernet back on the gateway's 13 RGMII balls with a DP83TG720S (gateway page, follower strap); LS2–LS7_IN moved to F2/G19/D19/U11/T12/U12 (spares left: T13, U13, W4). The 812/818 don't fit RGMII here (no 125 MHz GREFCLK); MACsec path = DP83TG721S (NDA). The gateway's zone ports need DP83TG720S PHYs.
 - **New spec files (silverado-platform `hardware/zone/`):** `gen/gen_comms.py` → `comms_pages_spec.js`. `gen_lowside.py` is fixed. `power_page_spec.js` has C40 at y = 80.
 - **Next (TODO Phase 4, cab zone block):**
   1. ~~LED ports page~~ done (TCAN1462V ×6, CMC footprints not fitted).

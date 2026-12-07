@@ -1907,7 +1907,8 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
    - the latch, gating and wake lines are on the standby P33/P34 balls.
 5. **Wetting supply:** VIN_PROT feeds a BTS7040-2EPA with two rails of 32 inputs each, each with sense and a voltage monitor.
 6. **Ethernet PHY:** TI's common footprint with the DP83TC812S-Q1 fitted (full datasheet public). The DP83TC818S-Q1 (MACsec) drops in.
-   - *Corrected 2026-12-07:* the DP83TG720S-Q1 (1G) does **not** drop in on this board. It supports only RGMII/SGMII, and decision 4 uses RMII. A gigabit zone uplink would need RGMII: 13 MCU balls (as on the gateway) against RMII's 7, so 6 more. The 6 balls RMII freed (D8, D10, E7–E10) now carry LS2–LS7_IN.
+   - *Corrected 2026-12-07:* the DP83TG720S-Q1 (1G) does **not** drop in on an RMII board. It supports only RGMII/SGMII. A gigabit zone uplink needs RGMII: 13 MCU balls (as on the gateway) against RMII's 7, so 6 more.
+   - **Superseded the same day by the gigabit amendment below** (owner: "Go ahead").
 7. **Open:** the universal-input circuit design is reviewed before those pages are drawn: pull-up and pull-down switching, the RES switch, and the wake thresholds.
 
 **Consequences.**
@@ -1926,7 +1927,8 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - CS_N has pull-ups on both sides; WP_N has 10k to VDD (the datasheet requires this when unused).
   - Pin 7 is DNU and stays open. This part has no HOLD pin.
   - LCSC had 0 stock on 2026-12-07, so it comes through JLC global sourcing.
-- **Ethernet (own page, 14th):** DP83TC812S-Q1 strapped as **RMII leader**: MAC[2:0] = 011, 25 MHz crystal, 50 MHz out on RX_D3 to GETH REF_CLK (P11.12).
+- **Ethernet (own page, 14th):** *(superseded the same night by the gigabit amendment below; kept as the record of what was first built)*
+  - DP83TC812S-Q1 strapped as **RMII leader**: MAC[2:0] = 011, 25 MHz crystal, 50 MHz out on RX_D3 to GETH REF_CLK (P11.12).
   - Strapped as **100BASE-T1 follower** and **managed** (TI init script first).
   - Supplies: VDDA/VSLEEP from a dedicated TLS205B0 on V_COM (as the gateway). VDDIO/VDDMAC on +3V3 through ferrites. All RMII/MDIO/RST/INT balls are VFLEX (3.3 V).
   - Pin 9 → pin 21 with 2.2 µF + 0.1 µF (current TI datasheet; the EasyEDA symbol still calls them NC).
@@ -1935,3 +1937,29 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - **Comms:** CAN1–3 are the gateway channel (TCAN1463-Q1 with switched split termination).
   - VCC comes straight from 5V_CAN. The zone has no per-bank eFuse: 3 transceivers, monitored on MON_5VCAN.
   - CANn_TERM comes from the '595 chain. INH is ORed into WAKE_OR by BAV70s.
+
+**Amendment (2026-12-07, night): gigabit zone uplink.** Owner: "Go ahead". This replaces the RMII part of decision 4 and the PHY in decision 6.
+- **Pins:** the Ethernet runs RGMII on exactly the gateway's 13 balls, plus MDC, MDIO, RST_N and INT_N:
+  - TXC D10, TX_CTL D9, TXD0–3 B10/A10/E9/E10;
+  - RXC B8, RX_CTL A8, RXD0–3 B9/A9/E7/E8;
+  - GREFCLK D8 (125 MHz from the PHY CLKOUT; the TC397 GETH needs it for RGMII at any speed).
+- **LS2–LS7_IN moved** to the former spare balls: F2, G19, D19 (VEXT) and U11, T12, U12 (P34, standby domain). All six have GTM outputs, so they can PWM.
+  - In sleep the low-sides stay off anyway: LS_EN (chain, 100k pull-down) disables every BTF3080EJ.
+  - Spares left: T13, U13 (P34) and W4 (analog).
+- **PHY: DP83TG720S-Q1, 1000BASE-T1.** The page is the gateway's verified Ethernet page, with these differences:
+  - LED_0 is left open, so the PHY is the **follower** (TI 6.5.1: mode 1 is the default; the gateway straps leader);
+  - an extra PESD2ETH1GXT-Q at the connector side;
+  - 650-series designators.
+  - Unchanged from the gateway:
+    - TPS628501-Q1 1.05 V core buck and a TLS205B0 3.3 V analog LDO, both on V_COM (about 153 mA of QCO's 200 mA);
+    - DLW32MH101XT2L choke and 13 × 22 Ω series resistors;
+    - MAC strap = 110 (TX+RX internal delay); managed mode.
+- **MACsec:** the gigabit + MACsec member of the family is the DP83TG721S-Q1 (footprint-compatible, datasheet NDA-only).
+  - The 100 Mbit DP83TC812S/818S do **not** drop into RGMII wiring here. Their CLKOUT gives 25/50 MHz, not the 125 MHz that GREFCLK needs.
+- **Elsewhere:**
+  - The gateway's zone-facing switch ports need 1000BASE-T1 PHYs (DP83TG720S): part of the on-hold switch redesign.
+  - The zone uplinks use 1000BASE-T1-rated shielded cable on the H-MTD connector already planned.
+- **Cost:**
+  - 6 of 8 spare MCU balls;
+  - about +0.4 W worst case (720 ≈ 0.7 W vs 812 ≈ 0.3 W);
+  - one more buck and inductor.
