@@ -1609,3 +1609,11 @@ Against ~16 per board (ADR-026), the cab zone is short.
 - **Parked security needs a low-power listening path while the alarm is armed.** The head unit's normal power draw is too high to stay on in a parked truck. This becomes a requirement for the head-unit hardware choice (ARCHITECTURE E5).
 - **A security event goes to the cab zone over CAN as an alert.** The cab zone owns the alarm response (gatekeeper, ADR-013).
 - **Road-noise cancellation** adds chassis accelerometers and a low-latency path to the amplifier. Both are infotainment-segment hardware.
+
+**Amendment (same day, owner):** "What module scans for the phone to lock unlock? Whichever one does that seems like the likely choice for the mics to be listening too."
+- **Parked acoustic security moves to the Key Node** (ADR-015). It is already the always-on, low-power module while the truck is parked, so the head unit no longer needs a low-power listening path.
+  - The Key Node gets its own low-power wake-on-sound MEMS microphone (AEC-Q103), separate from the head unit's A2B array. This keeps the trusted security domain apart from the untrusted infotainment bus.
+  - It detects sound events (breaking glass, voices) on-device, with no streaming or recording.
+  - On an event it wakes the cab zone, which runs the alarm (ADR-013), and the head unit, which can record with the full array.
+- **The head unit keeps** voice control, hands-free calling and road-noise cancellation. These run only while the truck is on, when the head unit is running anyway.
+- To check: the CC2744R7-Q1 audio interface. A mic with a built-in acoustic-activity wake output can wake the Key Node if the chip has no PDM/I2S port.
