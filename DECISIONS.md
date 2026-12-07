@@ -1600,7 +1600,10 @@ Against ~16 per board (ADR-026), the cab zone is short.
   - Melexis MeLiBu MLX80142: Grade 0 driver for 2 separate LEDs, on Melexis's own protocol.
   - AS1163 + plain LEDs: 125 °C, same OSP bus, but no per-LED factory calibration.
   - No smart LED with the driver inside was found rated above 110 °C.
-- **Open:** the owner's decision on the 110 °C exception. The proposal is to use AS1163 + 125 °C LEDs at any spot in direct sun.
+- **110 °C exception: approved by the owner (2026-12-07).** The E3731i (−40…+110 °C) is accepted in the cab, with two conditions:
+  - spots in direct sun (dash top, defrost area, windshield header) use AS1163 drivers with 125 °C LEDs on the same OSP bus;
+  - firmware reads each LED's on-chip temperature sensor (±5 °C), dims it per the datasheet derating, and switches the node off before its limit.
+  - It joins the 105 °C switch and Starlink PHY (ADR-043) as a documented exception to ADR-014.
 - **Reference:** GM SI repair and removal pages for these controls are saved locally in silverado-platform `specs/powertrain-swap/gm-reference/obs-1998/` (git-ignored).
 
 ## ADR-037: Cabin Microphones Belong to the Head Unit (Overhead MEMS Array on A2B)
@@ -1777,7 +1780,7 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - **Port plan:**
   - TC397 GETH on RGMII-1.
   - **4 zones** on the integrated 1000/100BASE-T1 PHYs.
-    - Zones fit the **DP83TC818S-Q1** (100BASE-T1 with MACsec, Grade 1, public datasheet). The TC397 GETH has no MACsec, so the zone's PHY provides it.
+    - Zones fit the **DP83TC818S-Q1** (100BASE-T1 with MACsec, Grade 1; its full datasheet is by TI request, corrected 2026-12-07 below). The TC397 GETH has no MACsec, so the zone's PHY provides it.
     - It shares a footprint with the DP83TG720S/721S-Q1, so a zone can move to gigabit by changing that chip, with no wiring or gateway change.
   - **Head unit, cellular and ADAS** each on SerDes, through a DP83TG720S-Q1. The existing head-unit PHY moves behind the switch.
   - **Starlink** on RGMII-2.
@@ -1844,7 +1847,7 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - **Keep the 88Q5192** if the datasheet, ball map, hardware design guide and register manual download without an NDA, or under an NDA the owner accepts.
 - **Otherwise, fall back to 3 × NXP SJA1105S, cascaded.** The datasheet is public (Rev. 2, Mar 2024). The UM11040 register manual needs only a free NXP account, no NDA. The mainline Linux driver is a second reference. It is AEC-Q100 Grade 2, with TSN and SGMII.
   - 3 × 5 ports give the CPU port plus 10 links.
-  - Every link gets a TI PHY with a public datasheet: DP83TC818S-Q1 (100BASE-T1 with MACsec) and DP83TG721S-Q1 (1000BASE-T1).
+  - Every link gets a TI PHY: DP83TC818S-Q1 (100BASE-T1 with MACsec) and DP83TG721S-Q1 (1000BASE-T1). Corrected below: neither has a public full datasheet.
   - Costs: more board area and about 3–5 W; no switch-level MACsec; 1 Gbit/s maximum per link.
 - The SJA1110A (NDA datasheet, one spare short, no MACsec) is no longer the fallback. The reason: the TC397 runs bare-metal firmware that configures the switch register by register, so open register documentation outranks integration.
 - **Document search result (2026-12-07):**
@@ -1852,3 +1855,27 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - Infineon (community moderator, 2025-10-06): "Documents for Ethernet Solutions products are under NDA." The route is an NDA through a franchised distributor, then a MyCases ticket for MyICP access.
   - Public: product brief; package outline and footprint (PG-TFBGA-478-850: 19 × 19 mm, 0.8 mm pitch, 0.35 mm NSMD pads). These have no ball assignments.
   - **Owner decision pending:** pursue that NDA, or switch to the SJA1105S fallback.
+- **Function check and PHY correction (2026-12-07):**
+  - **The SJA1105S keeps what the truck uses.** Checked in the datasheet (Rev. 2):
+    - gigabit on every port;
+    - 802.1AS hardware timestamping;
+    - 802.1Qav with 16 shapers;
+    - 802.1Qbv and 802.1Qci (pre-standard), 1024 flows;
+    - allow/deny filtering, learning restrictions, 802.1X EAP filtering, per-port rate limits and broadcast-storm protection;
+    - cascading is a documented use;
+    - Grade 2 and ASIL-A.
+  - **It lacks:**
+    - MACsec;
+    - 2.5G/10G ports;
+    - frame preemption, 802.1CB and 802.1Qcr;
+    - L3/L4 filtering;
+    - an on-chip CPU. The switch has no firmware: the TC397 loads its whole configuration at every power-up.
+  - **PHY correction:**
+    - The DP83TC818S-Q1's public datasheet is an 18-page summary with no pinout, specifications or registers. Its full datasheet needs a TI login request.
+    - The DP83TG721S-Q1's full datasheet is under NDA.
+    - Fully public, Grade 1 and footprint compatible: DP83TG720S-Q1 (1000BASE-T1) and DP83TC812S-Q1 (100BASE-T1).
+    - The 88Q5192 plan also needed the DP83TC818S at each zone, so zone MACsec needs the TI request with either switch.
+  - **Proposal if the owner switches:**
+    - 4 × SJA1105S in a star gives 13 links (5 spares).
+    - Fit DP83TG720S/DP83TC812S PHYs; the DP83TC818S drops onto the same footprint if TI releases its datasheet.
+    - Baseline security: CMAC-authenticated messages end to end through the TC397 HSM (as on CAN, ADR-015), plus VLANs that let zones talk only to the TC397.

@@ -4,7 +4,30 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-07, morning): LED and switch questions; GM repair pages saved
+## Latest (2026-12-07, midday): 110 °C approved; SJA1105S function check; GM coverage measured
+
+- **The owner approved the E3731i 110 °C exception** (ADR-036 amendment).
+  - Sun-exposed spots use AS1163 + 125 °C LEDs.
+  - Firmware dims and switches off by each LED's own temperature sensor.
+- **SJA1105S function check** (ADR-043 note; `specs/gateway-ethernet-switch-research.md`):
+  - It keeps gigabit on every port, 802.1AS, Qav, Qbv, Qci, L2 security filtering, and documented cascading.
+  - It loses MACsec in the switch, 2.5G/10G, preemption/802.1CB, L3/L4 filtering and the on-chip CPU.
+  - Recommendation: 4 × SJA1105S, 13 links.
+- **PHY correction:**
+  - The DP83TC818S-Q1 full datasheet is by TI request (public: an 18-page summary). The DP83TG721S-Q1 is under NDA.
+  - Public, Grade 1: DP83TG720S-Q1 and DP83TC812S-Q1.
+- **GM SI coverage, measured against the full menus:**
+  - '98: 1,730 of 4,104 menu pages, plus 401 linked pages. Donor: 823 of 4,704, plus 1,156 linked.
+  - Electrical is nearly complete. The real electrical gap is the '98 SIR (airbag) circuits; the rest of the misses are other engines and transmissions.
+  - Mechanical sections are mostly unsaved.
+  - The owner decides whether to save the rest before 2026-12-09, 3:57 pm.
+- **Pending owner answers:**
+  - 88Q5192 NDA or SJA1105S;
+  - the DP83TC818S request;
+  - the GM full save.
+- **Next:** write `specs/zone-controller.md` (cab role first).
+
+## Earlier (2026-12-07, morning): LED and switch questions; GM repair pages saved
 
 - **OSIRE re-checked against ISELED, Melexis MeLiBu and AS1163: it stays the pick** (ADR-036 amendment).
   - No smart LED with the driver inside is rated above 110 °C.
