@@ -1824,3 +1824,11 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - ADR-015's Key Node spec items become part of the SAN spec.
 - The cab zone provides the SAN wake input, CAN branch and fused feed (wire once).
 - The owner may build it early. It is not on the drivetrain build list.
+
+**ADR-043 amendment (2026-12-07): documentation access decides the switch.** The owner will try to get the 88Q5192 documents through a myInfineon account.
+- **Keep the 88Q5192** if the datasheet, ball map, hardware design guide and register manual download without an NDA, or under an NDA the owner accepts.
+- **Otherwise, fall back to 3 × NXP SJA1105S, cascaded.** The datasheet is public (Rev. 2, Mar 2024). The UM11040 register manual needs only a free NXP account, no NDA. The mainline Linux driver is a second reference. It is AEC-Q100 Grade 2, with TSN and SGMII.
+  - 3 × 5 ports give the CPU port plus 10 links.
+  - Every link gets a TI PHY with a public datasheet: DP83TC818S-Q1 (100BASE-T1 with MACsec) and DP83TG721S-Q1 (1000BASE-T1).
+  - Costs: more board area and about 3–5 W; no switch-level MACsec; 1 Gbit/s maximum per link.
+- The SJA1110A (NDA datasheet, one spare short, no MACsec) is no longer the fallback. The reason: the TC397 runs bare-metal firmware that configures the switch register by register, so open register documentation outranks integration.
