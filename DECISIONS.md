@@ -1879,3 +1879,36 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
     - 4 × SJA1105S in a star gives 13 links (5 spares).
     - Fit DP83TG720S/DP83TC812S PHYs; the DP83TC818S drops onto the same footprint if TI releases its datasheet.
     - Baseline security: CMAC-authenticated messages end to end through the TC397 HSM (as on CAN, ADR-015), plus VLANs that let zones talk only to the TC397.
+
+## ADR-046: Zone Controller Rev A Architecture (Cab Role First)
+
+**Date**: 2026-12-07
+**Status**: Accepted. Owner: "start building out the cab module in easy eda as well as the other modules we need." Spec: silverado-platform `specs/zone-controller.md`; page specs in `hardware/zone/`.
+
+**Decisions.**
+1. **Two load banks.** Each has its own M6 stud and its own battery-side fuse.
+   - BANK_A feeds the H and M tiers.
+   - BANK_B feeds the L tier, the LED-port feeds and the drivetrain lines.
+   - A heater or window fault therefore can't take down RUN_EN.
+2. **Outputs:**
+   - **36 high-side:** 4 × BTS70020-1ESP, 6 × BTS7008-2EPA and 10 × BTS7040-2EPA, all PROFET+2 Grade 1.
+   - **8 low-side:** 6 × BTF3080EJ and 2 × BSP75NQTA.
+   - Every switch has its own sense line to an MCU ADC. Open load is detected in the ON state; a 47 k pull-down gives OFF-state short-to-battery detection.
+   - The datasheet's switched OFF-state pull-up is not fitted. It needs a level-shifted PNP per device, and it leaks current into LED loads.
+3. **Run latch:** Nexperia 74LVC1G-Q100 logic powered from the TLF35584 standby rail (QST).
+   - RUN_EN and PT_WAKE hold through an MCU reset or a TLF safe state. CRANK_EN and TC_EN drop.
+   - Setting needs ignition or an authorized remote start. Clearing needs two MCU pins. Power-up clears it.
+4. **Pin plan.** The TC397 in LFBGA-292 has 149 port balls and 48 analog inputs; this board uses 140 and 47. To fit:
+   - Ethernet runs RMII (a 100BASE-T1 uplink);
+   - PROFET DEN/DSEL, CAN termination and the low-side enable move to a serial-latch chain (SN74HCS595-Q1 on QSPI0, with loop-back);
+   - the 8 input ADCs sit on QSPI3's hardware chip selects;
+   - F-RAM is on QSPI1;
+   - OSP transmit uses ASCLIN in SPI mode;
+   - the latch, gating and wake lines are on the standby P33/P34 balls.
+5. **Wetting supply:** VIN_PROT feeds a BTS7040-2EPA with two rails of 32 inputs each, each with sense and a voltage monitor.
+6. **Ethernet PHY:** TI's common footprint with the DP83TC812S-Q1 fitted (full datasheet public). The DP83TC818S-Q1 (MACsec) and DP83TG720S-Q1 (1G) drop in.
+7. **Open:** the universal-input circuit design is reviewed before those pages are drawn: pull-up and pull-down switching, the RES switch, and the wake thresholds.
+
+**Consequences.**
+- Page specs are written for Power, MCU, Outputs × 3 and Low-side & lines.
+- The EasyEDA project is created once the owner logs in to EasyEDA again; the session had expired on 2026-12-07.

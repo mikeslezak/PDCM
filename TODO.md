@@ -13,9 +13,9 @@
   4. pedal sensor;
   5. cluster.
   - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
-  - [ ] **OWNER (before GM SI ends 2026-12-09, 3:57 pm):** decide whether to save the rest of GM SI.
-    - Saved: nearly all electrical pages for both trucks.
-    - Gaps: the '98 airbag (SIR) circuits, and most mechanical sections (engine, 6L90, driveline, frame, suspension, brakes, steering).
+  - [x] GM SI fully saved (2026-12-07, owner "go ahead"): 100 % of both trucks' menus, plus linked pages.
+    - '98: 4,104 menu pages + 537 linked. Donor: 4,704 + 1,375 linked. 7,988 new images.
+    - Local and git-ignored: `silverado-platform/specs/powertrain-swap/gm-reference/`.
   - Gateway: add the automotive Ethernet switch before the combined order (ADR-039/043: Infineon 88Q5192).
     - [ ] **OWNER:** create a myInfineon account and get the 88Q5192 datasheet, ball map, hardware design guide and user/register manual (possibly an NDA). Save them in `PDCM/hardware/datasheets/88Q5192/`. If they're refused (or need an NDA you won't sign), fall back to **3 × NXP SJA1105S cascaded**: public datasheet, UM11040 register manual with a free NXP account, all-TI PHYs (ADR-043 amendment).
     - **Search result (2026-12-07):** every 88Q5192 design document is NDA-only (Infineon: "Documents for Ethernet Solutions products are under NDA"). The route is an NDA through a franchised distributor, then a MyCases ticket for MyICP access. Only the brief and the package outline and footprint are public.
