@@ -477,6 +477,8 @@ All UX-affecting parameters (auth timeout, splash trigger, BLE RSSI threshold, d
 
 ## ADR-014: Environmental Qualification — Mount-Anywhere, AEC Grade 1
 
+> **Amended by ADR-047 (2026-12-07):** cab-mounted modules (all modules since ADR-040) are designed for a **105 °C ambient**, with parts still rated to at least 125 °C. The 125 °C ambient below applies to anything mounted outside the cab.
+
 **Date**: 2026-12-01
 **Status**: Accepted — open items resolved 2026-12-01 (BLE → ADR-015, output stage → ADR-016, logic supply → below)
 
@@ -1963,3 +1965,42 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - 6 of 8 spare MCU balls;
   - about +0.4 W worst case (720 ≈ 0.7 W vs 812 ≈ 0.3 W);
   - one more buck and inductor.
+
+---
+
+## ADR-047: Design Audit 2026-12-07 — Owner Decisions and Fix Plan
+
+**Date**: 2026-12-07
+**Status**: Accepted (owner answered D1–D4 one at a time). Audit: silverado-platform `hardware/audit-2026-12-07/README.md`, with four independent reports.
+
+**Context.** The owner asked for an audit after the zone controller surfaced several mistakes.
+- **Method:** four auditors ran in parallel on both boards: voltage and logic levels, datasheet pin tables, gateway-specific parts and cross-board consistency, and a fresh-eyes circuit review.
+- **Result:**
+  - No pin of any part is wired to the wrong function.
+  - 5 faults (F1–F5) and 18 risks (R1–R18). Three of the faults are on the gateway too.
+
+**Owner decisions.**
+1. **D1 Ambient rating (amends ADR-014):**
+   - cab-mounted modules (all of them since ADR-040) are designed for a **105 °C ambient**;
+   - parts stay rated to at least 125 °C (AEC Grade 1).
+   - Reason: at 125 °C ambient the TC397 itself (2.2–2.5 W at 14 K/W) and the TLF35584, TLS205B0, DP83TG720S and TPS25200 exceed their junction limits on paper.
+   - A module mounted outside the cab later would need its own thermal case.
+2. **D2:** the zone's LS7/LS8 become **BTF3080EJ** (same as LS1–LS6, 3.3/5 V logic). The BSP75NQ is dropped: its protection needs 4.5 V or more on its input.
+3. **D3:** **CRANK_EN = CRANK_REQ AND SS1 AND RUN_EN latch.** Cranking needs the authorized run state, which is set only with ignition or an authorized remote start. One stuck MCU pin can no longer crank.
+4. **D4:** in TLF35584 **FAILSAFE**, QST switches off and the run latch drops (RUN_EN and PT_WAKE low).
+   - This is accepted as the safe outcome; the PBM-PT still ORs the key's IGN1 into its run input.
+   - zone-controller.md §4 is corrected: MCU reset → held; TLF safe state (SS1) → held; FAILSAFE → drops.
+
+**Fix plan adopted (applied in one pass, zone schematic and gateway schematic + PCB; each change re-verified):**
+- **F1 HWCFG6 (both boards):**
+  - 2.2 kΩ from B15 (P14.4) to GND, so the pads tristate in reset (kit R143).
+  - Lines that relied on the internal pull-up get their own resistors: '595 SR_OE_N up and SR_CLR_N down, ADC chip selects up, P10.5/P10.6 boot straps checked against the TC3xx boot table.
+- **F2 TLF35584 boost (both):** re-size R9 and check L2, D3 and Q2. Then re-size the front end (LTC4380 sense/timer, fuses) for the crank current.
+- **F3 QST overload (both):** VEVRSB is fed from V_UC while running and from QST in standby (OR or switch, checked against the TC3xx kit/UM before drawing).
+- **F4 (zone):** D2 above.
+- **F5 (zone):** the wetting PROFET moves off VIN_PROT (the surge-stopper output). It is fed from VIN_F instead (after the ideal diodes), and F1/F2 are re-sized. The banks' PROFETs already see raw battery.
+- **R1–R18:** as listed in the audit README, with these choices:
+  - R8: SS1 is buffered once through a TTL-threshold AEC-Q100 gate, plus a pull-down.
+  - R9: discharge diode on the latch POR.
+  - R13: Infineon's 7 V Zener on each IS line.
+  - R10: RGMII RX series → 0 Ω if the PHY datasheet confirms its internal termination.

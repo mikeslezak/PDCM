@@ -16,7 +16,7 @@
   - [ ] **APPLY THE 2026-12-07 DESIGN AUDIT FIXES before any new page** (silverado-platform `hardware/audit-2026-12-07/README.md`):
     - 5 faults: F1 HWCFG6 strap (both boards), F2 TLF35584 boost limit (both), F3 QST overload (both), F4 BSP75NQ drive (zone), F5 surge-stopper budget (zone);
     - 18 risks with fixes (R1–R18). No pin is wired to the wrong function on either board.
-    - [ ] **OWNER DECISIONS:** D1 ambient rating (recommend 105 °C for cab modules), D2 LS7/LS8 part, D3 crank gating, D4 run latch in TLF FAILSAFE.
+    - [x] Owner decisions (ADR-047): D1 105 °C ambient for cab modules; D2 LS7/LS8 → BTF3080EJ; D3 crank also needs the run latch; D4 the latch drops in FAILSAFE (spec corrected).
   - **Cab zone controller, EasyEDA "Silverado Zone Controller Rev A"** (ADR-046; silverado-platform `specs/zone-controller.md`, `hardware/zone/`). Project created 2026-12-07 through the UI (the API's createProject fails), 14 pages.
     - [x] Built and netlist-verified (0 pin mismatches each): Power (129), MCU (88 + TC397 ×3 sub-parts), Outputs 1–3 (284: 36 HS channels), Low-side and lines (81), Comms (53: CAN ×3, INH wake OR, F-RAM + TXU0304), Ethernet (71: **DP83TG720S gigabit, RGMII, follower**; rebuilt 2026-12-07 night after the owner chose gigabit; LS2–LS7_IN moved to F2/G19/D19/U11/T12/U12).
     - [x] Pre-build symbol probe: the BSP75NQTA tab is the SOURCE (Diodes datasheet); the spec was fixed before drawing. F-RAM pin 7 is DNU (no HOLD). The PHY symbol labels pins 9/21 NC; wired per the current TI datasheet (9 → 21, 2.2 µF + 0.1 µF).
