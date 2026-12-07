@@ -4,7 +4,40 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-07, evening): zone controller in EasyEDA, 9 of 14 pages built and verified (LED ports added; gigabit Ethernet; 766 parts)
+## Latest (2026-12-07, night): design audit of both boards; all schematic fixes applied and verified (ADR-047)
+
+- **Why:** the owner got nervous about the number of mistakes found on the zone, so four auditors ran in parallel on both boards:
+  levels, datasheet pin tables, gateway-specific parts and consistency, and a fresh-eyes review.
+  - Reports: silverado-platform `hardware/audit-2026-12-07/` (README = merged findings, FIXES.md = status, fix_power.md = power analysis).
+  - No pin of any part was wired to the wrong function. 5 faults and 18 risks were found; three faults were on the gateway too
+    (it had simply never been audited this way).
+- **Owner decisions** (asked one at a time; ADR-047 + amendment):
+  - D1 105 °C ambient for cab modules; D2 LS7/LS8 → BTF3080EJ; D3 crank also needs the run latch; D4 the latch drops in TLF FAILSAFE;
+  - P1 TLF at 400 kHz; P2 zone trackers capped at 2 × 50 mA; P3 surge-stopper hard-short risk accepted for Rev A; P4 LTC4380-2 auto-retry;
+  - gateway PCB rework deferred to the Ethernet switch rework.
+- **Zone: all fixes drawn.** Every page was rebuilt; the whole-schematic check gives 810 parts, 812 spec entries, 0 mismatches.
+  - ERC: 70 dangling nets to unbuilt pages + 2 known CMC grid warnings.
+- **Gateway schematic:**
+  - Fixes are applied by rebuilding pages and then restoring each part's unique ID (`sch_PrimitiveComponent.modify(id, {uniqueId})`),
+    so the routed PCB stays linked. Snapshot in the editor's localStorage `__gwIdsN_2026_12_07`.
+  - **Done and verified:**
+    - 429 parts; 295 spec entries on the changed pages, 0 mismatches;
+    - ERC: only the 2 CMC grid warnings;
+    - all 271 rebuilt parts and D500 kept their IDs (new C47–C50, R131–R133; C111 removed).
+  - Gotcha: the first bulk restore lost 143 IDs. They came back renumbered after reopening, probably because of transient duplicate IDs during the swap. A second pass fixed them; the IDs then survived reopen, netlist, ERC and save.
+  - PCB1 is NOT reworked yet (TODO, with the switch rework) and is out of sync until then.
+- **Method notes (easyeda-quirks):**
+  - always probe symbols before a swap: the new Q1's drain is pin 4, and the SS5P6 cathode is pin 3;
+  - the builder's "no device Cxxxx" log line catches LCSC codes that are missing from the EasyEDA library (R5 needed substitutes).
+- **Corrections made along the way:** F5 node is VIN_RP, not VIN_F; F3 resolved without the ideal-diode OR
+  (tolerance overlap; Infineon's kit wires QST → VEVRSB too).
+- **Next:**
+  1. Draw the remaining zone pages: Load power, the input review → Inputs ×2 + Input control and wake, Connectors.
+  2. Re-run the four-way audit on both finished boards before the combined order.
+  3. PBM-PT, TCCM, pedal sensor, cluster.
+  4. Gateway PCB1 ECO together with the Ethernet switch rework.
+
+## Earlier (2026-12-07, evening): zone controller in EasyEDA, 9 of 14 pages built and verified (LED ports added; gigabit Ethernet; 766 parts)
 
 - **EasyEDA:**
   - The owner logged the editor tab back in, which reloaded it. After any reload, re-run `top.__eda = eda;` from Advanced > Run Script, then reload the builder and specs (hidden file input from `PDCM/.upload/`; see `easyeda-quirks.md`).

@@ -13,7 +13,7 @@
   4. pedal sensor;
   5. cluster.
   - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
-  - [ ] **APPLY THE 2026-12-07 DESIGN AUDIT FIXES before any new page** (silverado-platform `hardware/audit-2026-12-07/README.md`):
+  - [x] **APPLY THE 2026-12-07 DESIGN AUDIT FIXES before any new page** — schematics done 2026-12-07 night: zone 810 parts and gateway 429 parts, 0 mismatches each; only the gateway PCB1 ECO below is left (silverado-platform `hardware/audit-2026-12-07/README.md`):
     - 5 faults: F1 HWCFG6 strap (both boards), F2 TLF35584 boost limit (both), F3 QST overload (both), F4 BSP75NQ drive (zone), F5 surge-stopper budget (zone);
     - 18 risks with fixes (R1–R18). No pin is wired to the wrong function on either board.
     - [x] Owner decisions (ADR-047): D1 105 °C ambient for cab modules; D2 LS7/LS8 → BTF3080EJ; D3 crank also needs the run latch; D4 the latch drops in FAILSAFE (spec corrected).
@@ -25,16 +25,19 @@
       - PHY buck/LDO input V_COM → 5V_CAN (re-route);
       - value-only swaps (R9, R1, R5, C5/C6/C9/C30, C19, LED and PHY resistors);
       - TLF35584 corner edge-pin keep-outs.
-      - The schematic keeps every part's unique ID, so the PCB import shows only these changes.
+      - Verified 2026-12-07: every rebuilt part kept its unique ID (new C47–C50, R131–R133; C111 gone), so the PCB import shows only these changes.
+      - Until then PCB1 is out of sync with the schematic: no fab outputs from it.
   - **Cab zone controller, EasyEDA "Silverado Zone Controller Rev A"** (ADR-046; silverado-platform `specs/zone-controller.md`, `hardware/zone/`). Project created 2026-12-07 through the UI (the API's createProject fails), 14 pages.
     - [x] Built and netlist-verified (0 pin mismatches each): Power (129), MCU (88 + TC397 ×3 sub-parts), Outputs 1–3 (284: 36 HS channels), Low-side and lines (81), Comms (53: CAN ×3, INH wake OR, F-RAM + TXU0304), Ethernet (71: **DP83TG720S gigabit, RGMII, follower**; rebuilt 2026-12-07 night after the owner chose gigabit; LS2–LS7_IN moved to F2/G19/D19/U11/T12/U12).
+    - [x] Audit fixes drawn (2026-12-07 night): whole schematic 810 parts, 812 spec entries, 0 mismatches.
     - [x] Pre-build symbol probe: the BSP75NQTA tab is the SOURCE (Diodes datasheet); the spec was fixed before drawing. F-RAM pin 7 is DNU (no HOLD). The PHY symbol labels pins 9/21 NC; wired per the current TI datasheet (9 → 21, 2.2 µF + 0.1 µF).
     - [x] F-RAM picked: Infineon CY15B204QN-40SXE (4 Mbit, Grade 1). QSPI1 is on 5 V VEXT pads, so a TXU0304-Q1 translates. LCSC stock 0 → JLC global sourcing.
     - [x] LED ports page (60 parts, verified): 6 × TCAN1462V-Q1 (VIO = V_UC), 2 × 60.4 Ω + 4.7 nF split termination, PESD2CANFD24VT-Q, ACT45B CMC footprints not fitted (Add into BOM off) bridged by 0 Ω links; STB from the '595 chain.
     - [ ] Load power page: bank studs, bank TVS (check reverse-battery behaviour with the bank fuse), bulk caps, BANK_A/B_MON, NTC1–4.
     - [ ] Universal-input circuit review (ADR-046 decision 7), then Inputs 1–32 / 33–64 and Input control and wake ('595 chain incl. DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB; comparators; wake OR; sensor-supply monitors; SAN wake).
     - [ ] Connectors page (TE AS layouts + H-MTD for ETH_MDI_P/N).
-    - [ ] Visual pass and ERC on every page; sourcing check like the gateway's. ERC now: only the dangling nets to unbuilt pages plus the 2 known CMC grid warnings (DLW32MH101XT2L symbol, as the gateway).
+    - [ ] Visual pass and ERC on every page; sourcing check like the gateway's.
+    - [ ] **Before the combined order: re-run the four-way audit** (levels, datasheet pin tables, consistency, fresh-eyes review) on both finished boards, including the pages still to be drawn. ERC now: only the dangling nets to unbuilt pages plus the 2 known CMC grid warnings (DLW32MH101XT2L symbol, as the gateway).
   - [x] GM SI fully saved (2026-12-07, owner "go ahead"): 100 % of both trucks' menus, plus linked pages.
     - '98: 4,104 menu pages + 537 linked. Donor: 4,704 + 1,375 linked. 7,988 new images.
     - Local and git-ignored: `silverado-platform/specs/powertrain-swap/gm-reference/`.
