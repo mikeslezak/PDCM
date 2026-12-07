@@ -1713,3 +1713,38 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - `transfer-case-controller.md` becomes the TCCM spec.
 - The cab-zone requirements lose the transfer-case and axle rows (the 4WD buttons and lamps move to the TCCM).
 - The MODULES.md TCU row becomes the TCCM.
+
+## ADR-041: Zone Controller Universal Inputs: 64 (Amends ADR-032's 32)
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner asked "Is 48 enough?"; Claude recommended 64). Revisit if the owner objects.
+
+**Context.**
+- The TCCM now takes the 4WD buttons, axle feedback, encoder and driveshaft sensors (ADR-040).
+- Even so, a fully optioned cab still needs about **49–52 inputs** (zone-controller-cab-requirements §2 recount):
+  - drivetrain inputs (P/N, MIL, brake ×2, park brake, cruise ×3, A/C ×2);
+  - HVAC (temperature, mode, recirculation, blower);
+  - key and ignition ×5, Key Node wake, start button, hood;
+  - Passlock, handwheel, tow/haul and tap;
+  - door jambs ×4, dome ×2, cargo, belt, EBCM lamps ×2;
+  - heated seats ×7;
+  - climate and light sensors ×6.
+- The owner keeps adding ideas, and wires run once (ADR-039 principle). A switch that has to move to another module later means re-wiring.
+
+**Decision.**
+- **64 universal inputs** on the shared zone-controller design (ADR-026 input type).
+- At that count the TC397's 76 analog pins run short, so the inputs are read through external automotive multi-channel ADCs on SPI (AEC-Q100).
+
+**Consequences.** The board grows. Front and rear zones may fit fewer channels; the population option is decided in the zone spec.
+
+## ADR-042: Phase-1 Start Credential Is the OBS Key; Config-Only Switchover to the Key Node
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "Yes the OBS Key as the start credential until the key node. As long as we make the switch over easy. Also we might build the key node right away."
+
+**Decision.**
+- **Until the Key Node is fitted, the OBS ignition key is the credential.** Its START contact is the crank request. The Passlock key read is an optional second check (OC §4.5).
+- **The switchover is configuration only, with no wiring change:**
+  - the Key Node's harness branch (CAN + wake line) and the cab-zone wake input are fitted from day one;
+  - the cab-zone firmware carries both credential paths, selected by configuration.
+- The Key Node may be built early, alongside the drivetrain modules (owner's call later).

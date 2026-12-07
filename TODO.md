@@ -82,6 +82,17 @@
 - [ ] HAL port to AURIX. The firmware modules above the HAL carry over.
 - [ ] Platform open decisions: ARCHITECTURE.md §9.
 
+### Owner ideas backlog (keep adding; the build list stays the focus)
+- [ ] **Cab addressable lighting** (ADR-036): OSIRE E3731i on ~6 OSP ports from the cab zone; LED boards behind every OBS control; door panels on the door modules.
+- [ ] **Cabin microphones** (ADR-037): overhead A2B 4-mic array on the head unit (voice, calls, road-noise cancellation). Parked acoustic security on the Key Node with its own wake-on-sound mic.
+- [ ] **Key Node** (ADR-015/042): may be built right away. Its harness branch and wake input are fitted from day one, so switching from the key is configuration only.
+- [ ] **Connectivity:**
+  - **Cellular:** a telematics/connectivity unit (MODULES.md TCU_C 0x50: automotive 5G/LTE modem + GNSS), on the gateway Ethernet switch.
+  - **Starlink:** a fused feed, an Ethernet port on the gateway switch, and the roof cable route.
+  - Roof antenna (cellular MIMO + GNSS) coax runs, installed once.
+  - Both sit in the untrusted domain behind the gateway firewall.
+- [ ] **Indicator LEDs:** find a 125 °C automotive part (the one exception to the 125 °C rule).
+
 ### Phase 1 — Project Setup ✅
 - [x] Repository setup with platform submodule
 - [x] CAN protocol documentation
