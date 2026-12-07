@@ -142,4 +142,5 @@ firmware/
 - Gateway schematic: EasyEDA "Silverado Gateway Rev A", script-built from silverado-platform `hardware/gateway/`. All six pages are done and netlist-verified, 422 parts (2026-12-06).
 - Its connectors and dual battery feed are in ADR-028, resized by ADR-035: AS210-98PA keyway A power/wake connector (6 × #20), H-MTD Ethernet, 8 × AS208-98PN CAN ports (3 × #20: CAN_H, CAN_L, GND).
 - Gateway PCB (2026-12-06): 8 layers (ADR-034), fully routed by our own router (`tools/easyeda_router/`), GND pours + stitching, EasyEDA DRC 0 errors / 0 ratlines, saved in PCB1.
-- Next: silkscreen pass, then fab outputs on a JLC 8-layer impedance stack-up (check the 100 Ω MDI pair first).
+- Gateway silkscreen clean; JLC sourcing checked (24 lines from authorized distributors, no downgrades: silverado-platform `hardware/gateway/sourcing.md`).
+- Next: design the other drivetrain-critical modules (cab zone controller → PBM-PT → pedal sensor → cluster). All boards are ordered at once; gateway fab outputs wait for that order.

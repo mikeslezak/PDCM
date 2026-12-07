@@ -32,6 +32,20 @@
   - Schematic swapped and netlist-verified, PCB updated at the same positions.
   - 21 nets re-routed by the router. **DRC 0, ratlines 0, saved.**
   - Confirm the box-mount part numbers and stock before ordering.
+- **Board size kept (160 × 110).** Owner asked whether a bigger board would help crowding:
+  - Parts cover ~37 % of the top side. The crowding is inside deliberately tight clusters.
+  - A bigger board would only buy hand-rework room and wider connector spacing.
+- **Silkscreen pass:**
+  - 300 designators moved beside their own parts, 18 of them at 80 % text.
+  - 4 went to the assembly layer: FB201, R203, R223, U200.
+  - Result: 0 text-on-text and 0 text-on-pad. Saved; DRC 0, ratlines 0.
+- **Assembly:** any big board house (JLC, PCBWay) can assemble everything: both sides, BGA with X-ray, the THT connectors.
+- **JLC catalogue check (5 boards):**
+  - 70 of 94 lines are in stock; the other 24 go to authorized distributors (`hardware/gateway/sourcing.md`).
+  - **Owner: "all top of the line parts": no swaps to fit stock.**
+  - TC397: JLC had exactly 5, so reserve them.
+- **Owner plan: order all modules at once.** Next, design the cab zone controller, then PBM-PT, the pedal sensor and the cluster. Gateway fab outputs come with the combined order.
+- **Later:** search for a 125 °C automotive indicator LED.
 
 ## Last session (2026-12-06, later): powertrain swap plan from GM service information
 
