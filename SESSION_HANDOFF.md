@@ -31,6 +31,14 @@
   - **ADR-032:** 32 universal inputs per zone board (amends ADR-026); door modules (DDM/PDM) take the door switches and lock motors.
   - **Swap D3–D5:** NQF now with an NQH-ready controller; axle actuator on the cab zone; 4LO through ECM X1:4 first.
   - **Lighting:** headlamp OFF = off, HEAD = AUTO (owner correction); brake wins over hazards; lighting laws out of scope.
+- **Build order for the drivetrain** (owner, platform ARCHITECTURE A7):
+  1. gateway
+  2. bench test
+  3. cab zone controller
+  4. PBM-PT
+  5. pedal sensor
+  6. cluster (IPC-Silverado, added by the owner)
+  - Later: front/rear zones, PBM-AUX, door modules, Key Node.
 - **Owner's next physical step:** the pre-teardown measurements on the running OBS truck (bridge.md §2), above all ABS speed circuit 1827.
 - **Gateway PCB:** the autorouter run (ultra-fast engine, repair phase) was still running at session end and never wrote its result. Next time: rerun with `maxRip: 0` (write the first pass straight away) and hand-finish.
 

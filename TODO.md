@@ -45,6 +45,13 @@
     - ADR-032: 32 inputs per zone board, door modules.
     - Headlamp OFF = off, HEAD = AUTO (owner correction); brake wins over hazards.
     - Lighting laws out of scope.
+  - [x] OWNER: build order for the drivetrain (platform ARCHITECTURE A7):
+    1. gateway
+    2. bench test
+    3. cab zone controller
+    4. PBM-PT
+    5. pedal sensor
+    6. cluster (IPC-Silverado: data from gateway + zones; Teensy front-end to be redesigned on vehicle-grade parts)
   - [ ] Zone-controller spec: size for **32 universal inputs** (ADR-032).
   - [ ] PBM design (now PBM-PT + PBM-AUX, ADR-031): coil emulators, hardware-follow paths, RUN_EN/CRANK_EN, fan logic with two coolant sensors and a hardware override.
   - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
