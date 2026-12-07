@@ -1907,7 +1907,7 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
    - the latch, gating and wake lines are on the standby P33/P34 balls.
 5. **Wetting supply:** VIN_PROT feeds a BTS7040-2EPA with two rails of 32 inputs each, each with sense and a voltage monitor.
 6. **Ethernet PHY:** TI's common footprint with the DP83TC812S-Q1 fitted (full datasheet public). The DP83TC818S-Q1 (MACsec) drops in.
-   - *Corrected 2026-12-07:* the DP83TG720S-Q1 (1G) does **not** drop in on this board. It supports only RGMII/SGMII, and decision 4 uses RMII. A gigabit zone uplink would need RGMII (about 5 more port balls).
+   - *Corrected 2026-12-07:* the DP83TG720S-Q1 (1G) does **not** drop in on this board. It supports only RGMII/SGMII, and decision 4 uses RMII. A gigabit zone uplink would need RGMII: 13 MCU balls (as on the gateway) against RMII's 7, so 6 more. The 6 balls RMII freed (D8, D10, E7–E10) now carry LS2–LS7_IN.
 7. **Open:** the universal-input circuit design is reviewed before those pages are drawn: pull-up and pull-down switching, the RES switch, and the wake thresholds.
 
 **Consequences.**
