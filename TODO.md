@@ -95,6 +95,13 @@
   - Roof antenna (cellular MIMO + GNSS) coax runs, installed once.
   - Both sit in the untrusted domain behind the gateway firewall.
 - [ ] **Indicator LEDs:** find a 125 °C automotive part (the one exception to the 125 °C rule).
+- [x] **ADR-044 additions (accepted):** gateway PHYs → DP83TG721S-Q1 (802.1AS time sync, TC10); gateway black-box recorder (eMMC part TBD, may need a 105 °C exception); parked-security accelerometer.
+- [ ] **Security system + remote start** (plan: silverado-platform `specs/security-remote-start.md`):
+  - Alarm/immobilizer on the cab zone; sensors: jambs, hood, tailgate/bed/toolbox (rear zone), mic, accelerometer, 60 GHz in-cabin radar (also child/pet left inside), battery tamper, battery-backed siren, GPS/cellular tracking.
+  - Remote start: phone over Bluetooth (near) and cellular (anywhere, signed end to end); a two-way fob (own UHF fob, or an aftermarket system via its data port).
+  - Proposed: Key Node grows into an overhead **security and access node** (BLE, UHF fob receiver, mic, accelerometer, radar).
+  - Provisions now: siren output, security inputs, overhead harness run.
+- [ ] OWNER: look for a two-way remote you like, or approve our own fob (plan §3).
 
 ### Phase 1 — Project Setup ✅
 - [x] Repository setup with platform submodule

@@ -1781,3 +1781,22 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - more lid connectors: about 8 H-MTD positions plus the M12 (multi-port H-MTD headers considered);
   - PCB re-placement and re-route of the Ethernet section.
 - **Zone and module specs** use the DP83TC818S-Q1 footprint for their Ethernet link.
+
+## ADR-044: Value-Review Additions: Time-Synced Ethernet PHYs, Gateway Black-Box Recorder, Parked-Security Accelerometer
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "Yes add all three."
+
+**Decision.**
+1. **Gateway 1000BASE-T1 PHYs move to the TI DP83TG721S-Q1.** It is pin-compatible with the DP83TG720S-Q1 and adds:
+   - IEEE 1588 / 802.1AS hardware time stamping, so every module shares one clock with the 88Q5192 TSN switch, and logs, camera frames and CAN events line up to the microsecond;
+   - OPEN Alliance TC10 sleep and wake over the link.
+
+   Zones use the DP83TC818S-Q1 (100BASE-T1 with MACsec, 1588 and TC10), whose footprint also takes the DP83TG721S-Q1.
+2. **Gateway black-box recorder.**
+   - Automotive-grade flash records every GM-bus and platform frame (CAN and key Ethernet metadata) with 802.1AS timestamps.
+   - It is a rolling log of at least 24–48 h, plus event-locked snapshots: alarm, fault, hard braking, crash.
+   - Uses: diagnostics, tuning and incident review.
+   - Capacity needs automotive eMMC, which is typically Grade 2. The part choice is made in the gateway spec; a 105 °C part would be a new exception for the owner to approve.
+   - Power-loss-safe writes (hold-up capacitance and a journaled file layout).
+3. **Parked-security accelerometer.** An automotive MEMS accelerometer with a motion/tilt wake output detects bumps, towing, jacking and wheel or catalytic-converter theft while parked. It lives on the always-on security node (ADR-037 amendment; see `specs/security-remote-start.md`). It wakes the cab zone, which runs the alarm.
