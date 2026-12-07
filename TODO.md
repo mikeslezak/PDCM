@@ -63,6 +63,7 @@
     5. pedal sensor
     6. cluster (IPC-Silverado: data from gateway + zones; Teensy front-end to be redesigned on vehicle-grade parts)
   - [ ] Zone-controller spec: size for **32 universal inputs** (ADR-032).
+  - [ ] Cab zone: ~6 OSP LED bus ports for cab lighting (ADR-036, ams OSRAM OSIRE E3731i): dash, HVAC/centre stack, console/floor, overhead, footwells, rear cab. Each port is data plus a switched, current-monitored 12 V feed plus GND. Also small LED boards behind each OBS control.
   - [ ] PBM design (now PBM-PT + PBM-AUX, ADR-031): coil emulators, hardware-follow paths, RUN_EN/CRANK_EN, fan logic with two coolant sensors and a hardware override.
   - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
   - [ ] Bench: E78 + 6L90 controller + gateway; record the DTCs with no BCM; HP Tuners options; E78 X1:50 speed output rate.

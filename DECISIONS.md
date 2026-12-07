@@ -1549,3 +1549,63 @@ Against ~16 per board (ADR-026), the cab zone is short.
 - **Tooling:** CAN and gateway power now use only #20 contacts: crimp M22520/2-01 with positioner M22520/2-10, insert/extract M81969/14-10.
 - **CAN harness:** 3-wire (twisted pair + reference), or 2-wire with C plugged.
 - **Still open:** C6 (whether keyway A rotates the insert on the footprint) applies to J500 as before.
+
+## ADR-036: Cab Lighting: Automotive Smart RGB LEDs (ams OSRAM OSIRE E3731i, OSP) Driven by the Cab Zone
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "Yes, if they're the overkill option, that's the one", and "the list you had above seems pretty reasonable".
+
+**Context.**
+- The owner wants individually addressable LEDs throughout the cab: ambient light, plus backlighting and status for every button and control.
+- Hobby addressable LEDs (WS2812/SK6812) were rejected:
+  - they are rated to about 85 °C;
+  - their single-wire timing is easily upset by vehicle noise;
+  - they report no faults;
+  - their colour varies from LED to LED.
+
+**Decision.**
+- **LED:** ams OSRAM **OSIRE E3731i**. Each package is an RGB LED with its own driver chip, AEC-Q102 qualified, and built for automotive interior ambient lighting.
+  - Control is ams OSRAM's **Open System Protocol (OSP)**: published, royalty-free, up to 1,000 LEDs per chain, run directly by the TC397 firmware.
+  - Inova ISELED was the alternative. It was not chosen: it is rated to 105 °C, and its protocol is proprietary and run by an alliance.
+- **Cab zone controller:** about **6 LED bus ports**, one each for:
+  - dash / instrument panel;
+  - HVAC panel and centre stack;
+  - console and floor;
+  - overhead;
+  - footwells;
+  - rear cab.
+- **Each port** carries the OSP data link, a switched and current-monitored 12 V feed, and ground. Each LED board regulates its own supply, which keeps harness current low and confines a fault to one port.
+- **OBS controls:** a small custom LED board replaces the stock bulbs behind each control (HVAC head, headlamp switch, 4WD buttons, and so on). Every button gets its own backlight and status colour; for example, the 4WD buttons show amber while shifting and green when engaged.
+- **Door panels:** driven by the door modules (ADR-032) with the same LEDs and protocol, synchronised over CAN.
+- **Firmware:**
+  - backlight brightness follows the dash dimmer (and an ambient-light sensor if fitted);
+  - colour themes;
+  - welcome and goodbye scenes;
+  - door-open and warning cues.
+
+**Consequences.**
+- The cab zone spec gains these ports: physical layer, connector sized to its circuits (ADR-035), and power per port.
+- Each OBS control needs its own small LED board.
+- To confirm in the datasheet and OSP application note: the operating temperature range, and the physical layer between boards (differential or not, cable length).
+
+## ADR-037: Cabin Microphones Belong to the Head Unit (Overhead MEMS Array on A2B)
+
+**Date**: 2026-12-06
+**Status**: Accepted. Owner: "All the things you mentioned but we will input these into the head unit, that seems like the best home for that input."
+
+**Decision.**
+- **Array:** 4 automotive MEMS microphones (AEC-Q103) in the overhead console by the mirror, connected over Analog Devices' **A2B** audio bus, which carries audio, power and control over one twisted pair.
+- **Processing:** the head unit hosts the A2B main node and does all four jobs:
+  - voice control;
+  - hands-free calling;
+  - parked acoustic security (glass break, voices while locked);
+  - active road-noise cancellation, together with the amplifier and chassis accelerometers.
+- **No mic hardware on the zone controllers.**
+  - They are mounted out of sight in sealed cases, where mics would mostly hear HVAC and dash noise.
+  - The TC397 cannot do speech recognition anyway.
+
+**Consequences.**
+- **Voice commands are requests, not actions** (ARCHITECTURE §4.2 rule 4, rule 6: the head unit is never in the control path). They go through the gateway's request whitelist, and the receiving module validates them.
+- **Parked security needs a low-power listening path while the alarm is armed.** The head unit's normal power draw is too high to stay on in a parked truck. This becomes a requirement for the head-unit hardware choice (ARCHITECTURE E5).
+- **A security event goes to the cab zone over CAN as an alert.** The cab zone owns the alarm response (gatekeeper, ADR-013).
+- **Road-noise cancellation** adds chassis accelerometers and a low-latency path to the amplifier. Both are infotainment-segment hardware.
