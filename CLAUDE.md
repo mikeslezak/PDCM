@@ -111,7 +111,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-033).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-034).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
@@ -141,4 +141,5 @@ firmware/
 **Phase 4 — Zone controller** (current): MCU chosen, Infineon AURIX TC397XX (ADR-027). No eval kit: the central gateway board is the first hardware and is built before the zone controllers.
 - Gateway schematic: EasyEDA "Silverado Gateway Rev A", script-built from silverado-platform `hardware/gateway/`. All six pages are done and netlist-verified, 422 parts (2026-12-06).
 - Its connectors and dual battery feed are in ADR-028: AS214-97PA keyway A power/wake connector, H-MTD Ethernet, 8 × AS208-35PN CAN ports.
-- Next: the gateway PCB.
+- Gateway PCB (2026-12-06): 8 layers (ADR-034), fully routed by our own router (`tools/easyeda_router/`), GND pours + stitching, EasyEDA DRC 0 errors / 0 ratlines, saved in PCB1.
+- Next: silkscreen pass, then fab outputs on a JLC 8-layer impedance stack-up (check the 100 Ω MDI pair first).

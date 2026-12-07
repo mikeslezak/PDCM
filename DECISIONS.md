@@ -1462,3 +1462,42 @@ Against ~16 per board (ADR-026), the cab zone is short.
 - **Display:** an automotive TFT sized to the OBS bezel opening (about 349 × 137 mm, 2.56:1). Wide temperature, sunlight-readable, optically bonded, auto-dimming. Candidates (automotive bar panels) are to be researched.
 
 **Consequences.** The IPC-Silverado Jetson/Teensy plan is superseded; its artwork assets are reused. MODULES.md and ARCHITECTURE E6 are updated. A cluster spec (`specs/cluster.md` in silverado-platform) comes next, in parallel with the gateway.
+
+## ADR-034: Gateway PCB Goes to 8 Layers and Is Routed by Our Own Router
+
+**Date**: 2026-12-06
+**Status**: Accepted (owner: "Go to 8 layers", then "you figured out how to route the other pcb, you can figure this one out even if it means you doing it manually in the browser")
+
+**Context.**
+- At 6 layers the gateway board (423 parts, 1,519 pads, 288 nets to route) had three signal layers.
+- EasyEDA's standard autorouter reached 2 % in 20 min.
+- Its ultra-fast engine left 23–34 nets open: the big rails V_UC / VIN_F / 5V_CAN / +3V3, CAN-A channel 1 and some PHY nets. Its last run also wrote 347 clearance violations, which were discarded.
+- Freerouting would have meant downloading and installing a tool; the owner preferred it done in the browser.
+
+**Decision.**
+- **8-layer stack-up:** L1 Top signals · In1 GND · In2 signals · In3 power pours (VDD, CANA_5V, CANB_5V) · In4 GND · In5 signals · In6 GND · Bottom signals.
+  - Four signal layers, each next to a GND or power plane. In2 sits between GND and the power layer; In5 sits between two GNDs.
+  - Rules are unchanged (JLC multilayer capability). Power width classes have a 0.2 mm minimum.
+- **Routing by our own router** (`tools/easyeda_router/`, this repo):
+  - A grid maze router with negotiated congestion (PathFinder) on a 0.08 mm grid. It runs in a Web Worker inside the EasyEDA page, and the page half writes the result through the `eda.*` API.
+  - Clearances come from exact per-layer distance fields of the fixed copper, with labels for "nearest" and "nearest other net". A step between two legal grid points is kept legal by a small margin (L²/8R).
+  - Power nets route wide and neck down only where they must (width levels, never below the class minimum).
+  - Result: all 288 nets / 660 connections, converged after 58 passes (7.4 min). 5,326 segments, 573 vias, 9.5 m of track. EasyEDA DRC: 0 errors, 0 ratlines.
+- **1000BASE-T1 MDI pair** (ETH_MDI_P/N, DC-block caps → H-MTD J501):
+  - Hand-drawn as a coupled pair on Top over In1 GND, 0.127 mm track and 0.127 mm gap, symmetric split at both ends.
+  - Lengths matched to 0.42 mm (about 3 ps). Each CM-termination resistor hangs on a 0.66 mm stub.
+  - NO_POURS keep-outs hold the Top GND pour about 0.5 mm off the pair.
+- **GND:** solid pours on Top and Bottom. 540 more stitching vias: an edge fence every 2 mm, 1 mm in from the edge, and an interior grid every 6.4 mm, all placed only where the router's model says they are legal.
+- **Board fixes found while routing:**
+  - C25 (core-supply output cap) moved from x 40 to next to L4/U3/R19. It had been placed 20 mm from its inductor, outside the VDD pour.
+  - CANB_5V pour on In3 extended down to y 37.4 mm for x ≥ 136 mm, so the U420/R424 stitch vias reach it.
+  - Five BGA dog-bones of power-class nets (QST, VAREF1/2, VBAT_ADC, VBAT2_ADC) widened from 0.127 to 0.2 mm, their class minimum.
+
+**Consequences.**
+- Fab moves to a JLC 8-layer impedance stack-up. Confirm the MDI width/gap in JLC's calculator for the chosen stack-up (≈100 Ω expected with ~0.1 mm prepreg) and adjust the pair before ordering.
+- RGMII, routed as-is:
+  - total length, MCU → series R → PHY: TX 30.8–35.4 mm, RX 32.6–40.5 mm;
+  - worst skew about 50 ps, well inside the RGMII budget because the PHY adds the clock delays;
+  - tune with serpentines only if bring-up shows a margin problem.
+- The router is reusable for the zone controllers.
+- Still to do: silkscreen pass, fab outputs (Gerber, BOM, pick-and-place), the case.

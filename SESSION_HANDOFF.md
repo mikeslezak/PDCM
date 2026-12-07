@@ -4,6 +4,28 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
+## Last session (2026-12-06, night): gateway PCB routed at 8 layers (ADR-034)
+
+- **Owner:** "Go to 8 layers", then (after EasyEDA's autorouters failed) "you can figure this one out even if it means you doing it manually in the browser". No downloads (Freerouting was declined).
+- **Stack-up:** Top sig · In1 GND · In2 sig · In3 power pours · In4 GND · In5 sig · In6 GND · Bottom sig.
+- **Our own router** in this repo, `tools/easyeda_router/`:
+  - `router_worker.js`: grid A* with negotiated congestion (PathFinder), exact clearance fields, power width levels.
+  - `router_main.js`: reads the board, runs the worker, writes the vias and tracks.
+  - How to load and drive it is in memory (`easyeda-quirks`, "Own router").
+  - Result: 288 nets, 660 connections, 58 passes in 7.4 min. 5,326 segments, 573 vias.
+- **Hand work:**
+  - The ETH_MDI pair (caps → J501) is a coupled 0.127/0.127 mm pair on Top, with NO_POURS keep-outs.
+  - C25 moved next to the core supply (L4/U3/R19).
+  - CANB_5V In3 pour extended (x ≥ 136, down to y 37.4).
+  - 5 power-class dog-bones widened to 0.2 mm.
+- **Finishing:** Top/Bottom GND pours and 540 stitching vias (2 mm edge fence, 6.4 mm grid).
+- **Result: EasyEDA DRC 0 errors, 0 ratlines. Saved.**
+- **Next:**
+  1. Silkscreen pass.
+  2. Fab outputs: confirm the JLC 8-layer impedance stack-up and the MDI pair geometry first.
+  3. Case design.
+- RGMII skew is ≤ ~50 ps; accepted (ADR-034).
+
 ## Last session (2026-12-06, later): powertrain swap plan from GM service information
 
 - **Donor (by VIN, decodes as 2011, not 2012):** 2011 Silverado 2500HD 4WD.
@@ -40,7 +62,7 @@
   6. cluster (IPC-Silverado, added by the owner)
   - Later: front/rear zones, PBM-AUX, door modules, Key Node.
 - **Owner's next physical step:** the pre-teardown measurements on the running OBS truck (bridge.md §2), above all ABS speed circuit 1827.
-- **Gateway PCB:** the autorouter run (ultra-fast engine, repair phase) was still running at session end and never wrote its result. Next time: rerun with `maxRip: 0` (write the first pass straight away) and hand-finish.
+- **Gateway PCB:** EasyEDA's autorouter never produced a usable result. Superseded by the 8-layer routing session above (ADR-034).
 
 ## Last Session
 - **Date**: 2026-12-04

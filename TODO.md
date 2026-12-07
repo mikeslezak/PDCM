@@ -1,12 +1,12 @@
 # TODO — PDCM Project
 
-## Current Phase: Phase 4 — Zone Controller (ADR-025), MCU AURIX TC397XX (ADR-027). Gateway schematic done (ADR-028); next: gateway PCB
+## Current Phase: Phase 4 — Zone Controller (ADR-025), MCU AURIX TC397XX (ADR-027). Gateway schematic done (ADR-028); gateway PCB routed at 8 layers (ADR-034); next: silkscreen + fab outputs
 
 ---
 
 ### Phase 4 — Zone Controller + Gateway (CURRENT — ADR-025, silverado-platform ARCHITECTURE.md)
 - [x] AURIX part check (E8) done. TC4x is rejected for heat, stock and NDA. **MCU = Infineon AURIX TC397XX256F300SBDKXUMA2** (ADR-027).
-- [ ] **RESUME HERE:** gateway PCB layout in EasyEDA (schematic complete 2026-12-06). No eval kit: the gateway board is the first hardware (spec: silverado-platform `specs/gateway.md`). OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
+- [ ] **RESUME HERE:** gateway PCB finishing: silkscreen pass, then fab outputs (the board is fully routed, DRC 0 / ratlines 0, saved in PCB1; ADR-034). No eval kit: the gateway board is the first hardware (spec: silverado-platform `specs/gateway.md`). OWNER buys a DAP miniWiggler (~CAD $126) before the boards arrive.
 - [ ] Gateway (seed module, platform §5): spec, then schematic. The gateway is built before the zone controllers.
   - [x] EasyEDA "Silverado Gateway Rev A", drawn by script from silverado-platform `hardware/gateway/*_page_spec.js`. **All six pages done (2026-12-06), 422 parts, every spec pin netlist-verified, ERC clean except the 2 known CMC grid warnings:**
     - Power (111 parts, dual battery feed), MCU (TC397 + 86), Ethernet (DP83TG720S-Q1 + 70).
@@ -32,8 +32,10 @@
     - Placement polished; JLC 6-layer rules.
     - BGA fanout; GND planes and stitching; Inner3 rail pours and stitching.
     - Width rules (platform `hardware/gateway/pcb_setup.js`).
-  - [ ] PCB: signal routing (ultra-fast autorouter, then hand-finish the ~34 open nets), DRC, RGMII length check, outer-layer GND pour, silkscreen.
-  - [ ] PCB fab outputs (Gerbers, BOM, pick-and-place) and a fab-check list. Order on JLC's 6-layer impedance stack-up (e.g. JLC06161H-3313) and check the 100 Ω MDI pair in their calculator.
+  - [x] PCB at **8 layers** (ADR-034), all 288 nets routed by our own router (`tools/easyeda_router/`, 58 passes, 7.4 min): 5,326 segments, 573 vias. Ethernet MDI pair hand-drawn as a coupled pair with a pour keep-out. Top/Bottom GND pours + 540 stitching vias (edge fence 2 mm, grid 6.4 mm). Fixes: C25 moved next to the core supply, CANB_5V pour extended, 5 power dog-bones widened to 0.2 mm. **EasyEDA DRC 0 errors, 0 ratlines** (2026-12-06).
+  - [x] RGMII length check: TX 30.8–35.4 mm, RX 32.6–40.5 mm end to end (≤ ~50 ps skew; the PHY adds the clock delays). Accepted; tune only if bring-up shows a margin problem.
+  - [ ] PCB: silkscreen pass (designator overlaps; move crowded ones to the assembly layer).
+  - [ ] PCB fab outputs (Gerbers, BOM, pick-and-place) and a fab-check list. Order on JLC's **8-layer** impedance stack-up and check the 100 Ω MDI pair (0.127/0.127 mm on Top over In1) in their calculator; widen or narrow the pair before ordering if needed.
   - [x] ADR-017 part correction: TLX9185A is a phototransistor coupler. Replaced by VOMDA1271 + 2N7002BKS (DECISIONS.md).
 - [ ] **Powertrain swap** (plan: silverado-platform `specs/powertrain-swap/`, 2026-12-06):
   - [x] GM service information for both trucks saved; chapters, bridge, harness tables, switch inventory, features.
