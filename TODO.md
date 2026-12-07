@@ -15,6 +15,8 @@
   - All modules mount in the cab (ADR-040). Heavy feeds are fused at the battery and enter through sealed firewall pass-throughs.
   - Gateway: add the automotive Ethernet switch before the combined order (ADR-039/043: Infineon 88Q5192).
     - [ ] **OWNER:** create a myInfineon account and get the 88Q5192 datasheet, ball map, hardware design guide and user/register manual (possibly an NDA). Save them in `PDCM/hardware/datasheets/88Q5192/`. If they're refused (or need an NDA you won't sign), fall back to **3 × NXP SJA1105S cascaded**: public datasheet, UM11040 register manual with a free NXP account, all-TI PHYs (ADR-043 amendment).
+    - **Search result (2026-12-07):** every 88Q5192 design document is NDA-only (Infineon: "Documents for Ethernet Solutions products are under NDA"). The route is an NDA through a franchised distributor, then a MyCases ticket for MyICP access. Only the brief and the package outline and footprint are public.
+    - [ ] **OWNER DECISION:** pursue that NDA, or switch to 3 × SJA1105S now.
     - [ ] Ethernet page redesign: switch + 2 × DP83TG720S-Q1 (cellular, ADAS) + the existing head-unit PHY behind the switch + KSZ9131 Starlink chain (magnetics, M12 X-coded).
     - [ ] Lid connectors: about 8 H-MTD + 1 M12. PCB: re-place and re-route the Ethernet section.
   - Gateway Rev A layout is done and saved (8 layers, DRC 0 / ratlines 0, silkscreen clean; ADR-034/035). Spec: silverado-platform `specs/gateway.md`.
@@ -70,6 +72,10 @@
     6. cluster (IPC-Silverado: data from gateway + zones; Teensy front-end to be redesigned on vehicle-grade parts)
   - [ ] Zone-controller spec: size for **32 universal inputs** (ADR-032).
   - [ ] Cab zone: ~6 OSP LED bus ports for cab lighting (ADR-036, ams OSRAM OSIRE E3731i): dash, HVAC/centre stack, console/floor, overhead, footwells, rear cab. Each port is data plus a switched, current-monitored 12 V feed plus GND. Also small LED boards behind each OBS control.
+    - Backlight method (ADR-036 amendment, 2026-12-07):
+      - kept factory controls: a flex carrier puts each LED where the bulb's glass sat;
+      - our own boards: LEDs on the button side, with no holes.
+    - [ ] **OWNER:** approve the E3731i 110 °C exception, with AS1163 + 125 °C LEDs at sun-exposed spots.
   - [ ] PBM design (now PBM-PT + PBM-AUX, ADR-031): coil emulators, hardware-follow paths, RUN_EN/CRANK_EN, fan logic with two coolant sensors and a hardware override.
   - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
   - [ ] Bench: E78 + 6L90 controller + gateway; record the DTCs with no BCM; HP Tuners options; E78 X1:50 speed output rate.

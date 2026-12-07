@@ -1588,6 +1588,21 @@ Against ~16 per board (ADR-026), the cab zone is short.
 - Each OBS control needs its own small LED board.
 - To confirm in the datasheet and OSP application note: the operating temperature range, and the physical layer between boards (differential or not, cable length).
 
+**Amendment (2026-12-07): how the backlight reaches each button.**
+- **Emitting side:** the E3731i is a top-emitter only, with no reverse-mount version, so it never shines through a board hole from behind. Light leaves the small window at one end of the package: centre that window, not the package, under the legend or hole.
+- **Factory OBS controls that are kept** (HVAC head, headlamp switch, and so on): a carrier puts the LED exactly where the bulb's glass sat.
+  - The '98 uses #74 (T1¾, about 5.6 mm) and #194/#161 (T3¼, about 10 mm) wedge bulbs, mostly in twist-lock sockets.
+  - A factory socket has only 2 contacts, but an OSP node needs power, ground, data in and data out. Each control therefore gets one flex circuit with a finger through each bulb hole, chaining that control's LEDs to a single connector.
+  - A bulb lights in all directions; the LED lights a forward cone. Where a factory light guide takes its light from the side of the bulb, add a white diffuser cap. Prototype each control.
+- **Boards we design** (custom cluster, TCCM/4WD buttons, new panels): the E3731i solders on the button side under each legend, with no hole. A white light-tight spacer between board and keycap stops bleed into the next button; keycaps are painted and laser-etched so only the legend glows.
+- **Alternatives re-checked 2026-12-07; OSIRE stays:**
+  - ISELED: driver rated 105 °C (Grade 2), documents only under NDA.
+  - Melexis MeLiBu MLX80142: Grade 0 driver for 2 separate LEDs, on Melexis's own protocol.
+  - AS1163 + plain LEDs: 125 °C, same OSP bus, but no per-LED factory calibration.
+  - No smart LED with the driver inside was found rated above 110 °C.
+- **Open:** the owner's decision on the 110 °C exception. The proposal is to use AS1163 + 125 °C LEDs at any spot in direct sun.
+- **Reference:** GM SI repair and removal pages for these controls are saved locally in silverado-platform `specs/powertrain-swap/gm-reference/obs-1998/` (git-ignored).
+
 ## ADR-037: Cabin Microphones Belong to the Head Unit (Overhead MEMS Array on A2B)
 
 **Date**: 2026-12-06
@@ -1832,3 +1847,8 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - Every link gets a TI PHY with a public datasheet: DP83TC818S-Q1 (100BASE-T1 with MACsec) and DP83TG721S-Q1 (1000BASE-T1).
   - Costs: more board area and about 3–5 W; no switch-level MACsec; 1 Gbit/s maximum per link.
 - The SJA1110A (NDA datasheet, one spare short, no MACsec) is no longer the fallback. The reason: the TC397 runs bare-metal firmware that configures the switch register by register, so open register documentation outranks integration.
+- **Document search result (2026-12-07):**
+  - No public datasheet, ball map, hardware design guide, register specification, reference schematic or SDK exists for the 88Q5192.
+  - Infineon (community moderator, 2025-10-06): "Documents for Ethernet Solutions products are under NDA." The route is an NDA through a franchised distributor, then a MyCases ticket for MyICP access.
+  - Public: product brief; package outline and footprint (PG-TFBGA-478-850: 19 × 19 mm, 0.8 mm pitch, 0.35 mm NSMD pads). These have no ball assignments.
+  - **Owner decision pending:** pursue that NDA, or switch to the SJA1105S fallback.
