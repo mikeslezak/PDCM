@@ -33,7 +33,21 @@
     - [x] Pre-build symbol probe: the BSP75NQTA tab is the SOURCE (Diodes datasheet); the spec was fixed before drawing. F-RAM pin 7 is DNU (no HOLD). The PHY symbol labels pins 9/21 NC; wired per the current TI datasheet (9 → 21, 2.2 µF + 0.1 µF).
     - [x] F-RAM picked: Infineon CY15B204QN-40SXE (4 Mbit, Grade 1). QSPI1 is on 5 V VEXT pads, so a TXU0304-Q1 translates. LCSC stock 0 → JLC global sourcing.
     - [x] LED ports page (60 parts, verified): 6 × TCAN1462V-Q1 (VIO = V_UC), 2 × 60.4 Ω + 4.7 nF split termination, PESD2CANFD24VT-Q, ACT45B CMC footprints not fitted (Add into BOM off) bridged by 0 Ω links; STB from the '595 chain.
-    - [ ] Load power page: bank studs, bank TVS (check reverse-battery behaviour with the bank fuse), bulk caps, BANK_A/B_MON, NTC1–4.
+    - [x] Load power page (ADR-048, owner "Diode B, smart A"), drawn and verified 2026-12-07: 76 parts, 0 mismatches; zone now 886 parts.
+      - BANK_A: LM74930-Q1 smart disconnect (back-to-back IAUTN06S5N008 pairs, 0.2 mΩ shunt; about 300 A short-circuit, 150 A / 14.6 ms breaker, OV cut-off about 30 V, IMON).
+      - BANK_B: LM74700-Q1 ideal diode + 2 FETs, EN = V_PREREG.
+      - SM8S24CAHM3 × 4; studs 7461098 (M6, 250 A); 4 board NTCs.
+    - [ ] MCU page: assign T13 = BANK_A_EN, U13 = BANK_A_FLT_N, W4 = BANK_A_IMON. Batch with the input-page pin changes into one MCU rebuild.
+    - [ ] **Parked-current budget (owner decision):** the logic-feed monitors VBAT_F/VBAT2_F (100k/10k, Power page; the gateway is the same) draw about 115 µA each when parked, against the zone's ≤ 150 µA. Options: 1M/100k + 100 nF, or switched dividers. Then a full parked-budget tally.
+    - [ ] Cab power plan:
+      - alternator load-dump suppression (avalanche rectifier) or a central suppressor; the SM8S24 clamps above the PROFET's 35 V suppressed-dump rating at full pulse current;
+      - bank fuse interrupting rating ≥ 2 kA (the 2009 MIDI datasheet says 1000 A).
+    - [ ] Zone PCB notes from Load power:
+      - LM74930 exposed pad floats (keep the GND pour off it);
+      - Kelvin CS+/CS− at the shunt;
+      - spread up to 8.6 W (BANK_A) and 3.6 W (BANK_B) at a full 80 A;
+      - NTC placement per ADR-048;
+      - 7461098 press-fit holes 1.45 ± 0.05 mm.
     - [ ] Universal-input circuit review (ADR-046 decision 7), then Inputs 1–32 / 33–64 and Input control and wake ('595 chain incl. DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB; comparators; wake OR; sensor-supply monitors; SAN wake).
     - [ ] Connectors page (TE AS layouts + H-MTD for ETH_MDI_P/N).
     - [ ] Visual pass and ERC on every page; sourcing check like the gateway's.

@@ -2036,3 +2036,77 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - TLF35584 at 105 °C ambient: 132–135 °C (gateway), 142–145 °C (zone);
   - tightest remaining part: TLS205B0 +3V3 at 117–119 °C against 125 °C.
 - **Sourcing:** XAL6060-223MEC, LTC4380, TLS4120 and the 100 µF hybrid have 0 LCSC stock, so they go through JLC global sourcing.
+
+## ADR-048: Zone Load-Bank Protection — Smart Disconnect on BANK_A, Ideal Diode on BANK_B
+
+**Date**: 2026-12-07
+**Status**: Accepted. Owner: "Diode B, smart A (Recommended)".
+
+**Context.**
+- Research: scratchpad `bank_ds/bank_protection.md`, with datasheets checked against the rendered pages.
+- **The spec's unidirectional SM8S across each bank fails on a reversed battery before the 80 A fuse opens.**
+  - About 0.8–1.8 kA flows for 8–60 ms (80 A MIDI curve).
+  - That is 12–19× the TVS's forward-surge I²t.
+  - If it fails open, the bank silently loses its load-dump clamp.
+- **The SM8S..AHE3 is "Not For New Designs".** Its successors are SM8S..AHM3 / ..CAHM3 (AEC-Q101).
+- **PROFET+2 12 V limits:**
+  - VS absolute maximum 28 V.
+  - VBAT(LD) 35 V, for a *suppressed* load dump.
+  - −VBAT(REV) 16 V for ≤ 2 min.
+  - The GND network is resistive only (47 Ω); ReverseON needs −IGND.
+  - In reverse polarity, ReverseON turns on every channel.
+
+**Decisions.**
+1. **BANK_A** (H and M tiers): TI **LM74930-Q1** (SNOSDF6) driving common-source back-to-back FETs.
+   - **Power path:**
+     - HGATE pair Q801/Q802 (load disconnect).
+     - DGATE pair Q803/Q804 (ideal diode, 0.5 µs reverse turn-off).
+     - Bourns CSS2H-3920R-L200F 0.2 mΩ sense resistor to the BANK_A plane.
+   - **Settings:**
+     - Short circuit at about 300 A (RISCP 3.65k).
+     - Circuit breaker at 150 A for 14.6 ms (RILIM 20.0k, CTMR 1 µF), with auto-retry after 22.7 s. FLT warns first.
+     - IMON at 1.34 V for 80 A (RIMON 4.64k), read on the MCU's spare analog ball W4 (AN18).
+     - OV cut-off at 29.1–31.4 V, from a 1M/20.5k ladder on BANK_A_IN.
+     - UVLO tied to EN. The datasheet's SW pin switches to the common node, which sits at 0 V while the disconnect FETs are off, so a ladder on SW would never release.
+   - **Control:**
+     - EN, MODE and UVLO = BANK_A_EN on T13 (P34.4), with a 100k pull-down. The bank is off in reset, when parked and in TLF FAILSAFE.
+     - FLT = BANK_A_FLT_N on U13 (P34.5), pulled up 10k to V_UC.
+   - **VS supply:** 2.2k + 1 µF + 100 nF. A BZX84J-C51 clamps VS and forward-clamps it at −0.7 V when reversed. A BAS16H from the common node feeds VS once the FETs are on.
+   - CAP 2.2 µF.
+   - HGATE inrush 4.7 nF + 100 Ω (about 1.5 A), with a BZX84J-C15 gate clamp.
+   - **The exposed pad (RTN) floats and must not join the GND plane.**
+   - It replaces the TPS1213-Q1 the research named: that part isn't in EasyEDA's library, and the LM74930 also integrates the ideal diode, IMON and OV cut-off.
+   - BANK_A fails dark, so nothing drivetrain-critical sits on it.
+2. **BANK_B** (L tier, LED-port feeds, RUN_EN, PT_WAKE, CRANK_EN, TC_EN): **LM74700-Q1** + 2 parallel FETs.
+   - EN = V_PREREG, as the Power page's logic-feed ideal diodes: active whenever the TLF35584 is up, about 1 µA in standby while the body diodes carry the leakage.
+   - It fails powered (body diodes).
+   - Body-diode mode is detected two ways: by NTC2 at the FETs, and by comparing VBAT_ADC with BANK_B_MON under load.
+3. **FETs:** Infineon IAUTN06S5N008 (60 V, 0.76 mΩ max, TOLL), 2 per position.
+   - 60 V because ISO 7637-2 pulse 1 puts about 43–45 V across the blocking FET (input clamped near −30 V while the bank holds +13 V).
+   - Conduction loss at a full 80 A:
+     - BANK_A about 6 W cold to 8.6 W hot;
+     - BANK_B 2.4–3.6 W.
+   - At a typical 40 A it is about a quarter of that. The PCB spreads it.
+4. **TVS:** Vishay SM8S24CAHM3 (bidirectional, AEC-Q101) on both sides of each stage. A reversed battery (−12.6 V) is not shorted.
+5. **Monitors:**
+   - BANK_A_MON 100k/10k (the bank is off when parked).
+   - BANK_B_MON 1M/100k + 100 nF, about 11 µA parked, because BANK_B stays live through the body diodes.
+6. **Board NTCs:** 4 × Murata NCU15XH103F60RC under 4.7k 0.1 % from VREF_5V, ratiometric to the ADC reference.
+   - Placement: NTC1 at the BANK_A FETs and shunt, NTC2 at the BANK_B FETs, NTC3 at the TLF35584, NTC4 between the output banks.
+7. **Studs:** Würth 7461098 (M6 stud, 250 A, press-fit), corrected from 74650195R, which is M5 / 85 A.
+
+**Consequences.**
+- **MCU page:** T13, U13 and W4 get assigned. This is done in one MCU-page rebuild together with the input-page pin changes.
+- **Firmware:**
+  - the BANK_A enable sequence;
+  - I²t from IMON;
+  - shedding load on the FLT early warning;
+  - cross-checking ΣPROFET IS against IMON;
+  - the BANK_B body-diode check;
+  - the SCP self-test at start-up is not available on this part (TPS1213 only).
+- **Vehicle level:**
+  - The SM8S24 clamps at 38.9 V, about 41 V hot, at full pulse current. That is above the PROFET's 35 V suppressed-load-dump rating.
+  - The truck therefore needs an alternator with load-dump suppression (avalanche rectifier) or a central suppressor; this is checked in the cab power-distribution plan.
+  - BANK_A's OV cut-off protects its own PROFETs regardless.
+- **Fuse:** the 2009 datasheet rates the 80 A MIDI fuse at 1000 A interrupting, against a stiff reverse short of about 1.8 kA. Confirm the fuse model in the cab power plan.
+- **Parked-current finding:** the existing logic-feed monitors on the Power page (VBAT_F, VBAT2_F, 100k/10k) draw about 115 µA each when parked. The gateway is the same. The zone's ≤ 150 µA budget can't be met as drawn. Owner decision pending.
