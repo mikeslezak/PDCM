@@ -4,7 +4,33 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-07, night): design audit of both boards; all schematic fixes applied and verified (ADR-047)
+## Latest (2026-12-08): zone Connectors page drawn; the zone schematic is complete (ADR-050)
+
+- **Zone: 20 of 20 pages drawn and netlist-verified.** 2,655 parts, 2,673 spec entries (with sub-parts), 0 mismatches, no single-pin nets.
+  - ERC: 0 errors; 8 known warnings (6 ONENETNAME on the bank FETs' stacked source stubs, 2 CMC symbol grid warnings on Ethernet).
+  - Page order fixed by API (Ethernet is page 5). The reorder read-back lags: re-read a few seconds later.
+- **Connector set (ADR-050):**
+  - J900 AS210-98PB (power/wake, the gateway's J500 contacts + its WAKE_IN circuit), J901 H-MTD, J910–J913 AS208-98PN CAN ports;
+  - J920 AS214-97SN (H tier on #16, M on #20), J921 AS216-26SN (M/L/LS on #20), J922 AS216-26SD (6 LED ports × 4), J930 AS220-35SN (64 inputs, QT1/QT2, SAN wake, CAN3; contact 74 reserved for the third sensor supply).
+  - Why it differs from the spec: TE's standard AS layouts mix contact sizes only in 14-97 and 20-39, and the 100-way signal insert was 21 contacts oversized (ADR-035 rule).
+  - The LED ports' "second 12 V/GND pair" is dropped (it would be paralleled contacts, ADR-018).
+  - Keyway plan per insert and zone role is in ARCHITECTURE.md §7.1. TE has 5 keyways (3 on shell 8), not 6 as that file said. The zone and gateway use all five 10-98 and all five 16-26 keyways, so other modules need other inserts.
+- **H-MTD part confirmed (closes audit N5/R17):** E6S147-40MT5-A exists. Rosenberger publishes data sheets under the generic "-Y" name (E6S147-40MT5-Y, preliminary rev 300): 125 °C, IPX7M/IPX9. It isn't in the public catalogue, so it's ordered on request. Every catalogued sealed H-MTD PCB plug is 105 °C.
+- **Library parts** (personal library, from `hardware/zone/gen/gen_conn_library.py`): footprints TE_AS214-97S_PCB, TE_AS216-26S_PCB, TE_AS220-35S_PCB; 4 symbols; devices TE AS210-98PB, TE AS214-97SN, TE AS216-26SN, TE AS216-26SD, TE AS220-35SN.
+  - Orientation check: the API's +Y is up on screen (gateway TE_AS208-98PN_PCB shows the key at 12 o'clock, A upper right, B at the bottom), so the gateway pin footprints are right and the socket footprints are mirrored correctly.
+  - Insert coordinates for 14-97, 16-26 and 20-35 added to `hardware/connectors/as_insert_arrangements.json` (MIL-STD-1560C).
+- **Gotcha (memory easyeda-quirks):** EasyEDA merges a combed stub group into ONE multi-segment wire. Deleting "one stub" removed J930's grounds 73 and 75–79; they were re-drawn with `__B.wireUp` and re-verified.
+- **Value review (zone):**
+  - Proposal: a **harness role ID**: a coding resistor in each zone's signal plug, read by one spare universal input in RES mode, so a zone confirms at every wake that its harness matches its configured role (cab/front/rear/roof). No board change.
+  - Proposal: make the spare CAN3 on J930 a **service CAN** for a cab-side laptop port (flashing and diagnostics without touching the vehicle buses).
+  - Found: M-tier channels (BTS7008, 7.5 A nominal) sit on 7.5 A #20 contacts, so firmware I²t must cap them at 7.5 A (TODO).
+- **Next:**
+  1. Four-way re-audit of both boards before the combined order, including a page-by-page visual pass (the zone pages are all drawn now).
+  2. Zone connector checks with TE and Rosenberger (TODO, ADR-050 open items).
+  3. PBM-PT, TCCM, pedal sensor, cluster.
+  4. Gateway PCB1 ECO together with the Ethernet switch rework.
+
+## Earlier (2026-12-07, night): design audit of both boards; all schematic fixes applied and verified (ADR-047)
 
 - **Why:** the owner got nervous about the number of mistakes found on the zone, so four auditors ran in parallel on both boards:
   levels, datasheet pin tables, gateway-specific parts and consistency, and a fresh-eyes review.
@@ -56,8 +82,6 @@
 - **Next:**
   1. Connectors page (TE AS layouts + H-MTD; WAKE_IN_MON monitor as on the gateway).
   2. Four-way re-audit of both boards, including a page-by-page visual pass, before the combined order.
-  3. PBM-PT, TCCM, pedal sensor, cluster.
-  2. Re-run the four-way audit on both finished boards before the combined order.
   3. PBM-PT, TCCM, pedal sensor, cluster.
   4. Gateway PCB1 ECO together with the Ethernet switch rework.
 

@@ -41,7 +41,7 @@
     - [x] **Parked current (owner, ADR-049):** re-baselined to ≤ 350 µA typical at 25 °C, bench-measured. VBAT_F/VBAT2_F monitors → 1M/100k + 100 nF on both boards, drawn and verified (zone 886 / gateway 429 parts, 0 mismatches; gateway IDs kept).
     - [x] Universal inputs (ADR-049), drawn and verified 2026-12-07: 8 cluster pages + Input control and wake (A1) + MCU rebuild.
       - Zone 2,638 parts; whole-zone check 2,656 spec entries, 0 mismatches.
-      - ERC: only WAKE_IN_MON dangling (Connectors), 6 expected TOLL-stub notes, 2 known CMC grid warnings.
+      - ERC then: only WAKE_IN_MON dangling (Connectors), 6 expected TOLL-stub notes, 2 known CMC grid warnings.
     - [ ] Cab power plan:
       - alternator load-dump suppression (avalanche rectifier) or a central suppressor; the SM8S24 clamps above the PROFET's 35 V suppressed-dump rating at full pulse current;
       - bank fuse interrupting rating ≥ 2 kA (the 2009 MIDI datasheet says 1000 A).
@@ -51,8 +51,15 @@
       - spread up to 8.6 W (BANK_A) and 3.6 W (BANK_B) at a full 80 A;
       - NTC placement per ADR-048;
       - 7461098 press-fit holes 1.45 ± 0.05 mm.
-    - [ ] Universal-input circuit review (ADR-046 decision 7), then Inputs 1–32 / 33–64 and Input control and wake ('595 chain incl. DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB; comparators; wake OR; sensor-supply monitors; SAN wake).
-    - [ ] Connectors page (TE AS layouts + H-MTD for ETH_MDI_P/N).
+    - [x] Universal-input circuit review (ADR-046 decision 7; done as ADR-049), then Inputs 1–32 / 33–64 and Input control and wake ('595 chain incl. DEN/DSEL, CANn_TERM, LS_EN, WET_DEN/DSEL, OSPn_STB; comparators; wake OR; sensor-supply monitors; SAN wake).
+    - [x] **Connectors page (ADR-050), drawn and verified 2026-12-08: the zone schematic is complete (20 of 20 pages).**
+      - J900 AS210-98PB power/wake (+ the gateway's WAKE_IN circuit), J901 H-MTD, J910–J913 AS208-98PN, J920 AS214-97SN, J921 AS216-26SN, J922 AS216-26SD (LED ports), J930 AS220-35SN (signals). 17 parts.
+      - Whole zone: 2,655 parts, 2,673 spec entries, 0 mismatches, no single-pin nets. ERC: 0 errors, 8 known warnings (6 bank-FET ONENETNAME, 2 CMC grid).
+      - New library parts (personal library): 3 footprints, 4 symbols, 5 devices, from `gen/gen_conn_library.py`; orientation checked (API +Y is up).
+      - Page order fixed: Ethernet is page 5.
+    - [ ] Zone connector checks before fab (ADR-050): TE drawings (keyway vs insert rotation C6, shell-16 rear-body Ø); TE confirms AS214-97SN / AS216-26SN / AS216-26SD / AS220-35SN / AS210-98PB are orderable AS2 PCB variants; Rosenberger quote + RN_143-01 / MB_879.
+    - [ ] Firmware rule (ADR-050): I²t caps each M-tier channel at 7.5 A continuous (the #20 contact rating).
+    - [ ] OWNER (later): zone bench harness parts: AS610-98SB, AS614-97PN, AS616-26PN, AS616-26PD, AS620-35PN plugs; #16/#20/#22D pin contacts; 600300-xx filler plugs for J900 C, J922 b/c, J930 74.
     - [ ] Visual pass and ERC on every page; sourcing check like the gateway's.
     - [ ] **Before the combined order: re-run the four-way audit** (levels, datasheet pin tables, consistency, fresh-eyes review) on both finished boards, including the pages still to be drawn. ERC now: only the dangling nets to unbuilt pages plus the 2 known CMC grid warnings (DLW32MH101XT2L symbol, as the gateway).
   - [x] GM SI fully saved (2026-12-07, owner "go ahead"): 100 % of both trucks' menus, plus linked pages.
@@ -82,7 +89,7 @@
     - FTSH-105 pad numbering.
     - TLF35584 DEVCTRL defaults (QCO/VREF enables).
     - Footprints vs maker drawings before fab: AS210-98 / AS208-98 insert drawings (+ keyway A on J500, C6), Rosenberger RN_143-01 / MB_879 for J501. Confirm the box-mount part numbers AS208-98PN / AS210-98PA and stock (ADR-035).
-    - Rosenberger E6S147-40MT5-A availability (datasheet preliminary); fallback E6S14A-40MT5-A (105 °C, same pins).
+    - Rosenberger E6S147-40MT5-A: **confirmed 2026-12-08** (data sheet E6S147-40MT5-Y, preliminary rev 300, 125 °C); not in the public catalogue, so order on request. Fallback E6S14A-40MT5-A (105 °C, same pins).
   - [ ] OWNER: harness parts for the bench: AS610-98SA plug (keyway A), AS608-98SN plugs, an H-MTD connector-saver lead (coding A), #20 socket contacts (ADR-035).
   - [x] Pre-layout checks (2026-12-06):
     - Surge-stopper SOA: Q1 → IPB120N10S4-03, C_TMR → 4.7 µF.

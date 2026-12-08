@@ -2175,3 +2175,52 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - Verify the thin-film and GCM capacitor datasheets at sourcing.
 - MIL and EBCM lamp inputs need harness-side lamp-equivalent loads.
 - Confirm the seat-belt and P/N taps tolerate the 114 kΩ input load.
+
+---
+
+## ADR-050: Zone Controller Connector Set (Cab Role); H-MTD Part Confirmed
+
+**Date**: 2026-12-08
+**Status**: Accepted. Hardware picks within ADR-018 (TE AS family, no paralleled contacts) and ADR-035 (connectors sized to their circuits); the owner delegates part choices.
+**Drawn**: zone "Connectors" page, silverado-platform `hardware/zone/gen/gen_connectors.py` (17 parts, 0 netlist mismatches). Library parts: `gen/gen_conn_library.py`.
+
+**Why the spec's connector plan changed.**
+- TE's standard AS layouts mix contact sizes only in **14-97** (4 × #16 + 8 × #20) and **20-39** (37 × #20 + 2 × #16). The spec's "two mixed-contact shells (#16 / #20 / #22D)" is not a standard part.
+- The spec's 100-way signal insert (22-35) would carry 21 more contacts than the board has circuits for, against the ADR-035 sizing rule.
+
+**Connector set (cab role).**
+
+| Ref | Part | Insert | Gender | Carries |
+|---|---|---|---|---|
+| J801–J803 | Würth 7461098 M6 studs (ADR-048) | — | — | BANK_A_IN, BANK_B_IN, PGND |
+| J900 | AS210-98PB | 10-98: 6 × #20 | pin | A VBAT_IN, B GND, C spare, D GND, E VBAT2_IN, F WAKE_IN (the gateway's J500 contacts) |
+| J901 | Rosenberger E6S147-40MT5-A | H-MTD | plug | 1000BASE-T1: 1/2 MDI pair, 3–6 outer contact → GND |
+| J910–J913 | AS208-98PN | 8-98: 3 × #20 | pin | CAN1 (Body) IN/OUT, CAN2 (Chassis/Safety) IN/OUT |
+| J920 | AS214-97SN | 14-97 | socket | #16 C/G/L/M: HS01–HS04 (H tier); #20: HS05–HS12 (M tier) |
+| J921 | AS216-26SN | 16-26: 26 × #20 | socket | HS13, HS14 (M); RUN_EN, PT_WAKE, CRANK_EN, TC_EN, HS21–HS32 (L); LS1–LS8 |
+| J922 | AS216-26SD | 16-26: 26 × #20 | socket | LED ports 1–6 (feed, GND, OSP_H, OSP_L); b, c spare |
+| J930 | AS220-35SN | 20-35: 79 × #22D | socket | IN01–IN64; QT1, QT2 and their returns; SAN_WAKE_IN + reference; CAN3 H/L/reference; contact 74 reserved for the third sensor supply (ADR-049 decision 12) with 75 its return; 4 signal grounds |
+
+1. **Sizing (ADR-035).** The 38 output circuits not on the LED connector fill 14-97 + 16-26 exactly (12 + 26). Signals: 69 circuits + 10 returns/reserve = 79. LED ports: 24 circuits on the smallest #20 insert that holds them (2 spare). Power: 6-way with 1 spare, as the gateway.
+2. **Contact sizes.** H tier on #16 (20 A). M tier on #20 (7.5 A, the BTS7008 channel's nominal rating): **firmware rule: I²t caps each M channel at 7.5 A continuous.** L tier and low-side on #20, above the spec's #22D. Signals on #22D (5 A).
+3. **LED ports.** Four contacts per port; H and L on adjacent contacts. The "second 12 V/GND pair" for the dash and rear ports is dropped: one feed on two contacts is a paralleled contact (ADR-018), and a #20 carries the 4 A dash feed alone. Ports: 1 dash = HS15, 2 rear cab = HS16, 3 HVAC = HS33, 4 console = HS34, 5 overhead = HS35, 6 footwells = HS36.
+4. **Gender.** Sockets wherever the zone supplies current (outputs, LED feeds, sensor 5 V); pins where the harness does (J900) and on the CAN ports (identical chain cables).
+5. **WAKE_IN** reuses the gateway's verified input (audit R14 TVS): 100 nF/100 V, 10 kΩ pulse-proof, SMF26A-HM3-18, BAV70-Q into WAKE_OR, 100 k / 10 k + 10 nF → WAKE_IN_MON. This closes the zone's last single-pin net.
+6. **Footprints.** MIL-STD-1560C coordinates (`hardware/connectors/as_insert_arrangements.json`, now with 14-97, 16-26 and 20-35); socket inserts mirrored in X because the receptacle stands on the board with its mating face up. **Orientation check:** the API's +Y is up on screen; the gateway's TE_AS208-98PN_PCB shows the key at 12 o'clock, A upper right, C upper left and B at the bottom, matching the standard's pin face. New footprints TE_AS214-97S_PCB, TE_AS216-26S_PCB, TE_AS220-35S_PCB; devices TE AS210-98PB, TE AS214-97SN, TE AS216-26SN, TE AS216-26SD, TE AS220-35SN. The shell-16 rear-body diameter (silk only) is estimated at 23.77 mm.
+7. **Keyways.** TE's catalogue gives 5 keyways (N, A, B, C, D), 3 on shell 8; ARCHITECTURE.md listed six (corrected). Plan, by insert:
+
+   | Insert | Gateway | Zone cab | Zone front | Zone rear | Zone roof |
+   |---|---|---|---|---|---|
+   | 10-98 | A | B | C | D | N |
+   | 14-97 | — | N | A | B | C |
+   | 16-26 outputs B | — | N | A | B | C |
+   | 16-26 LED ports | — | D | not fitted | not fitted | not fitted |
+   | 20-35 | — | N | A | B | C |
+
+   All five 10-98 and all five 16-26 keyways are then used: other modules pick other inserts for their power and I/O.
+8. **H-MTD part confirmed (closes audit N5/R17).** Rosenberger's data sheet E6S147-40MT5-Y (preliminary, rev 300, 2020-11-23; found through Sourcengine) gives a flanged straight PCB plug, −40…+125 °C, IPX7M/IPX9, coding A standard. The audit had tried the "-A" PDF path; Rosenberger publishes data sheets under the generic "-Y" name. The part is not in the public catalogue, so it is ordered on request. Every catalogued sealed H-MTD PCB plug (E6S14A single, E6S14B double, E6S14M hybrid) is −40…+105 °C; E6S14A-40MT5-A stays the fallback on the same PCB pattern.
+
+**Open.**
+- TE drawings: does an alternate keyway rotate the insert (ARCHITECTURE.md C6)? Shell-16 rear-body diameter.
+- TE: confirm AS214-97SN, AS216-26SN/SD, AS220-35SN and AS210-98PB are orderable PCB (AS2) variants, with stock.
+- Rosenberger: quote for E6S147-40MT5-A; read RN_143-01 (pinning) and MB_879 (panel piercing).

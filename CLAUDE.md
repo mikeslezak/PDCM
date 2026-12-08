@@ -111,7 +111,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-045).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-050).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
@@ -161,4 +161,4 @@ Every Silverado build follows the governing principles in silverado-platform `CL
 - Gateway PCB (2026-12-06): 8 layers (ADR-034), fully routed by our own router (`tools/easyeda_router/`), GND pours + stitching, EasyEDA DRC 0 errors / 0 ratlines, saved in PCB1. PCB1 predates the audit fixes. It stays out of sync until the Ethernet switch rework, so no fab outputs come from it.
 - Gateway silkscreen clean; JLC sourcing checked (24 lines from authorized distributors, no downgrades: silverado-platform `hardware/gateway/sourcing.md`).
 - Next: design the other drivetrain-critical modules (cab zone controller → PBM-PT → pedal sensor → cluster). All boards are ordered at once; gateway fab outputs wait for that order.
-- Cab zone controller (ADR-046): EasyEDA "Silverado Zone Controller Rev A", script-built from silverado-platform `hardware/zone/` with the gateway builder. 19 of 20 pages are drawn and netlist-verified (2,638 parts, 2026-12-07): Power, Load power (ADR-048 bank protection), MCU, Comms, Ethernet (gigabit), Outputs 1–3, Low-side and lines, Inputs 01-08 … 57-64 + Input control and wake (ADR-049), LED ports. Still to draw: Connectors.
+- Cab zone controller (ADR-046): EasyEDA "Silverado Zone Controller Rev A", script-built from silverado-platform `hardware/zone/` with the gateway builder. **All 20 pages are drawn and netlist-verified** (2,655 parts, 0 mismatches, 2026-12-08): Power, Load power (ADR-048 bank protection), MCU, Comms, Ethernet (gigabit), Outputs 1–3, Low-side and lines, Inputs 01-08 … 57-64 + Input control and wake (ADR-049), LED ports, Connectors (ADR-050: TE AS 10-98 / 14-97 / 16-26 ×2 / 20-35 + 4 CAN ports + H-MTD). Next: the four-way re-audit of both boards before the combined order.
