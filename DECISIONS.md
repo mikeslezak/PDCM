@@ -1305,6 +1305,7 @@ The owner settled the three open gateway questions in one message:
 
 **Date**: 2026-12-06
 **Status**: Accepted (owner: "Yes the gateway can transmit a whitelist, this is something that can grow over time if needed.")
+**Amended 2026-12-08 (ADR-052, owner):** PBM-PT also listens to GM's bus through a hardware receive-only tap, for the ECM's coolant temperature. The gateway stays the only module that can transmit on it.
 
 **Context.** The swap puts a 2011 Silverado 2500HD powertrain (E78 ECM, 6L90, NQF transfer case) in the 1998 K1500, without the 2011 BCM, HVAC module or cluster. The saved GM service information shows the L96 E78 gets these only as GM high-speed bus messages from the BCM:
 - cruise switch status
@@ -2311,3 +2312,80 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - bank-FET thermal model;
   - ADC cluster placement.
 - **Stock check at the order:** BZX84J-C13, SM8S24A-Q, ERA-3AEB1243V, TPS3840DL44-Q1.
+
+---
+
+## ADR-052: PBM Rev A Architecture — TC397, a Supply-Free ECM Follow Path, Reading the ECM Directly, a Dual-Fed Engine Bank
+
+**Date**: 2026-12-08
+**Status**: Accepted. Owner decisions:
+- MCU "TC397 + TLF35584 (Recommended)";
+- read the ECM directly: "We need to read the ECM, that's where a ton of information comes from for the gauges and that's what the temp should come from for the fans";
+- "search the internet to see how people in the tuner community has turned on fans" (findings in item 7).
+
+Everything else is a delegated part or circuit choice, reviewed independently (spec §14: 4 faults and 5 risks found in revision 1, all fixed in revision 2).
+**Spec**: silverado-platform `specs/pbm.md` (revision 2).
+**Amends**:
+- ADR-019 (its S32K3 MCU);
+- ADR-029 (PBM-PT listens on GM's bus, receive-only);
+- ADR-031 (the comparator sense stage; FAN2's bank);
+- the zone's ignition-switch feed (obs-controls §4.2; zone L-tier "ignition-switch sense feed" now spare);
+- ARCHITECTURE §4.1 and §7.1.
+
+**Decision.**
+1. **MCU: TC397XX + TLF35584**, as the gateway and zone. The zone's Power, MCU and Comms pages are reused.
+2. **Supply-free follow path.**
+   - Each ECM relay-command line (X1:40, X1:53, X1:28, X1:27, X1:14) ends in a coil emulator. The light load is fitted; the coil-equivalent footprint is fitted only if the bench shows ON-state checking.
+   - A detector powered by the bank or by the command itself drives the switch inputs directly. Thresholds hold down to a 4.5 V cold crank.
+   - **The PBM-PT's own MCU and logic supply are not needed to start or run the engine.**
+3. **Self-holding RUN:** RUN = RUN_EN ∨ (KEY_IGN1 ∧ RUN).
+   - **The key holds a RUN the zone set; it never sets one.** A running engine survives a zone failure, and a defeated cylinder or a jumper on the key wire can't power the ECM (VTD is off in the E78).
+   - **The OBS ignition switch is fed from PBM-PT channel A4** (always-on), so this limp-home doesn't die with the zone.
+   - P11 drives circuit 5985 from RUN through a diode, as GM fed it from the key.
+4. **MCU authority is set in hardware.**
+   - The PT build has the MCU-on resistors not fitted.
+   - Cuts go through OVR ∧ SS1 (two series NMOS), void while the TLF35584 says the MCU is unhealthy.
+   - Exceptions with their own hardware paths:
+     - after-run;
+     - one prime pulse of ≤ 3 s per RUN rising edge, SS1-gated;
+     - SPI control of the always-on tier while parked.
+5. **Fire-risk channels switched twice (ADR-005):**
+   - **Fuel pump:** X4 = (F28 ∨ PRIME) ∧ RUN, in series with X4b = RUN.
+   - **Starter:** X5 = F27 ∧ CRANK_EN ∧ PN (EN/UVLO = CRANK_EN), in series with X5b = CRANK_EN.
+   - Each is a separate TPS12112-Q1 driver. No single shorted FET or stuck logic output runs the pump or cranks.
+6. **Banks:**
+   - **BANK_A:** one feed, LM74930-Q1, EN = RUN ∨ after-run. Carries FAN1 and the A/C clutch.
+   - **BANK_B (engine):** two feeds (about 150 A each on 2 AWG), each with an LM74700-Q1, OR'ed. Carries FAN2.
+7. **Fans read the ECM.**
+   - **Temperature source:** the ECM's coolant temperature from **CAN3, a hardware receive-only tap on GM's bus** (fitted, on J914). TXD is tied recessive and the MCU TX pin is unconnected; no termination; a stub of ≤ 0.3 m near the ECM.
+   - The gateway's copy is the cross-check. ECT2 is the independent backup and the hardware 100 % override (about 113 °C).
+   - Fan power follows RUN, with FAN2 staggered.
+   - **ECM fan pin:**
+     - GM SI shows none on the L96 (X1:58 absent; X1:17 and X1:41–42 "not available").
+     - The HP Tuners community: the 2011+ 2500-truck E78 runs fans from the scan tool but not from ECT/A/C pressure; experienced tuners call e-fans on the E78 not possible.
+     - One unverified 2025 claim used X1:41 with a mail-in custom calibration its author calls dangerous.
+     - So the fans don't depend on it. F_FAN1/F_FAN2 follow inputs are reserved (wire once). Firmware rule: no unverified E78 operating system.
+8. **Switch tiers:**
+   - **X:** 6 × TPS12112-Q1 + external FET, ≥ 40 A, M6 studs, EN/UVLO off when parked. Auto-retry, except the starter (latch-off, reset every crank). Single-FET dV/dt or precharge for inrush.
+   - **P:** 16 × BTS70020-1ESP.
+   - **A:** 3 × TPS2HCS10A-Q1 (ECM BATT, DLC, TCM BATT parallel pair, KEY_FEED, spare), ≤ 5 A per channel at 105 °C.
+     - **LHI = RUN ∨ ¬(AON_OK ∧ TAKEN):** ON in hardware while RUN, at power-up, or if AON_5V sags (a supervisor raises LHI before VDD is lost; per-device VDD hold-up).
+     - ~22 µA low-power mode per device while parked.
+   - **LS:** 4 × BTF3080EJ.
+9. **CAN:**
+   - Body (N) and Chassis/Safety (A) IN/OUT pairs;
+   - J914 GM tap (B group);
+   - no Ethernet.
+10. **Connectors** use inserts no zone or gateway uses: J900 AS208-35 (6 × #22D), J920 AS222-21 (21 × #16), J930 AS218-35 (66 × #22D). PT keyway N, AUX keyway A. Feeds on M8 studs, X outputs on M6.
+11. **EasyEDA:** project "Silverado PBM Rev A" created (uuid 23128e51…), 13 pages planned.
+
+**Consequences.**
+- **Firmware rules:** spec §12 (11 rules).
+- **The zone's L-tier "ignition-switch sense feed" becomes spare.** The zone still reads ACC/RUN/START as SW_HI inputs.
+- **Open:**
+  - **Bench:** load currents and inrush; relay coil resistance; the ECM's ON-state check; keep-alive currents; the E78 fan driver; 5985 loss behaviour.
+  - **Fan model** and the ECT2 location.
+  - **Stock check:** TPS2HCS10A-Q1, TPS12112-Q1, AS222-21, AS208-35, AS218-35, M8 REDCUBE.
+  - **X-tier thermal model.**
+  - **Module IDs (E7).**
+  - **Battery-side fuses.**

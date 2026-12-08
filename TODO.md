@@ -60,7 +60,7 @@
     - [x] **Re-audit of the post-audit pages (ADR-051, 2026-12-08):** three parallel reviewers (levels, pin tables, fresh eyes) + Claude's checks against datasheets and the EasyEDA symbols. No wrong pin; 3 faults fixed (SAN unpowered when parked, V_UC 113.5 µF > 47 µF, 16 V caps on the off-board sensor supplies); ~25 risks fixed or dispositioned. Record: silverado-platform `hardware/audit-2026-12-08/`. Firmware rules consolidated in `specs/zone-firmware-rules.md`.
       - Owner: crank lines kept as is; CAN ports keyed by segment group (Body N, Chassis/Safety A, others B).
     - [x] ADR-051 fixes drawn: zone 2,687 parts, 0 mismatches; gateway J500/CAN ports/Q3/R13 with IDs kept (428 parts, 0 mismatches). Gateway edits join the PCB1 ECO list.
-    - [ ] OWNER: reopen the zone project in the EasyEDA editor tab (it shows the Start Page after a project switch; openProject by API no longer loads it), or approve a reload.
+    - [x] Editor tab recovered without a reload (2026-12-08): the PBM project was created from the Start Page and opened in the same tab.
     - [ ] ADR-051 bench items: wake-pin leakage at temperature (L6), ESD2CAN36 holding voltage (L8), ISO pulse 1 on BANK_A (V12), TC397 standby current vs QST back-feed (V8/L5).
     - [ ] ADR-051 before layout: C_ISCP de-glitch footprint (TI §7.3.6), PGND stud derating (L17), bank-FET thermal model (L11), ADC cluster placement rule + NTC near the ADCs (V23), LM74930 EP own net/keep-out (V22).
     - [ ] Stock at the order (ADR-051): BZX84J-C13 (C551001), SM8S24A-Q (C1983507), ERA-3AEB1243V (C2074752), TPS3840DL44DBVRQ1 (C2869787, 15 pcs).
@@ -139,7 +139,36 @@
       - kept factory controls: a flex carrier puts each LED where the bulb's glass sat;
       - our own boards: LEDs on the button side, with no holes.
     - [x] **OWNER:** approved the E3731i 110 °C exception on 2026-12-07 (ADR-036 amendment). AS1163 + 125 °C LEDs go at sun-exposed spots, and firmware dims and switches off by temperature.
-  - [ ] PBM design (now PBM-PT + PBM-AUX, ADR-031): coil emulators, hardware-follow paths, RUN_EN/CRANK_EN, fan logic with two coolant sensors and a hardware override.
+  - [x] PBM hardware spec (ADR-052, 2026-12-08): silverado-platform `specs/pbm.md`.
+    - Revision 2 after an independent review (4 faults and 5 risks fixed: spec §14).
+    - MCU TC397 (owner). Supply-free ECM follow path. Self-holding RUN: the key holds, never sets.
+    - The OBS ignition switch is fed from PBM-PT A4. The starter and pump are switched twice. Dual-fed engine bank.
+    - Fans read the ECM coolant temperature directly on a receive-only GM tap (owner).
+    - Connectors on inserts 8-35 / 18-35 / 22-21.
+    - EasyEDA project "Silverado PBM Rev A" created (uuid 23128e51…).
+  - [ ] PBM page specs (`hardware/pbm/`), in this order:
+    1. Power (zone copy);
+    2. Load power (dual BANK_B, AON_5V);
+    3. ECM interface;
+    4. P tier;
+    5. X tier;
+    6. Always-on;
+    7. Fans and sensors;
+    8. Inputs;
+    9. Comms;
+    10. Connectors;
+    11. MCU pin allocation last, once the I/O count is final.
+    Then the EasyEDA build, netlist check and a four-way audit, as for the zone.
+  - [ ] PBM open items (spec §13):
+    - bench: load currents and fan inrush, GM relay coil resistance, whether the ECM checks ON-state open load, ECM/TCM keep-alive currents, what the ECM/TCM do if 5985 drops with IGN1 present;
+    - fan model: must run 100 % on a released PWM line; ECT2 location;
+    - stock check: TPS2HCS10A-Q1, TPS12112-Q1, AS222-21, AS208-35, AS218-35, M8 REDCUBE press-fit;
+    - X-tier thermal model;
+    - module IDs (E7);
+    - battery-side fuses (BANK_A ~100 A, BANK_B1/B2 ~150 A each on 2 AWG).
+    - the zone's L-tier "ignition-switch sense feed" is now spare (the OBS switch is fed from PBM-PT A4).
+  - [x] OWNER 2026-12-08: read the ECM directly. The PBM-PT CAN3 receive-only GM tap is fitted, and the fans take the ECM's coolant temperature first-hand.
+  - [ ] Bench: does the E78 have a cooling-fan driver? GM SI says no (X1:17 "not available", X1:58 absent on the 56-way X1). Check HP Tuners' E78 calibration for fan outputs/tables, and scope X1:41 and X1:17 while the scan tool commands the fan. Tuner community (HP Tuners forum): the 2011+ 2500-truck E78 runs fans only from the scan tool. The one working claim (X1:41) needs a mail-in custom calibration its author calls dangerous, so we don't use it (firmware rule 11). PBM-PT has F_FAN1/F_FAN2 follow inputs ready either way.
   - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
   - [ ] Bench: E78 + 6L90 controller + gateway; record the DTCs with no BCM; HP Tuners options; E78 X1:50 speed output rate.
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.

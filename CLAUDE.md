@@ -161,4 +161,14 @@ Every Silverado build follows the governing principles in silverado-platform `CL
 - Gateway PCB (2026-12-06): 8 layers (ADR-034), fully routed by our own router (`tools/easyeda_router/`), GND pours + stitching, EasyEDA DRC 0 errors / 0 ratlines, saved in PCB1. PCB1 predates the audit fixes. It stays out of sync until the Ethernet switch rework, so no fab outputs come from it.
 - Gateway silkscreen clean; JLC sourcing checked (24 lines from authorized distributors, no downgrades: silverado-platform `hardware/gateway/sourcing.md`).
 - Next: design the other drivetrain-critical modules (cab zone controller → PBM-PT → pedal sensor → cluster). All boards are ordered at once; gateway fab outputs wait for that order.
-- Cab zone controller (ADR-046): EasyEDA "Silverado Zone Controller Rev A", script-built from silverado-platform `hardware/zone/` with the gateway builder. **All 20 pages are drawn and netlist-verified, re-audit fixes applied (ADR-051)** (2,687 parts, 0 mismatches, 2026-12-08): Power, Load power (ADR-048 bank protection), MCU, Comms, Ethernet (gigabit), Outputs 1–3, Low-side and lines, Inputs 01-08 … 57-64 + Input control and wake (ADR-049), LED ports, Connectors (ADR-050: TE AS 10-98 / 14-97 / 16-26 ×2 / 20-35 + 4 CAN ports + H-MTD). Next: PBM-PT hardware spec; ADR-051 bench and pre-layout items.
+- Cab zone controller (ADR-046): EasyEDA "Silverado Zone Controller Rev A", script-built from silverado-platform `hardware/zone/` with the gateway builder. **All 20 pages are drawn and netlist-verified, re-audit fixes applied (ADR-051)** (2,687 parts, 0 mismatches, 2026-12-08): Power, Load power (ADR-048 bank protection), MCU, Comms, Ethernet (gigabit), Outputs 1–3, Low-side and lines, Inputs 01-08 … 57-64 + Input control and wake (ADR-049), LED ports, Connectors (ADR-050: TE AS 10-98 / 14-97 / 16-26 ×2 / 20-35 + 4 CAN ports + H-MTD). ADR-051 bench and pre-layout items are open.
+- PBM (ADR-052, 2026-12-08): hardware spec silverado-platform `specs/pbm.md`, revision 2 after an independent review.
+  - The fans read the ECM's coolant temperature directly, through a receive-only GM tap (owner).
+  - Self-holding RUN: the key holds, never sets.
+  - The starter and pump are switched twice.
+  - MCU TC397 + TLF35584 (owner).
+  - A supply-free ECM follow path: the PBM-PT's MCU is not needed to start or run the engine.
+  - A dual-fed engine bank.
+  - Tiers: X (TPS12112-Q1 + external FETs), P (BTS70020-1ESP), A (TPS2HCS10A-Q1, always-on with a µA low-power mode).
+  - EasyEDA project "Silverado PBM Rev A" created.
+  - Next: PBM page specs in `hardware/pbm/`, then the build.

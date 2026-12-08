@@ -4,7 +4,62 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08, later): re-audit of the post-audit zone pages; all fixes drawn on both boards (ADR-051)
+## Latest (2026-12-08, evening): PBM-PT hardware spec, revision 2 (ADR-052); EasyEDA tab recovered
+
+- **Owner decisions:**
+  - MCU **TC397 + TLF35584** for the PBM;
+  - **read the ECM directly** ("that's what the temp should come from for the fans");
+  - search the tuner community for ECM fan control (results below).
+- **Spec:** silverado-platform `specs/pbm.md` revision 2, ADR-052 rewritten to match.
+  - **Supply-free ECM follow path:** the PBM-PT's MCU and logic supply are not needed to start or run the engine.
+  - **Self-holding RUN** = RUN_EN ∨ (KEY_IGN1 ∧ RUN): the key holds, never sets. The OBS ignition switch is fed from PBM-PT A4 (KEY_FEED), so this survives a zone failure. P11 drives 5985 from RUN.
+  - **Starter and pump switched twice** (X4b, X5b with their own TPS12112-Q1).
+  - **Dual-fed engine bank** (2 × LM74700, about 150 A feeds).
+  - **Tiers:**
+    - X: TPS12112-Q1 + external FETs on M6 studs;
+    - P: 16 × BTS70020-1ESP;
+    - A: 3 × TPS2HCS10A-Q1 with LHI = RUN ∨ ¬(AON_OK ∧ TAKEN). ON in hardware while RUN, at power-up, or if AON_5V sags; ~22 µA low-power mode parked.
+  - **Fans:** ECM coolant temperature from CAN3, a hardware receive-only GM tap on J914 (fitted). Then the gateway's copy, then ECT2 + a hardware 113 °C override.
+  - **Connectors on new inserts:** 8-35 (J900), 22-21 (J920), 18-35 (J930), PT keyway N / AUX keyway A. ARCHITECTURE §7.1 updated.
+- **Independent review of revision 1:** 4 faults and 5 risks, all fixed (spec §14):
+  - the key limp-home died with the zone;
+  - AON loss in low-power mode sent the A tier to SLEEP;
+  - one shorted FET could crank or run the pump;
+  - keyways collided with the front/rear zones;
+  - the key + a jumped solenoid could start the engine;
+  - cold-crank thresholds and pin ratings were missing;
+  - an inrush trip could leave both fans off;
+  - the prime could retrigger;
+  - 5985 dropped with the zone.
+- **Tuner community on E78 fans** (HP Tuners forum):
+  - the 2011+ 2500-truck E78 runs fans from the scan tool only, not from ECT/A/C pressure; experienced tuners say "not possible… E38 trucks only";
+  - one unverified 2025 claim used X1:41 via a mail-in custom calibration its author calls dangerous;
+  - GM SI: X1:17 and X1:41–42 are "not available" on our end view.
+  - **So** PBM-PT runs the fans from the ECM's coolant temperature off the bus; F_FAN1/F_FAN2 inputs are reserved; bench: scope X1:41/X1:17 during a scan-tool fan test.
+- **Cross-document changes:**
+  - zone spec (ignition-switch feed now spare; RUN_EN contract wording);
+  - cab requirements row 54;
+  - obs-controls §4.2 (feed from PBM-PT A4; the §19 question settled);
+  - obs_switch_inventory.csv;
+  - engine-ecm.md §4.15;
+  - powertrain-power.md;
+  - ADR-029 note (PBM-PT listens, receive-only).
+- **EasyEDA:**
+  - the stuck editor tab was recovered without a reload: click the blank Start Page tab, then Quick Start → New Project;
+  - project **"Silverado PBM Rev A"** (uuid 23128e513a264d7c9d5745e7b64155b5) is open in tab 699477375 on page P1;
+  - `hardware/pbm/power_page_spec.js` copied from the zone.
+- **Value review:**
+  - The PBM-PT's MCU is not needed to start or run the engine, and in the PT build the MCU physically can't turn on an engine load. Both are checkable on the board.
+  - Reading the ECM directly removes the gateway from the fan path.
+  - Stud sizes differ for feeds and outputs.
+  - The P/N tap is cross-checked against the TCM range to cut the starter.
+  - The always-on channels log the ECM/TCM keep-alive current (parasitic drain).
+- **Next:**
+  1. PBM page specs in `hardware/pbm/` (TODO order: Load power, ECM interface, P/X/A tiers, fans, inputs, comms, connectors, then the MCU pin allocation);
+  2. build in EasyEDA;
+  3. the four-way audit.
+
+## Earlier (2026-12-08, later): re-audit of the post-audit zone pages; all fixes drawn on both boards (ADR-051)
 
 - **Re-audit:** three parallel reviewers covered the ~1,850 parts drawn after the 2026-12-07 audit: levels and ratings, datasheet pin tables, and a fresh-eyes review.
   - Claude checked every fault and risk against the datasheets and the EasyEDA symbol pins the reviewers could not see.
