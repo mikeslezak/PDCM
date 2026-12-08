@@ -78,6 +78,11 @@
     - [ ] **OWNER DECISION:** pursue that NDA, or switch to SJA1105S now.
       - The function check (2026-12-07, ADR-043 note) found the SJA1105S keeps what the truck uses. It loses MACsec in the switch, 2.5G/10G, preemption/802.1CB and L3/L4 filtering.
       - Recommendation: 4 × SJA1105S, 13 links.
+      - **2026-12-08, owner-supplied Infineon documents** (silverado-platform `specs/gateway-ethernet-switch-research.md`):
+        - The 88Q5192 datasheet link is only a redirect into Infineon's NDA portal (MyICP).
+        - The 88Q5152 datasheet is public but hardware-only, with no register manual. That's a different chip: 9 ports, not pin-compatible.
+        - The **88Q2220M/88Q2221M PHY** datasheet is complete: Grade 1, MACsec, all registers.
+        - **New option:** SJA1105S + 88Q2220M PHYs gives MACsec on every link with no NDA. At the zones it swaps the DP83TG720S-Q1 for the 88Q2220M; no zone PCB exists yet.
     - [ ] **OWNER:** request the DP83TC818S-Q1 full datasheet with a TI login. Zone MACsec needs it with either switch. The public datasheet is an 18-page summary.
     - [ ] Ethernet page redesign: switch + 2 × DP83TG720S-Q1 (cellular, ADAS) + the existing head-unit PHY behind the switch + KSZ9131 Starlink chain (magnetics, M12 X-coded).
     - [ ] **Zone uplinks are gigabit (ADR-046 gigabit amendment):** every zone-facing switch port gets a 1000BASE-T1 PHY (DP83TG720S-Q1, leader strap), and the zone harness runs use 1000BASE-T1-rated shielded cable on H-MTD.
@@ -146,10 +151,18 @@
     - Fans read the ECM coolant temperature directly on a receive-only GM tap (owner).
     - Connectors on inserts 8-35 / 18-35 / 22-21.
     - EasyEDA project "Silverado PBM Rev A" created (uuid 23128e51…).
-  - [ ] PBM page specs (`hardware/pbm/`), in this order:
-    1. Power (zone copy);
-    2. Load power (dual BANK_B, AON_5V);
-    3. ECM interface;
+  - [ ] PBM page specs (`hardware/pbm/`), in this order. **Drawn and netlist-verified 2026-12-08: Power, Load power, ECM interface (431 parts, 0 mismatches).**
+    1. [x] Power (zone copy, 134 parts).
+    2. [x] Load power (141 parts): M10 studs (no M8 REDCUBE in the library), three FETs per BANK_B feed, AON_5V from two regulators in series (TPS7A16-Q1 at 5.76 V, then TPS7B8150-Q1), TPS3840DL44 AON_OK, six NTCs.
+    3. [x] ECM interface (156 parts):
+       - 2 × 1.0k light loads;
+       - PNP detectors for the low-side commands and TPS3840PL30 detectors for the high-side ones;
+       - back-to-back PMOS RUN hold;
+       - P/N comparator;
+       - crank AND, prime window, SS1 buffer, after-run gates;
+       - 11 monitors.
+       - Not fitted (`__DNP_PECM`): the ON-state load options and the fan-request light loads and monitors.
+       - Low-leakage BAS116H on the P/N clamp, the prime discharge and RUN_EN: a hot Schottky would have read Park as in gear.
     4. P tier;
     5. X tier;
     6. Always-on;
@@ -162,7 +175,7 @@
   - [ ] PBM open items (spec §13):
     - bench: load currents and fan inrush, GM relay coil resistance, whether the ECM checks ON-state open load, ECM/TCM keep-alive currents, what the ECM/TCM do if 5985 drops with IGN1 present;
     - fan model: must run 100 % on a released PWM line; ECT2 location;
-    - stock check: TPS2HCS10A-Q1, TPS12112-Q1, AS222-21, AS208-35, AS218-35, M8 REDCUBE press-fit;
+    - stock check: TPS2HCS10A-Q1, TPS12112-Q1, AS222-21, AS208-35, AS218-35, M10 REDCUBE 7461100, TPS7A1601-Q1, TPS7B8150-Q1, TPS3840PL30-Q1, SMMBTA56LT1G, BAS116H (confirm AEC-Q101);
     - X-tier thermal model;
     - module IDs (E7);
     - battery-side fuses (BANK_A ~100 A, BANK_B1/B2 ~150 A each on 2 AWG).

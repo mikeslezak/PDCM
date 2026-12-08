@@ -4,7 +4,32 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08, evening): PBM-PT hardware spec, revision 2 (ADR-052); EasyEDA tab recovered
+## Latest (2026-12-08, night): PBM pages 1–3 drawn (431 parts, 0 mismatches); switch documents checked
+
+- **EasyEDA "Silverado PBM Rev A":** Power (zone copy), Load power and ECM interface are built from silverado-platform `hardware/pbm/*_page_spec.js` with the gateway builder and netlist-verified. Remaining one-pin nets go to the MCU and X-tier pages.
+- **Design choices made while drawing** (`specs/pbm.md` updated):
+  - **M10 studs** for the feeds and PGND (EasyEDA has no M8 REDCUBE); outputs stay on M6.
+  - **Three FETs per BANK_B feed**: one feed alone carries 80–110 A.
+  - **AON_5V from two regulators in series** (TPS7A16-Q1 pre-regulator at 5.76 V, then TPS7B8150-Q1). Either can fail short without lifting the rail past 6 V; this replaces the resistor-and-clamp idea.
+  - **Six NTCs** (one per BANK_B feed).
+  - **ECM interface:**
+    - 2 × 1.0k light loads; the ON-state load option is 2 × 2512 (a true coil load would put 10–20 W in the module);
+    - SMMBTA56 PNP detectors (low side, about 2 V below the bank);
+    - line-powered TPS3840PL30 detectors (high side);
+    - back-to-back PMOS RUN hold with a 10 ms latch filter;
+    - P/N comparator (an open tap reads in gear);
+    - prime window 2.3 s nominal.
+  - **Bug caught in self-review:** a hot Schottky clamp on the 450k P/N node would read Park as in gear (no crank when hot). BAS116H low-leakage diodes went in there, on the prime discharge and on RUN_EN.
+- **Switch documents (owner found them):**
+  - 88Q5192: still NDA; its "Datasheet" link redirects into MyICP.
+  - 88Q5152: public, but hardware only, with no registers.
+  - **88Q2220M/2221M PHY:** complete (Grade 1, MACsec, every register). That makes a new option: **SJA1105S + 88Q2220M = MACsec on every link without any NDA.**
+  - A request letter for the 88Q5192 NDA was drafted for the owner.
+  - Owner decision still open (TODO).
+- **Accidental download:** checking the 88Q5192 part page downloaded a fourth copy of the 1 KB redirect stub to Downloads (owner told).
+- **Next:** P tier, X tier, Always-on, Fans and sensors, Inputs, Comms, Connectors pages, MCU last.
+
+## Earlier (2026-12-08, evening): PBM-PT hardware spec, revision 2 (ADR-052); EasyEDA tab recovered
 
 - **Owner decisions:**
   - MCU **TC397 + TLF35584** for the PBM;
