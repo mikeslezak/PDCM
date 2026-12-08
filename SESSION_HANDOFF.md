@@ -4,7 +4,35 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08, late night): PBM pages drawn through Always-on (10 pages, 1,043 parts, 0 mismatches)
+## Latest (2026-12-08, late evening): PCBs paused; harness build manual started (owner)
+
+- **Owner request:** pause the PCBs. Write a thorough motorsport-level harness manual for the whole truck:
+  - cross-referenced with the GM manuals and pinouts;
+  - Tefzel wire, concentric twist, DR-25 jacket;
+  - routed along the OEM routes.
+  The plan is in silverado-platform `harness/README.md`.
+- **GM capture done before access ends (2026-12-09 15:57):**
+  - 4,595 of 4,626 linked "cells" (tables) and all 4,189 images in them, in `gm-reference/cells/` (memory gm-si-pipeline, batch 5);
+  - the routing views (35 '98 + 55 donor) and parsed end views were already local.
+- **Owner rules recorded** (README §1; memory harness-manual-style, connector-sizing):
+  - **Manual look:** a printed OEM service manual, light paper, never dark mode. Approved sample: `harness/samples/manual_sample.html`, artifact Kb5QpS3L2njozAvYApPG8Q, pages 8A-214/061/215/216.
+  - **Connectors:** engine, ECM and transmission connectors stay OEM. Every bulkhead and harness-to-harness break is a TE Deutsch Autosport AS connector at the OEM break locations.
+  - **End views:** every connector gets an end-view page with two views (mating face, wire side), part info and the pin table. Drawings are generated from the cavity layout; GM images stay local.
+- **Inventory:** `specs/powertrain-swap/harness/inline_connectors_raw.csv` lists the 127 inline breaks that apply ('98: 82, donor: 45).
+- **Research agents running:**
+  - (1) materials and tools reference → `harness/research/materials-and-tools.md`;
+  - (2) supply check of the 51 OEM component connectors → `specs/powertrain-swap/harness/component_connectors_supply.csv/.md`.
+- **Next:**
+  - the master circuit database (donor engine, transmission and transfer case first);
+  - the harness architecture;
+  - then one chapter per harness.
+- **Owner questions still open:**
+  - the wrap style ("wavering sharing wrapped" read as concentric twist + DR-25);
+  - module mounting spots in the cab;
+  - the firewall bulkhead location and the battery-side fuses;
+  - wire colors: all-white with printed labels, or color-coded.
+
+## Earlier (2026-12-08, late night): PBM pages drawn through Always-on (10 pages, 1,043 parts, 0 mismatches)
 
 - **Drawn and verified:** Power, Load power, ECM interface, Outputs P1–P8, Outputs P9–P16, X tier 1–4, Always-on. **1,043 parts, 0 mismatches.**
 - **P tier:** the zone H-tier cell plus:

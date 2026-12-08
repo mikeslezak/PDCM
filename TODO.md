@@ -1,5 +1,14 @@
 # TODO — PDCM Project
 
+## Harness build manual (owner 2026-12-08; PCBs paused)
+- [x] GM capture before access ends (cells + images).
+- [x] Plan + owner rules + approved sample pages (silverado-platform `harness/`).
+- [ ] Materials and tools reference (agent running).
+- [ ] OEM component connector supply check (agent running).
+- [ ] Master circuit database: donor engine, transmission and transfer case → OBS body and chassis → network and power.
+- [ ] Harness architecture: module mounts, bulkheads, breaks (AS), grounds, battery-side fuses.
+- [ ] One chapter per harness, plus end-view pages for every connector.
+
 ## Current Phase: Phase 4 — Zone Controller (ADR-025), MCU AURIX TC397XX (ADR-027). Gateway schematic done (ADR-028); gateway PCB routed at 8 layers (ADR-034); next: silkscreen + fab outputs
 
 ---
