@@ -163,9 +163,23 @@
        - 11 monitors.
        - Not fitted (`__DNP_PECM`): the ON-state load options and the fan-request light loads and monitors.
        - Low-leakage BAS116H on the P/N clamp, the prime discharge and RUN_EN: a hot Schottky would have read Park as in gear.
-    4. P tier;
-    5. X tier;
-    6. Always-on;
+    4. [x] P tier (2 pages, 297 parts):
+       - the zone H-tier cell plus a 5.1 V clamp, a source jumper field, an MCU-on position (AUX) and an override pair;
+       - DEN in 4 groups;
+       - P10 gated on AON_5V; P11 through an SS5P6 onto 5985.
+       - Not fitted (`__DNP_PP`): the MCU-on positions and the spare sources.
+    5. [ ] X tier (4 pages, 236 parts; tiers 1–2 drawn, 3–4 building):
+       - TPS12112-Q1 + IAUTN06S5N008 + 0.5 mΩ shunt per channel; values per TI's procedure;
+       - X4b/X5b upstream of X4/X5;
+       - fans without override;
+       - starter latch-off.
+       - Bench: thresholds against measured inrush.
+    6. [ ] Always-on (spec written, `hardware/pbm/alwayson_page_spec.js`, 79 parts):
+       - 3 × TPS2HCS10A-Q1;
+       - an NPN LHI/DI driver with the AON_OK/TAKEN/RUN_N chain;
+       - the TAKEN latch;
+       - 3 × TXU0304-Q1 isolation.
+       - Next: build and verify.
     7. Fans and sensors;
     8. Inputs;
     9. Comms;
