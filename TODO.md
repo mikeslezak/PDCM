@@ -151,7 +151,7 @@
     - Fans read the ECM coolant temperature directly on a receive-only GM tap (owner).
     - Connectors on inserts 8-35 / 18-35 / 22-21.
     - EasyEDA project "Silverado PBM Rev A" created (uuid 23128e51…).
-  - [ ] PBM page specs (`hardware/pbm/`), in this order. **Drawn and netlist-verified 2026-12-08: Power, Load power, ECM interface (431 parts, 0 mismatches).**
+  - [ ] PBM page specs (`hardware/pbm/`), in this order. **Drawn and netlist-verified 2026-12-08: pages 1–6 below (10 EasyEDA pages, 1,043 parts, 0 mismatches).**
     1. [x] Power (zone copy, 134 parts).
     2. [x] Load power (141 parts): M10 studs (no M8 REDCUBE in the library), three FETs per BANK_B feed, AON_5V from two regulators in series (TPS7A16-Q1 at 5.76 V, then TPS7B8150-Q1), TPS3840DL44 AON_OK, six NTCs.
     3. [x] ECM interface (156 parts):
@@ -168,19 +168,19 @@
        - DEN in 4 groups;
        - P10 gated on AON_5V; P11 through an SS5P6 onto 5985.
        - Not fitted (`__DNP_PP`): the MCU-on positions and the spare sources.
-    5. [ ] X tier (4 pages, 236 parts; tiers 1–2 drawn, 3–4 building):
+    5. [x] X tier (4 pages, 236 parts):
        - TPS12112-Q1 + IAUTN06S5N008 + 0.5 mΩ shunt per channel; values per TI's procedure;
        - X4b/X5b upstream of X4/X5;
        - fans without override;
        - starter latch-off.
        - Bench: thresholds against measured inrush.
-    6. [ ] Always-on (spec written, `hardware/pbm/alwayson_page_spec.js`, 79 parts):
+    6. [x] Always-on (79 parts):
        - 3 × TPS2HCS10A-Q1;
        - an NPN LHI/DI driver with the AON_OK/TAKEN/RUN_N chain;
        - the TAKEN latch;
        - 3 × TXU0304-Q1 isolation.
-       - Next: build and verify.
-    7. Fans and sensors;
+       - Drawn 2026-12-08. **Project: 10 pages, 1,043 parts, 0 mismatches.**
+    7. Fans and sensors (needs GM's ECT temperature-resistance table, cellId 28187, for the 113 °C override; see the GM SI item);
     8. Inputs;
     9. Comms;
     10. Connectors;

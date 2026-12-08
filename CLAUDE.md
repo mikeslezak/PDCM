@@ -170,5 +170,5 @@ Every Silverado build follows the governing principles in silverado-platform `CL
   - A supply-free ECM follow path: the PBM-PT's MCU is not needed to start or run the engine.
   - A dual-fed engine bank.
   - Tiers: X (TPS12112-Q1 + external FETs), P (BTS70020-1ESP), A (TPS2HCS10A-Q1, always-on with a µA low-power mode).
-  - EasyEDA project "Silverado PBM Rev A": Power, Load power and ECM interface drawn and netlist-verified (431 parts, 0 mismatches, 2026-12-08).
-  - Next: the P tier, X tier, Always-on, Fans and sensors, Inputs, Comms and Connectors pages, then MCU pin allocation.
+  - EasyEDA project "Silverado PBM Rev A": 10 pages drawn and netlist-verified (Power, Load power, ECM interface, Outputs P1–P16, X tier 1–4, Always-on: 1,043 parts, 0 mismatches, 2026-12-08).
+  - Next: Fans and sensors, Inputs, Comms and Connectors pages, then MCU pin allocation and a four-way audit.

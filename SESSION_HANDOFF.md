@@ -4,7 +4,45 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08, night): PBM pages 1–3 drawn (431 parts, 0 mismatches); switch documents checked
+## Latest (2026-12-08, late night): PBM pages drawn through Always-on (10 pages, 1,043 parts, 0 mismatches)
+
+- **Drawn and verified:** Power, Load power, ECM interface, Outputs P1–P8, Outputs P9–P16, X tier 1–4, Always-on. **1,043 parts, 0 mismatches.**
+- **P tier:** the zone H-tier cell plus:
+  - a 5.1 V clamp, a source jumper field and an MCU-on position (AUX);
+  - a 2N7002BKS override pair (OVR and SS1);
+  - DEN in 4 groups.
+  P10 is gated on AON_5V (F14 and RUN_L); P11 drives 5985 through an SS5P6.
+- **X tier:** TPS12112-Q1 + IAUTN06S5N008 + 0.5 mΩ shunt, values from TI's procedure:
+
+  | Channels | IOC | ISC | Behaviour |
+  |---|---|---|---|
+  | Fans, spares | 60 A | 150 A | auto-retry |
+  | Pump | 40 A | 100 A | auto-retry |
+  | Starter | 100 A | 200 A | latch-off |
+
+  - X4b and X5b sit upstream of X4 and X5;
+  - the fans have no override;
+  - X3 starts about 0.4 s after RUN.
+- **Always-on:**
+  - an NPN emitter follower drives LHI and DI, with the AON_OK/TAKEN/RUN_N NMOS chain on its base: 6.3 µA parked per device and about 3.9 V at a 4.5 V crank;
+  - TAKEN latch (74LVC1G74);
+  - 3 × TXU0304-Q1 MCU isolation.
+- **Caught before drawing:**
+  - X-tier designators collided with Load power (renumbered to 12x–19x);
+  - a Schottky leakage bug on the P/N node (BAS116H).
+- **Fixed after drawing:**
+  - EasyEDA re-annotated R788 as "R13";
+  - a probe left a stray part.
+  The netlist needs about 30 s to settle on this project before verify is trustworthy.
+- **GM SI (owner action, deadline 2026-12-09 3:57 pm):**
+  - The session timed out.
+  - The saved documents link 4,626 "cells" (tables) that the bulk save missed, including the ECT temperature-resistance table (cellId 28187) the Fans page needs.
+  - If the owner logs in again, save them through the receiver pipeline (memory gm-si-pipeline).
+- **Next:**
+  - the Fans and sensors page (ECT2 override threshold from GM's table);
+  - Inputs, Comms, Connectors, then MCU.
+
+## Earlier (2026-12-08, night): PBM pages 1–3 drawn (431 parts, 0 mismatches); switch documents checked
 
 - **EasyEDA "Silverado PBM Rev A":** Power (zone copy), Load power and ECM interface are built from silverado-platform `hardware/pbm/*_page_spec.js` with the gateway builder and netlist-verified. Remaining one-pin nets go to the MCU and X-tier pages.
 - **Design choices made while drawing** (`specs/pbm.md` updated):
