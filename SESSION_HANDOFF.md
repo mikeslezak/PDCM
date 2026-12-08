@@ -31,8 +31,19 @@
   - the builder's "no device Cxxxx" log line catches LCSC codes that are missing from the EasyEDA library (R5 needed substitutes).
 - **Corrections made along the way:** F5 node is VIN_RP, not VIN_F; F3 resolved without the ideal-diode OR
   (tolerance overlap; Infineon's kit wires QST → VEVRSB too).
+- **Load power page (ADR-048), drawn and verified:** 76 parts, 0 mismatches; zone 886 parts.
+  - Research found the spec's one-way bank TVS dies on a reversed battery before the 80 A fuse opens. The owner picked "Diode B, smart A":
+    - BANK_A: LM74930-Q1 smart disconnect (TPS1213-Q1 is not in EasyEDA's library);
+    - BANK_B: LM74700-Q1 ideal diode, EN = V_PREREG.
+  - Corrections on the way:
+    - the bank stud 74650195R was M5 / 85 A → Würth 7461098 (M6, 250 A, press-fit);
+    - SM8S..AHE3 is not for new designs → SM8S24CAHM3.
+  - Gotcha: the LM74930's SW pin switches to the common-source node, so UVLO is tied to EN and the OV ladder sits on BANK_A_IN.
+  - MCU spec edited (T13 BANK_A_EN, U13 BANK_A_FLT_N, W4 BANK_A_IMON) but not rebuilt yet. It's batched with the input-page pin changes; commit with that rebuild.
+- **Open owner decision: parked current.** The logic-feed monitors VBAT_F/VBAT2_F (100k/10k, zone and gateway) draw about 115 µA each when parked, against the zone's ≤ 150 µA. Ask after the input review, with a full tally.
+- **Input circuit review:** a background agent wrote `scratchpad/inputs_ds/inputs_review.md`. Verify it before drawing.
 - **Next:**
-  1. Draw the remaining zone pages: Load power, the input review → Inputs ×2 + Input control and wake, Connectors.
+  1. Draw the remaining zone pages: the input review → Inputs ×2 + Input control and wake, then Connectors.
   2. Re-run the four-way audit on both finished boards before the combined order.
   3. PBM-PT, TCCM, pedal sensor, cluster.
   4. Gateway PCB1 ECO together with the Ethernet switch rework.
