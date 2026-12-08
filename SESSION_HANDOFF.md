@@ -46,11 +46,17 @@
   - `gen/gen_inputs.py` writes 8 cluster pages ("Inputs 01-08" … "Inputs 57-64", A1) + "Input control and wake": 1,768 entries.
   - Whole-zone self-check: dangling nets 66 → 1 (WAKE_IN_MON).
   - The zone project now has 20 pages; sheets were set to A1 by API (see memory easyeda-quirks).
-  - **EasyEDA build chain started** in the editor tab: `window.__ichain` = MCU rebuild, then the 9 input pages, each verified. About 2–3 h.
-  - If the tab reloads, re-run the remaining pages from the specs in `hardware/zone/`, after checking which pages are already populated.
+  - **Built and verified:** MCU rebuild + 9 input pages, in about 2 h.
+    - Zone 2,638 parts; whole-zone check 2,656 entries, 0 mismatches.
+    - ERC: only WAKE_IN_MON dangling (Connectors), 6 expected ONENETNAME stubs on the TOLL FETs, 2 known CMC grid warnings.
+  - Gotchas (in memory easyeda-quirks):
+    - a netlist read right after a big save can lag: one false "152 mismatches" cleared on re-check;
+    - deleting the ONENETNAME FET stubs disconnects the stacked source pins: rebuilt, fixed;
+    - 40 control-page pull-downs were off-grid: moved.
 - **Next:**
-  1. Finish and verify the input build; check every page visually for label overlaps; run ERC.
-  2. Then the Connectors page (TE AS layouts + H-MTD).
+  1. Connectors page (TE AS layouts + H-MTD; WAKE_IN_MON monitor as on the gateway).
+  2. Four-way re-audit of both boards, including a page-by-page visual pass, before the combined order.
+  3. PBM-PT, TCCM, pedal sensor, cluster.
   2. Re-run the four-way audit on both finished boards before the combined order.
   3. PBM-PT, TCCM, pedal sensor, cluster.
   4. Gateway PCB1 ECO together with the Ethernet switch rework.

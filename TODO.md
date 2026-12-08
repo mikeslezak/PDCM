@@ -37,9 +37,11 @@
       - BANK_A: LM74930-Q1 smart disconnect (back-to-back IAUTN06S5N008 pairs, 0.2 mΩ shunt; about 300 A short-circuit, 150 A / 14.6 ms breaker, OV cut-off about 30 V, IMON).
       - BANK_B: LM74700-Q1 ideal diode + 2 FETs, EN = V_PREREG.
       - SM8S24CAHM3 × 4; studs 7461098 (M6, 250 A); 4 board NTCs.
-    - [ ] MCU page: assign T13 = BANK_A_EN, U13 = BANK_A_FLT_N, W4 = BANK_A_IMON. Batch with the input-page pin changes into one MCU rebuild.
+    - [x] MCU page rebuilt with T13 BANK_A_EN, U13 BANK_A_FLT_N, W4 BANK_A_IMON, U11 WB_RCLK, T12 TRK_FLT_N (U12 is the last free ball).
     - [x] **Parked current (owner, ADR-049):** re-baselined to ≤ 350 µA typical at 25 °C, bench-measured. VBAT_F/VBAT2_F monitors → 1M/100k + 100 nF on both boards, drawn and verified (zone 886 / gateway 429 parts, 0 mismatches; gateway IDs kept).
-    - [ ] Universal inputs (ADR-049): the review agent is generating 8 cluster pages + Input control and wake. Then: create/rename pages, A1 sheets, build, verify, and one MCU rebuild (T13/U13/W4 + U11 WB_RCLK + T12 TRK_FLT_N).
+    - [x] Universal inputs (ADR-049), drawn and verified 2026-12-07: 8 cluster pages + Input control and wake (A1) + MCU rebuild.
+      - Zone 2,638 parts; whole-zone check 2,656 spec entries, 0 mismatches.
+      - ERC: only WAKE_IN_MON dangling (Connectors), 6 expected TOLL-stub notes, 2 known CMC grid warnings.
     - [ ] Cab power plan:
       - alternator load-dump suppression (avalanche rectifier) or a central suppressor; the SM8S24 clamps above the PROFET's 35 V suppressed-dump rating at full pulse current;
       - bank fuse interrupting rating ≥ 2 kA (the 2009 MIDI datasheet says 1000 A).
