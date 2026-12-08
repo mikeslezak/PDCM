@@ -2224,3 +2224,90 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
 - TE drawings: does an alternate keyway rotate the insert (ARCHITECTURE.md C6)? Shell-16 rear-body diameter.
 - TE: confirm AS214-97SN, AS216-26SN/SD, AS220-35SN and AS210-98PB are orderable PCB (AS2) variants, with stock.
 - Rosenberger: quote for E6S147-40MT5-A; read RN_143-01 (pinning) and MB_879 (panel piercing).
+
+---
+
+## ADR-051: Re-Audit of the Post-Audit Zone Pages — Fixes, CAN Keying by Segment Group, Crank Lines Kept
+
+**Date**: 2026-12-08
+**Status**: Accepted. Owner: crank lines "Keep as is"; CAN keying "Key by segment group (Recommended)". The hardware fixes are within delegated part choices.
+**Record**: silverado-platform `hardware/audit-2026-12-08/` (README = merged findings and dispositions; `levels.md`, `pins.md`, `review.md`, `visual.md`).
+
+**Scope.**
+- About 1,850 zone parts drawn after the ADR-047 audit: Load power, the eight input pages, Input control and wake, and Connectors.
+- A visual pass over every page of both boards.
+- Three independent reviewers; Claude checked every fault and risk against the primary source.
+
+**Result.**
+- No wrong pin.
+- Three faults, all fixed:
+  1. **The SAN had no power while parked.** It was fed from a BANK_A PROFET.
+     - Now SAN_FEED: BANK_B → F901 2 A (0452002.MRL) → J922 b, with GND on c.
+     - A PROFET held on would draw 3–4 mA of ground current, ten times the zone's parked budget.
+  2. **V_UC carried 113.5 µF against the TLF35584 47 µF maximum.** The nine 10 µF input-page bulks are now 1 µF, for 32.5 µF in total.
+  3. **QT1/QT2 reach J930 but had 16 V capacitors.** Now 50 V / 100 V parts.
+
+**Owner decisions.**
+1. **Crank lines: keep as is.** CRANK_EN neighbours PT_WAKE and TC_EN on J921 and shares a dual PROFET with TC_EN. PBM-PT's hardware AND with the ECM crank command (X1:27) and P/N stays the backstop. A contact fault can defeat only the authentication leg.
+2. **CAN ports keyed by segment group** (amends ARCHITECTURE.md §4.3, "universal" ports):
+   - Body = N;
+   - Chassis/Safety = A;
+   - all other segments (GM powertrain, Infotainment, ADAS, Diagnostic) = B.
+   - IN and OUT of one segment stay identical, so daisy chains still go in any order.
+   - **Zone:** J910/J911 AS208-98PN (Body), J912/J913 AS208-98PA (Chassis/Safety).
+   - **Gateway ports become fixed per segment:**
+     - J510 Body (N), J511 GM powertrain (B), J512 Infotainment (B), J513 spare (B);
+     - J520 Chassis/Safety (A), J521 ADAS (B), J522 Diagnostic (B), J523 spare (B).
+     - Body and Chassis/Safety sit on different transceiver/power banks.
+
+**Hardware fixes** (details and evidence in the audit README):
+- **Tracker supervisors:**
+  - TPS3700 ladders re-centred: UV 143k/13.3k, OV 124k/10.0k;
+  - a second 10 µF on RES_5V;
+  - trackers fed from VS_TLF with 2.2 µF inputs.
+- **Bank protection:**
+  - load-side bank TVS now unidirectional (Bourns SM8S24A-Q);
+  - BANK_A OV 25.8–27.8 V (R810 23.2k);
+  - D805 13 V, C812 100 V, D806 Schottky on the LM74930 VS, CVS 2.2 µF;
+  - automotive-grade NTCs (NCU15XH103F6SRC).
+- **Wake:**
+  - WAKE_IN moved off J900's centre contact to C (F spare). On the zone it is now edge-triggered (comparator + XOR edge detector into IN_WAKE), so a stuck WAKE_IN wakes once. The gateway's J500 gets the same contact move.
+  - XOR edge delay 100k/100 nF (was 1M/10 nF; HCS86 leakage).
+- **Standby-domain robustness:**
+  - QST supervisor U69 (TPS3840DL44-Q1) pulls the run latch's POR low whenever QST < 4.4 V, so a back-fed QST can't hold the latch (ADR-047 D4). POR_N goes to U12.
+  - BANK_A_EN moved from T13 to the '595 chain; WB_RCLK pull-down 4.7k.
+  - RTC→ENA inverter is now a P-MOSFET on both boards, saving 50 µA parked; R13 removed.
+- **Inputs:**
+  - FREQ channels gate Q_ISO from V_UC, so the brake path no longer depends on VREF_ADC;
+  - IN33's pull-up path not fitted (IGN1 qualifier);
+  - D9010 rotated.
+- **Test points:** TP901–TP920.
+
+**Rules added** (firmware, harness, layout; full list in `specs/zone-firmware-rules.md`):
+- **Inputs:**
+  - mask stuck-at-battery wake channels with WB = 0;
+  - brake NO on IN01 and NC on IN34;
+  - no battery-fed SW_HI input next to QT1/QT2, SAN, CAN3, START or IGN1;
+  - START off IN03.
+- **Bank and output protection:**
+  - shed load on per-channel IS / I²t, not on LM74930 FLT;
+  - IMON is ±(10 A + 12 %);
+  - H tier I²t ≤ 20 A;
+  - M tier ≤ 7.5 A.
+- **Other firmware:**
+  - EMGSTOP stays off port B (K19);
+  - a stuck OSP port goes to STB.
+- **Hardware:** no more capacitance on VREF_5V.
+
+**Open.**
+- **Bench tests:**
+  - wake-pin leakage at temperature;
+  - ESD2CAN36 snapback holding voltage;
+  - ISO pulse 1 on BANK_A;
+  - TC397 standby current, which absorbs QST back-feed.
+- **Before PCB layout:**
+  - the C_ISCP de-glitch footprint (TI §7.3.6);
+  - PGND stud derating;
+  - bank-FET thermal model;
+  - ADC cluster placement.
+- **Stock check at the order:** BZX84J-C13, SM8S24A-Q, ERA-3AEB1243V, TPS3840DL44-Q1.

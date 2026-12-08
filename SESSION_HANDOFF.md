@@ -4,7 +4,46 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08): zone Connectors page drawn; the zone schematic is complete (ADR-050)
+## Latest (2026-12-08, later): re-audit of the post-audit zone pages; all fixes drawn on both boards (ADR-051)
+
+- **Re-audit:** three parallel reviewers covered the ~1,850 parts drawn after the 2026-12-07 audit: levels and ratings, datasheet pin tables, and a fresh-eyes review.
+  - Claude checked every fault and risk against the datasheets and the EasyEDA symbol pins the reviewers could not see.
+  - Record: silverado-platform `hardware/audit-2026-12-08/` (README = dispositions). Firmware rules consolidated in `specs/zone-firmware-rules.md`.
+- **No wrong pin. Three faults, all fixed:**
+  - the SAN was unpowered while parked → SAN_FEED from BANK_B via F901 2 A on J922 b/c;
+  - V_UC had 113.5 µF against the TLF35584 47 µF maximum → the nine 10 µF input bulks are now 1 µF;
+  - the off-board sensor supplies QT1/QT2 had 16 V caps → 50 V / 100 V.
+- **About 25 risks fixed:**
+  - TPS3700 windows re-centred (UV 143k/13.3k, OV 124k/10.0k: 121k isn't in the EasyEDA library);
+  - RES_5V 2 × 10 µF; trackers fed from VS_TLF;
+  - load-side bank TVS unidirectional; BANK_A OV 25.8–27.8 V; D805 13 V; VS Schottky;
+  - WAKE_IN on J900 C and edge-triggered;
+  - QST supervisor on the run-latch POR (POR_N → U12); BANK_A_EN on the '595 chain;
+  - FREQ isolation FETs gated from V_UC; IN33 pull-up path not fitted;
+  - ENA inverter → PMOS on both boards (−50 µA parked);
+  - XOR delays 100k/100 nF; automotive NTCs; test points TP901–TP920.
+- **Owner decisions** (asked one at a time):
+  - crank lines: keep as is;
+  - CAN ports keyed by segment group: Body N, Chassis/Safety A, others B (ARCHITECTURE §4.3/§7.1).
+- **Drawn and verified:**
+  - Zone: 2,687 parts, 0 mismatches, ERC 0 errors.
+  - Gateway: J500, CAN ports and Q3 swapped; R13 removed; every unique ID kept; 428 parts, 0 mismatches. These edits join the PCB1 ECO list.
+- **Visual pass** (scripted collision check on every page): zone 32 → 5 and gateway 18 → 8 accepted text overlaps (header pin pairs, same-net GND duplicates).
+- **Method:** diff-and-apply batch (`PDCM/.upload/zone_apply.js` pattern) instead of page rebuilds: 123 operations in 19 minutes (memory easyeda-quirks).
+- **⚠️ Editor tab state:** after switching back from the gateway, tab 699477375 shows the Start Page with no project. `openProject` returns true but loads nothing, and a double-click in All Projects opens a NEW tab, which I closed.
+  - All work was saved before the switch.
+  - Next session: ask the owner to open the zone project in that tab, or to approve a reload, then re-run `top.__eda = eda;` and reload the builder.
+- **Value review:**
+  - The re-audit itself was the main value item this session (3 field-failure faults caught before fab).
+  - Proposal kept from earlier: a harness role ID on a spare input.
+  - New: POR_N now gives firmware a "QST good" history at every wake.
+- **Next:**
+  1. Restore the editor (owner), then the PBM-PT hardware spec (MCU choice to the owner; the 2ED2410-EM + TOLL FETs class for the 25–60 A channels).
+  2. Bench and pre-layout items from ADR-051 (TODO).
+  3. TCCM, pedal sensor, cluster.
+  4. Gateway PCB1 ECO with the Ethernet switch rework.
+
+## Earlier (2026-12-08): zone Connectors page drawn; the zone schematic is complete (ADR-050)
 
 - **Zone: 20 of 20 pages drawn and netlist-verified.** 2,655 parts, 2,673 spec entries (with sub-parts), 0 mismatches, no single-pin nets.
   - ERC: 0 errors; 8 known warnings (6 ONENETNAME on the bank FETs' stacked source stubs, 2 CMC symbol grid warnings on Ethernet).

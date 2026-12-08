@@ -57,6 +57,13 @@
       - Whole zone: 2,655 parts, 2,673 spec entries, 0 mismatches, no single-pin nets. ERC: 0 errors, 8 known warnings (6 bank-FET ONENETNAME, 2 CMC grid).
       - New library parts (personal library): 3 footprints, 4 symbols, 5 devices, from `gen/gen_conn_library.py`; orientation checked (API +Y is up).
       - Page order fixed: Ethernet is page 5.
+    - [x] **Re-audit of the post-audit pages (ADR-051, 2026-12-08):** three parallel reviewers (levels, pin tables, fresh eyes) + Claude's checks against datasheets and the EasyEDA symbols. No wrong pin; 3 faults fixed (SAN unpowered when parked, V_UC 113.5 µF > 47 µF, 16 V caps on the off-board sensor supplies); ~25 risks fixed or dispositioned. Record: silverado-platform `hardware/audit-2026-12-08/`. Firmware rules consolidated in `specs/zone-firmware-rules.md`.
+      - Owner: crank lines kept as is; CAN ports keyed by segment group (Body N, Chassis/Safety A, others B).
+    - [x] ADR-051 fixes drawn: zone 2,687 parts, 0 mismatches; gateway J500/CAN ports/Q3/R13 with IDs kept (428 parts, 0 mismatches). Gateway edits join the PCB1 ECO list.
+    - [ ] OWNER: reopen the zone project in the EasyEDA editor tab (it shows the Start Page after a project switch; openProject by API no longer loads it), or approve a reload.
+    - [ ] ADR-051 bench items: wake-pin leakage at temperature (L6), ESD2CAN36 holding voltage (L8), ISO pulse 1 on BANK_A (V12), TC397 standby current vs QST back-feed (V8/L5).
+    - [ ] ADR-051 before layout: C_ISCP de-glitch footprint (TI §7.3.6), PGND stud derating (L17), bank-FET thermal model (L11), ADC cluster placement rule + NTC near the ADCs (V23), LM74930 EP own net/keep-out (V22).
+    - [ ] Stock at the order (ADR-051): BZX84J-C13 (C551001), SM8S24A-Q (C1983507), ERA-3AEB1243V (C2074752), TPS3840DL44DBVRQ1 (C2869787, 15 pcs).
     - [ ] Zone connector checks before fab (ADR-050): TE drawings (keyway vs insert rotation C6, shell-16 rear-body Ø); TE confirms AS214-97SN / AS216-26SN / AS216-26SD / AS220-35SN / AS210-98PB are orderable AS2 PCB variants; Rosenberger quote + RN_143-01 / MB_879.
     - [ ] Firmware rule (ADR-050): I²t caps each M-tier channel at 7.5 A continuous (the #20 contact rating).
     - [ ] OWNER (later): zone bench harness parts: AS610-98SB, AS614-97PN, AS616-26PN, AS616-26PD, AS620-35PN plugs; #16/#20/#22D pin contacts; 600300-xx filler plugs for J900 C, J922 b/c, J930 74.
