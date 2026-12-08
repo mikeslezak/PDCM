@@ -2110,3 +2110,68 @@ With every module in the cab, putting the drive on PBM-PT no longer shortened th
   - BANK_A's OV cut-off protects its own PROFETs regardless.
 - **Fuse:** the 2009 datasheet rates the 80 A MIDI fuse at 1000 A interrupting, against a stiff reverse short of about 1.8 kA. Confirm the fuse model in the cab power plan.
 - **Parked-current finding:** the existing logic-feed monitors on the Power page (VBAT_F, VBAT2_F, 100k/10k) draw about 115 µA each when parked. The gateway is the same. The zone's ≤ 150 µA budget can't be met as drawn. Owner decision pending.
+
+## ADR-049: Zone Universal Inputs Circuit (Closes ADR-046 Decision 7); Parked Current Re-Baselined
+
+**Date**: 2026-12-07
+**Status**: Accepted. Owner: "≤350 µA, 1M monitors (Recommended)" and "1.2 kΩ resistor (Recommended)".
+**Design record**: silverado-platform `hardware/zone/inputs_design.md`.
+- It was written by a review agent and spot-checked against datasheets: NSV45015 limits, the SN74HCS595-Q1 grade and SRCLR, TLF35584 P_4.4.5, TCAN1463 sleep current, TC39x I_STANDBY.
+
+**Decisions — inputs.**
+1. **Wetting.** Each channel has a switched 1.2 kΩ pull-up (SW_LO) and pull-down (SW_HI): Rohm LTR100JZPF1201, a 2 W long-side 2512.
+   - At 105 °C a 24 V jump-start uses 0.48 W against 1.18 W allowed.
+   - **The NSV45015 regulator is rejected:**
+     - it is rated 45 V, against 53 V transients on the wetting rail;
+     - it reaches about 177 °C into a closed switch at 105 °C.
+   - Wetting follows battery voltage: 10.4 mA at 13.5 V, 6.7 mA at 9 V. That meets the 10 mA requirement rows; the 15 mA ignition row is accepted as not met.
+   - Firmware caps total wetting at about 2 W.
+2. **RES.**
+   - Its own rail, RES_5V: a TPS7B4253-Q1 tracking VREF_5V to ±4 mV.
+   - A 10.0 kΩ 0.1 % pull-up through a back-to-back dual P-MOSFET.
+   - A 6.2 V clamp. It does not use the off-board sensor supplies.
+3. **ADC reference.** A second TPS7B4253-Q1 (VREF_ADC) feeds the 8 ADS7038-Q1, because their AVDD capacitors would exceed the TLF VREF's 10 µF limit.
+   - A per-channel isolation FET (gate = VREF_ADC) disconnects the dividers whenever the ADCs are unpowered.
+4. **Tracker supervision.**
+   - 2 × TPS3700-Q1 windows (VREF_ADC, RES_5V), wire-ORed into TRK_FLT_N on MCU ball T12 (P34.2).
+   - W4 stays BANK_A_IMON (ADR-048), so there is no analog RES monitor.
+5. **Wake.**
+   - Edge detection per wake channel (XOR with a delayed copy, 7–13 ms pulse), so a door left open can't hold the zone awake.
+   - A 16-bit standby bias register (2 × SN74HCS595-Q1 on QST) sets each channel's 470 kΩ bias. Its latch clock WB_RCLK is on U11 (P34.1).
+   - Wake channels: IN01–08 and IN33–40. Wiring rule: no actively toggling signal on a wake channel.
+6. **Comparators** are push-pull TLV703x-Q1; open-drain parts power up "high".
+7. **IGN1_CMP** is a TLV7031-Q1 on QST tapping IN33: 6.1 V rising / 5.1 V falling, held low until QST is up.
+8. **FREQ:** 6 channels (IN01–04, IN33–34) on FREQ1–6. Brake NO/NC go on FREQ1/2 (direct GPIO rule).
+9. **Divider:** one fixed 1:8 divider. There is no switchable range; a 35 V fault gives 4.38 V at the ADC.
+10. **Serial-latch chain:** 33 × SN74HCS595-Q1 (31 on V_UC, 2 on QST).
+    - SRCLR clears only the shift register, so the safe state comes from OE high plus pull-downs: 47 kΩ on the input enables, 100 kΩ on every PROFET DEN/DSEL.
+11. **SAN wake:** a 47 kΩ pull-up from QST through a diode, then a 1 MΩ / 10 nF filter, instead of 10 kΩ to 5 V. This protects QST from a battery short.
+12. **Third sensor supply:** not fitted in Rev A; the connector contact is reserved.
+13. **Pages:** 8 cluster pages ("Inputs 01-08" … "Inputs 57-64", A1 sheets, one ADS7038 + 8 channels + 3 latches each) + "Input control and wake".
+    - **About 1,737 parts and about 70–80 cm²**, against the spec's 26–38 cm² estimate. The board outline grows.
+
+**Decisions — parked current.**
+- The cab-zone target is re-baselined from ≤ 150 µA to **≤ 350 µA typical at 25 °C**, measured on the bench.
+- The datasheet tally (typical) is:
+
+  | Item | Typical | Max |
+  |---|---|---|
+  | TLF35584 standby | 75 µA | 120 µA |
+  | TC397 standby | — | 130 µA |
+  | 3 × TCAN1463 sleep | 54 µA | 90 µA |
+  | Inputs | 9 µA | 30 µA |
+  | Load power | about 29 µA | |
+  | LTC4380 | 8 µA | |
+  | Battery monitors | about 23 µA | |
+  | Miscellaneous | about 10 µA | |
+  | **Total** | **≈ 260–340 µA** | |
+
+  150 µA isn't reachable with this PMIC and these CAN transceivers.
+- **Battery monitors** VBAT_F/VBAT2_F go from 100k/10k + 10 nF to 1M/100k + 100 nF on **both** boards. That saves about 230 µA per board; the swaps are value-only on the same footprints.
+  - On the gateway, every part keeps its unique ID, so this joins the PCB1 ECO list.
+
+**Open.**
+- Confirm the SN74HCS86-Q1's AEC-Q100 grade wording.
+- Verify the thin-film and GCM capacitor datasheets at sourcing.
+- MIL and EBCM lamp inputs need harness-side lamp-equivalent loads.
+- Confirm the seat-belt and P/N taps tolerate the 114 kΩ input load.

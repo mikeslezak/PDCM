@@ -23,7 +23,7 @@
       - new C47 (D8 hybrid on VIN_PROT) and C48–C50 (1210 on V_PREREG); new R131–R133 (HWCFG6 / HWCFG4 / HWCFG5 straps);
       - C111 removed; U2 pin 24 (FRE) → GND; D500 → SOD-123F;
       - PHY buck/LDO input V_COM → 5V_CAN (re-route);
-      - value-only swaps (R9, R1, R5, C5/C6/C9/C30, C19, LED and PHY resistors);
+      - value-only swaps (R9, R1, R5, C5/C6/C9/C30, C19, LED and PHY resistors; ADR-049 battery monitors R7/R28 1M, R8/R29 100k, C11/C39 100 nF);
       - TLF35584 corner edge-pin keep-outs.
       - Verified 2026-12-07: every rebuilt part kept its unique ID (new C47–C50, R131–R133; C111 gone), so the PCB import shows only these changes.
       - Until then PCB1 is out of sync with the schematic: no fab outputs from it.
@@ -38,7 +38,8 @@
       - BANK_B: LM74700-Q1 ideal diode + 2 FETs, EN = V_PREREG.
       - SM8S24CAHM3 × 4; studs 7461098 (M6, 250 A); 4 board NTCs.
     - [ ] MCU page: assign T13 = BANK_A_EN, U13 = BANK_A_FLT_N, W4 = BANK_A_IMON. Batch with the input-page pin changes into one MCU rebuild.
-    - [ ] **Parked-current budget (owner decision):** the logic-feed monitors VBAT_F/VBAT2_F (100k/10k, Power page; the gateway is the same) draw about 115 µA each when parked, against the zone's ≤ 150 µA. Options: 1M/100k + 100 nF, or switched dividers. Then a full parked-budget tally.
+    - [x] **Parked current (owner, ADR-049):** re-baselined to ≤ 350 µA typical at 25 °C, bench-measured. VBAT_F/VBAT2_F monitors → 1M/100k + 100 nF on both boards, drawn and verified (zone 886 / gateway 429 parts, 0 mismatches; gateway IDs kept).
+    - [ ] Universal inputs (ADR-049): the review agent is generating 8 cluster pages + Input control and wake. Then: create/rename pages, A1 sheets, build, verify, and one MCU rebuild (T13/U13/W4 + U11 WB_RCLK + T12 TRK_FLT_N).
     - [ ] Cab power plan:
       - alternator load-dump suppression (avalanche rectifier) or a central suppressor; the SM8S24 clamps above the PROFET's 35 V suppressed-dump rating at full pulse current;
       - bank fuse interrupting rating ≥ 2 kA (the 2009 MIDI datasheet says 1000 A).
