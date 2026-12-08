@@ -40,10 +40,17 @@
     - SM8S..AHE3 is not for new designs → SM8S24CAHM3.
   - Gotcha: the LM74930's SW pin switches to the common-source node, so UVLO is tied to EN and the OV ladder sits on BANK_A_IN.
   - MCU spec edited (T13 BANK_A_EN, U13 BANK_A_FLT_N, W4 BANK_A_IMON) but not rebuilt yet. It's batched with the input-page pin changes; commit with that rebuild.
-- **Open owner decision: parked current.** The logic-feed monitors VBAT_F/VBAT2_F (100k/10k, zone and gateway) draw about 115 µA each when parked, against the zone's ≤ 150 µA. Ask after the input review, with a full tally.
-- **Input circuit review:** a background agent wrote `scratchpad/inputs_ds/inputs_review.md`. Verify it before drawing.
+- **Parked current (owner, ADR-049):** re-baselined to ≤ 350 µA. VBAT_F/VBAT2_F monitors are now 1M/100k + 100 nF on both boards, drawn and verified (gateway IDs kept).
+- **Universal inputs (ADR-049, owner: 1.2 kΩ resistor wetting):**
+  - The review agent's design was spot-checked against datasheets. The design record is `hardware/zone/inputs_design.md`.
+  - `gen/gen_inputs.py` writes 8 cluster pages ("Inputs 01-08" … "Inputs 57-64", A1) + "Input control and wake": 1,768 entries.
+  - Whole-zone self-check: dangling nets 66 → 1 (WAKE_IN_MON).
+  - The zone project now has 20 pages; sheets were set to A1 by API (see memory easyeda-quirks).
+  - **EasyEDA build chain started** in the editor tab: `window.__ichain` = MCU rebuild, then the 9 input pages, each verified. About 2–3 h.
+  - If the tab reloads, re-run the remaining pages from the specs in `hardware/zone/`, after checking which pages are already populated.
 - **Next:**
-  1. Draw the remaining zone pages: the input review → Inputs ×2 + Input control and wake, then Connectors.
+  1. Finish and verify the input build; check every page visually for label overlaps; run ERC.
+  2. Then the Connectors page (TE AS layouts + H-MTD).
   2. Re-run the four-way audit on both finished boards before the combined order.
   3. PBM-PT, TCCM, pedal sensor, cluster.
   4. Gateway PCB1 ECO together with the Ethernet switch rework.
