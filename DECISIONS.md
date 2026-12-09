@@ -2413,7 +2413,11 @@ Everything else is a delegated part or circuit choice, reviewed independently (s
 
 **Consequences.**
 - **Firmware:** zone roles become cab, front, rear, roof and aux. The aux role takes the cab and front loads chosen in the module interface list.
-- **Keying:** the zones and gateway already use all five keyways of 10-98 (J900/J500) and 16-26 (J921/J922). A fifth role needs either a sixth keying scheme or an accepted duplicate:
+- **Keying (resolved 2026-12-08, owner):**
+  - aux zone J920 and J930 take keyway D;
+  - J900 and J921 share the roof zone's keyways (N and C), under the new ARCHITECTURE §7.1 rule: identical pinouts, on modules whose harnesses cannot reach each other;
+  - J922 (LED ports) is not fitted on the aux zone.
+- **Keying (original note):** the zones and gateway already use all five keyways of 10-98 (J900/J500) and 16-26 (J921/J922). A fifth role needs either a sixth keying scheme or an accepted duplicate:
   - for J900, identical power/wake pinouts make a cross-mate electrically benign;
   - for J921, use a different insert or give the LED-port connector up on the aux role.
   This is resolved in ARCHITECTURE §7.1 (open decision C6).
