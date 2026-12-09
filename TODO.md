@@ -3,8 +3,11 @@
 ## Harness build manual (owner 2026-12-08; PCBs paused)
 - [x] GM capture before access ends (cells + images).
 - [x] Plan + owner rules + approved sample pages (silverado-platform `harness/`).
-- [ ] Materials and tools reference (agent running).
-- [ ] OEM component connector supply check (agent running).
+- [x] Materials and tools reference: silverado-platform `harness/research/materials-and-tools.md` (§13 bulkheads and high-current contacts).
+- [x] OEM component connector supply check: 29 of 30 obtainable (`specs/powertrain-swap/harness/component_connectors_supply.md`).
+- [x] Generator + pilot chapter H-TRN for style approval (artifact 1Vjkfkajz2CsM2Q5n4doen). Waiting on owner mark-up.
+- [ ] **Before ordering, AS shell-8 keyway B does not exist** (TE: shell 8 only in keyways A, D, N; AS208-98PB returns 404). Move gateway J511-J513 and J521-J523 and PBM J914 from keyway B to D. Same footprint, part-number change only; AS208-98PD shows "not currently available".
+- [ ] Confirm with TE: AS style-0 rear mounting; #16 rating (13 A vs 20 A); 20-39 #16 positions m and r.
 - [ ] Master circuit database: donor engine, transmission and transfer case → OBS body and chassis → network and power.
 - [ ] Harness architecture: module mounts, bulkheads, breaks (AS), grounds, battery-side fuses.
 - [ ] One chapter per harness, plus end-view pages for every connector.
