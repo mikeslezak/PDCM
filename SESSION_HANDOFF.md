@@ -48,6 +48,25 @@
 - LIN for the rain/light sensor and battery sensor;
 - gateway Ethernet exactly full at 13 links.
 
+### End of night, 2026-12-08: paused by the owner
+
+- **Finished after the notes above:**
+  - **1998 connector supply:** `harness/manual/data/obs_connector_supply.*`. Of 71 connectors, 36 have new parts in stock, 12 are GM pigtail only and 23 have neither. Column C266 becomes an AS break at the column base. Thin-wall Tefzel needs specific seals; some cavities need normal-wall or larger wire.
+  - **Bulkheads:** `harness/manual/data/bulkheads.*` (`gen/build_bulkheads.py`).
+    - Firewall plates FW-A (at C100), FW-B and FW-C (studs); floor plates FL-A (console) and FL-B (rear trunk); roof pillar break; door A-pillar breaks.
+    - 31 connector pairs (24 AS, 5 ASHD, 2 D38999); 904 cavities (407 working, 98 spare-pinned).
+    - DTS is discontinued, so D38999 17-6 replaces it.
+    - No H-MTD bulkhead exists, so data cables pass through Roxtec split seals.
+- **Pending owner answer:** keep the factory airbag (SIR) wiring as one intact sub-harness? Recommended yes.
+- **Owner, for the morning:** "you need to do some serious digging on connectors tomorrow and we are going to change some other things. Talk about it in the morning." Start by asking what he wants to change, then do the connector research he asks for.
+- **Fixes on my side, not yet done:**
+  - the window motor, booster vacuum pump and meth pump loads exceed their contact ratings (move them to bigger contacts);
+  - X-tier channels feeding spares (mark "do not energise" or re-source);
+  - add the four shield-drain rows to the register;
+  - interface-list corrections (11-59 on P13; roof zone feeds on J900).
+- **Questions for TE:** rear mounting of the AS/ASHD style-0 receptacles; the unverified keyway variants; 600300-20.
+- **GM access ends 2026-12-09 at 3:57 pm.** Any more GM SI capture (connectors, other vehicles) must happen before then. The local receiver (`gm_receiver2.py`, 127.0.0.1:8765) was still running at the pause.
+
 ## Earlier (2026-12-08, late evening): PCBs paused; harness build manual started (owner)
 
 - **Owner request:** pause the PCBs. Write a thorough motorsport-level harness manual for the whole truck:
