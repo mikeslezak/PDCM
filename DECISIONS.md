@@ -2389,3 +2389,32 @@ Everything else is a delegated part or circuit choice, reviewed independently (s
   - **X-tier thermal model.**
   - **Module IDs (E7).**
   - **Battery-side fuses.**
+
+## ADR-053: A Fifth Zone Controller (Same Design) for the Cab and Front Overflow
+
+**Date:** 2026-12-08
+**Status:** Accepted (owner: "Yes go A")
+
+**Context.** The harness work built a circuit register for both trucks plus every new and end-state circuit (silverado-platform `harness/manual/data/disposition.csv`, 1,620 rows). From it came a module interface list (`module_interfaces.csv`, 1,863 conductor rows). Against the end-state load list the zone channel budget is:
+- cab role: about 39 general high-side outputs needed, 26 on the board, and all 64 inputs used;
+- front role: about 39 needed, 26 on the board;
+- rear role: fits with about 1 free;
+- roof role: exactly full.
+
+**Options.**
+- A: build the existing zone controller a fifth time.
+- B: design a smaller output-expansion board.
+- C: enlarge the zone controller, which would rework the drawn 2,687-part design and enlarge all copies.
+
+**Decision.** A.
+- A fifth zone controller, built from the same design and the same build process, takes the cab and front overflow and adds 64 inputs.
+- Like the others it mounts in the cab, wherever it fits (owner placement rule).
+- It joins the existing CAN chains. No new gateway CAN port is needed, but it uses one gateway Ethernet link (the planned switch gives 13 against 12 + 1 needed).
+
+**Consequences.**
+- **Firmware:** zone roles become cab, front, rear, roof and aux. The aux role takes the cab and front loads chosen in the module interface list.
+- **Keying:** the zones and gateway already use all five keyways of 10-98 (J900/J500) and 16-26 (J921/J922). A fifth role needs either a sixth keying scheme or an accepted duplicate:
+  - for J900, identical power/wake pinouts make a cross-mate electrically benign;
+  - for J921, use a different insert or give the LED-port connector up on the aux role.
+  This is resolved in ARCHITECTURE §7.1 (open decision C6).
+- **Ethernet:** the gateway's planned switch is exactly full afterwards. Revisit port count in the gateway rework.
