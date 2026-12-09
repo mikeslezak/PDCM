@@ -4,7 +4,51 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08, late evening): PCBs paused; harness build manual started (owner)
+## Latest (2026-12-08, night): harness architecture decided; register, interface list and bulkhead sizing built
+
+**Owner decisions** (all in silverado-platform `harness/README.md` §8, items 1–14, plus ADR-053):
+- **Pilot style:** approved ("looks pretty good").
+- **Harnesses and stations:** harnesses follow the route, not the system. One firewall station at the 1998 C100 spot and one floor station near the transmission, plus door and roof-pillar breaks.
+- **Future circuits:** wired now ("Run them now"). Spares run from the modules to each bulkhead and dead-end in a dedicated capped spare connector. 30 % spare cavities in every working connector.
+- **Brakes:**
+  - wire for the full 2018 HD brake system (superset of the 2011 JL4), choice later; study in `specs/powertrain-swap/donor/brakes-abs.md`;
+  - the owner does not have the 2011 ABS parts;
+  - the 1998 4WAL is possible as an interim.
+- **Placement:** the owner mounts modules where they fit. The manual is a from-to schedule, and lengths are measured on the truck.
+- **Roof zone:** contents approved.
+- **Power:**
+  - a cab power panel fed by two 2/0 main feeds (250 A at the battery);
+  - EBCM, trailer, winch and inverter heavy feeds battery-direct along the frame.
+- **Zones:** a fifth zone controller (aux role, same design, ADR-053) for the cab and front overflow. Aux keying: J920/J930 keyway D; J900/J921 shared with the roof (new §7.1 rule).
+- **CAN network final at the gateway's 8 ports.** No trailer CAN, no trailer-side CAN, no zone-local CAN. Matrix headlamp data runs as plain shielded pairs and joins Body when built. Gateway J513 carries the 2018 chassis expansion bus. Anything needing a new segment is flagged for discussion.
+- **Connector pages:** one for every factory switch, button, lamp, sensor and module we tie into. 1998 raster end views go in a local-only edition.
+
+**Built** (silverado-platform `harness/manual/`):
+- **Register:** `data/disposition.csv`, 1,637 circuits: 1998 460, 2011 734, new 236, future 190; built by `gen/build_disposition.py` with overrides.
+- **Interface list:** `data/module_interfaces.csv`, 1,994 conductor rows across 168 modules and devices, with zone channel budgets; built by `gen/build_interfaces.py`.
+- **Station counts** (AS contacts with spares): firewall 269, floor 204, roof 83, doors 27/23.
+- **Generator:** `gen/build_manual.py` and the pilot `out/manual-pilot.html`, artifact `1Vjkfkajz2CsM2Q5n4doen`.
+
+**GM library additions** (local, git-ignored, captured before access ended 2026-12-09):
+- `gm-reference/denali-2000/` (console, 360 docs);
+- `gm-reference/hd-2018/` (2018 Silverado HD brakes, data comms, steering, 6.0L engine controls, axles, programming: 1,405 docs).
+
+**Running at the end of this session:**
+- 1998 component connector supply check: `harness/manual/data/obs_connector_supply.*`;
+- bulkhead connector selection and pin assignment: `harness/manual/data/bulkheads.*`, `gen/build_bulkheads.py`.
+
+**Next:**
+1. Review the bulkhead set with the owner.
+2. Generator: from-to schedule per station and harness, connector pages for every module and factory connector (traced drawings for vector end views, local-only GM images for 1998), system diagrams (4WD with the 3-button switch, etc.).
+3. Restructure the pilot into the chassis harness chapter.
+
+**Open design items for when the boards resume:**
+- AS shell-8 keyway B does not exist (move to D);
+- climate analog outputs (HVAC node or DAC);
+- LIN for the rain/light sensor and battery sensor;
+- gateway Ethernet exactly full at 13 links.
+
+## Earlier (2026-12-08, late evening): PCBs paused; harness build manual started (owner)
 
 - **Owner request:** pause the PCBs. Write a thorough motorsport-level harness manual for the whole truck:
   - cross-referenced with the GM manuals and pinouts;
