@@ -1306,6 +1306,7 @@ The owner settled the three open gateway questions in one message:
 **Date**: 2026-12-06
 **Status**: Accepted (owner: "Yes the gateway can transmit a whitelist, this is something that can grow over time if needed.")
 **Amended 2026-12-08 (ADR-052, owner):** PBM-PT also listens to GM's bus through a hardware receive-only tap, for the ECM's coolant temperature. The gateway stays the only module that can transmit on it.
+**Amended 2026-12-12 (owner: "I would want it to work like the one has it. Seems the safest."):** rule 4 changes for the brake status frame. On a *source* fault (the brake pedal sensor or its channel fails a plausibility check), the gateway keeps sending the frame with its validity bits set to invalid, as GM's 2016 BCM does; the ECM then drops cruise at once instead of after the 500 ms timeout. Only on a *gateway or zone-link* fault does it stop sending. No frame ever holds a stale "released". Context also changed: the engine harness is the 2016 K2XX HD design (E78, GM 12692200), the brake source is the 2016 brake pedal position sensor B22 (owner, 2026-12-12), and the frame layout is the 2014+ 6-byte 0x0F1 decoded in silverado-platform `harness/research/reports/K2XX GMLAN brake status frame.md`.
 
 **Context.** The swap puts a 2011 Silverado 2500HD powertrain (E78 ECM, 6L90, NQF transfer case) in the 1998 K1500, without the 2011 BCM, HVAC module or cluster. The saved GM service information shows the L96 E78 gets these only as GM high-speed bus messages from the BCM:
 - cruise switch status
