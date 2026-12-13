@@ -1,5 +1,43 @@
 # TODO — PDCM Project
 
+## Donor engine harness (2016 K2XX HD) and the 1998 truck integration (2026-12-09 to 12-13)
+
+The build document is the 2016 engine harness manual (silverado-platform `harness/manual/gen/build_engine_2016_local.py`, outputs in `harness/manual/out-local/`; ADR-054).
+
+**Done:**
+- [x] Harness identified as the 2016 K2XX HD design (owner, 2026-12-12; ADR-054); 2016 GM library parsed; local manual built.
+- [x] Bench plan BT-1–BT-9: standalone relay/fuse block with GM's five relays, X2 wires into the block (ADR-055), X115 bench pigtail, power-up order, CAN data test.
+- [x] Brake: B22 sensor plan, dial-in after the engine runs (ADR-056); research report "K2XX GMLAN brake status frame"; ADR-029 rule 6 amended.
+- [x] A/C: 1998 HT6 stays, CAN request from the 1998 switches (ADR-057); research report "K2XX GMLAN air conditioning request"; manual EH-F18, EH-F21.
+- [x] ECM: E78 service ECM GM 12692200 (ADR-058).
+- [x] 4WD deep dive (2026-12-13): manual EH-F22, BT-7 axle test, BT-9 4WD steps; research report "K2XX GMLAN transfer case status"; TCCM spec updated with the 2016 facts.
+- [x] X158 auxiliary-battery plug identified (manual EH-B9); second battery written up with the decision open (EH-F23).
+- [x] Audit of every decision against the manual (2026-12-13); stale docs aligned (powertrain-swap README, harness README §7a, ARCHITECTURE §6/A7/B6, obs-1998, obs-controls, TCCM spec).
+
+**Open owner decisions:**
+- [ ] Where the powertrain relays and fuses live in the truck: the 1998 underhood block (E6, "the 98 block is going to be the bare minimum build"), the standalone block moved into the truck, or PBM-PT (ADR-055).
+- [ ] A minimum, phased path to get the drivetrain running in the truck versus the full module list (asked 2026-12-10).
+- [ ] Delete or keep the published 2011 "Section 8E Engine Harness" artifact.
+- [ ] 4LO to the ECM/TCM: proposed B (gateway sends 0x2D1 from verified states, bench- and drive-gated; 0x1CF only if a module ignores 0x2D1), fallback A (ECM X1:4, pre-wired anyway) and C (mask codes).
+- [ ] Second battery: GM's 2016 K4B relays (salvage) or our contactor (manual EH-F23).
+- [ ] A/C clutch: adapter jumper or splice to the 1998 pigtail (EH-F18).
+- [ ] Does the 1998 column shift interlock stay?
+- [ ] EVAP/tank pressure and fuel level to the ECM (E1/E2): the manual assumes both kept.
+- [ ] Cooling fans for the first run in the truck, before PBM-PT (the AZ Pro kit: two 14" SPAL fans, about 30–40 A); ADR-031 assumes brushless PWM fans.
+- [ ] Alternator for the ICT 551780-3 bracket (L96 ECM-regulated or self-regulating; 145 A or more recommended; one ICT listing may limit it to 105 A).
+- [ ] MIL-DTL-38999 Series III for every crossing (would supersede ADR-018), from the 2026-12-09 connector survey.
+- [ ] ABS rear-speed source: the 2016 harness has no X1:50 wire (obs-1998 §7.3).
+
+**Owner checks on the parts:**
+- [ ] Do the five 2016-type plugs (Q38, B52C/B52E, B75C, B23, Q2) fit the 2011 engine parts (EH-D0)?
+- [ ] Which bench relay/fuse box was bought (R10F15, or R8F12 plus two bussed blocks)?
+- [ ] Push the A16 plug onto the 2011 encoder motor once (GM's catalog lists one motor, 84115497, for both eras).
+
+**Next research and manual work:**
+- [ ] Cruise: the K2XX cruise-switch frame and the cruise-type configuration, plus a bench step and a fallback (aftermarket pedal-tap module); manual EH-F0 says only "through the gateway, later".
+- [ ] How it cranks in the truck: the E78 drives X1:27 only after the CAN crank request with P/N (GM SI 2206061); the interim plan before the gateway, and a bench step with a lamp on X1:27.
+- [ ] The remaining audit items in the manual: battery cables for the 2016 harness in the truck (branch lengths for a right-front battery), MAF part number for the 2016 B75C plug, B1 sensor and port, fuel sender target (E78 about 40 Ω full / 250 Ω empty), fuel pressure (L96 about 58 psi returnless, unverified), relay suppression, ECM-in-cab firewall crossing.
+
 ## Harness build manual (owner 2026-12-08; PCBs paused)
 - [x] GM capture before access ends (cells + images).
 - [x] Plan + owner rules + approved sample pages (silverado-platform `harness/`).
@@ -208,10 +246,10 @@
     - the zone's L-tier "ignition-switch sense feed" is now spare (the OBS switch is fed from PBM-PT A4).
   - [x] OWNER 2026-12-08: read the ECM directly. The PBM-PT CAN3 receive-only GM tap is fitted, and the fans take the ECM's coolant temperature first-hand.
   - [ ] Bench: does the E78 have a cooling-fan driver? GM SI says no (X1:17 "not available", X1:58 absent on the 56-way X1). Check HP Tuners' E78 calibration for fan outputs/tables, and scope X1:41 and X1:17 while the scan tool commands the fan. Tuner community (HP Tuners forum): the 2011+ 2500-truck E78 runs fans only from the scan tool. The one working claim (X1:41) needs a mail-in custom calibration its author calls dangerous, so we don't use it (firmware rule 11). PBM-PT has F_FAN1/F_FAN2 follow inputs ready either way.
-  - [ ] Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.
-  - [ ] Bench: E78 + 6L90 controller + gateway; record the DTCs with no BCM; HP Tuners options; E78 X1:50 speed output rate.
+  - [x] ~~Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.~~ Superseded 2026-12-13 (ADR-029 rule 6 amended, owner "Yes amend it"): decoded public captures of the same GM generation plus a passed bench test qualify a frame; a capture is plan B only if a bench test fails.
+  - [ ] Bench: E78 + 6L90 controller + 2016 engine harness + standalone relay/fuse block + laptop CAN (no gateway needed; silverado-platform 2016 engine harness manual BT-1–BT-9). Record the DTCs with no BCM, the HP Tuners options and parameters, and prove the brake (0x0F1), A/C (0x1F1/0x4E9) and transfer case range (0x2D1/0x1CF) frames. The 2016 harness has no wire at E78 X1:50, so the speed output question is now the ABS rear-speed source (obs-1998 §7.3, open).
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.
-  - [ ] Transfer case controller: 30 A-class H-bridge on the cab zone (DRV8876-Q1 not adequate), encoder counting and homing, NQH-ready.
+  - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps, NQH-ready.
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
   - Universal inputs, sensor supplies, sensor grounds and wetting current: decided (ADR-026).
@@ -239,7 +277,9 @@
   - **Adopted (ADR-045):** the Key Node becomes the overhead **Security and Access Node (SAN)**: BLE phone-as-key, UHF two-way fob receiver, wake-on-sound mic, accelerometer, 60 GHz in-cabin radar, optional light/rain sensor. The owner may build it early.
   - Provisions now: siren output, security inputs, overhead harness run.
 - [ ] OWNER: look for a two-way remote you like, or approve our own fob (plan §3).
-- [ ] Docs cleanup (the agent's conflict list, cab requirements §6): MODULES.md registry gains the gateway, zones, SAN, PBM-PT/AUX, TCCM, DDM/PDM, TCU_C (CAN ranges per ARCH D5). Stale Rev B lines in PDCM CLAUDE.md. Superseded loads in ARCH §6 / bridge.md.
+- [ ] Docs cleanup (the agent's conflict list, cab requirements §6): MODULES.md registry gains the gateway, zones, SAN, PBM-PT/AUX, TCCM, DDM/PDM, TCU_C (CAN ranges per ARCH D5). Stale Rev B lines in PDCM CLAUDE.md. Superseded loads in ARCH §6 (noted 2026-12-13) / bridge.md.
+- [ ] **Dual batteries** (owner question 2026-12-13): GM's 2016 K4B relay system through X158, or our contactor with start-battery protection and self-jump (silverado-platform engine harness manual EH-F23).
+- [ ] **Performance cam and heads** (owner, 2026-12-10): a cam-phaser delete is likely (tune; the X159 phaser plug unused); the E78's idle tables are limited for a big cam.
 
 ### Phase 1 — Project Setup ✅
 - [x] Repository setup with platform submodule

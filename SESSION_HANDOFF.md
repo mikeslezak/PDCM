@@ -4,7 +4,66 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-08, night): harness architecture decided; register, interface list and bulkhead sizing built
+## Latest (2026-12-13): the 2016 engine harness manual, brake, A/C and 4WD deep dives, and a decisions audit
+
+Work moved to silverado-platform (harness and swap). PCBs stay paused.
+
+**2026-12-09:**
+- The owner decided:
+  - the factory airbag (SIR) wiring stays as one intact sub-harness, H-SIR;
+  - engine control circuits get their own bulkhead (FW-A);
+  - the 30 % spare-cavity rule is dropped.
+- Connector page generator (section 8C, 134 pages).
+- Factory connector sourcing.
+- The mil-spec connector survey. Open: whether 38999 Series III replaces AS (ADR-018).
+- GM SI access ended at 15:57. The saved local library is what we have, including `hd-2016/` and `hd-2018/`.
+
+**2026-12-10/11:**
+- Research reports: "E38 versus E78 for L96 swap", then "GMLAN body module messages for E78". The owner stays on the E78 (ADR-058).
+- Donor harness pare-down rules (owner):
+  - engine harness only;
+  - no connector changes except the relay bank and power/ground connectors and fuse holders;
+  - rear O2 sensors out.
+- 1998 underhood block research: E6 ("the 98 block is going to be the bare minimum build").
+- The bench is to be "the cheapest and easiest way possible": a standalone relay/fuse block and two USB CAN adapters (SH-C30A/C31A).
+- TCCM calibration: positions come from the learn sweep fitted to GM's NQF windows.
+
+**2026-12-12:**
+- The harness is the **2016 K2XX HD** design (ADR-054). The 2016 local manual was built (`build_engine_2016_local.py`) with every junction, the ECM pin-outs, plug checks against 2011, and bench pages BT-1 to BT-9.
+- X2 comes off into the standalone block (ADR-055).
+- Brake: the B22 sensor supplies both signals (ADR-056). Research report "K2XX GMLAN brake status frame".
+- ADR-029 amended: on a sensor fault the brake frame is sent marked invalid.
+
+**2026-12-13:**
+- ADR-029 rule 6 amended: a public decode plus a bench pass qualifies a frame.
+- Brake: the pedal and sensor become dial-in work after the engine runs. The bench uses pots (ADR-056 amendment).
+- A/C deep dive: the HT6 stays; the CAN request is built from the 1998 switches (ADR-057). Report "K2XX GMLAN air conditioning request".
+- 4WD deep dive: manual EH-F22, BT-9 4WD steps, BT-7 axle test.
+  - Report "K2XX GMLAN transfer case status": GMT900 trucks send the range in 0x2D1, K2XX trucks in 0x1CF.
+  - Proposed: the gateway sends both, bench-gated (owner decision pending).
+- X158 identified (EH-B9); second battery written up with the decision open (EH-F23).
+- **Audit** of 96 build-dictating decisions against the manual (scratchpad `build_decisions_audit.md`; 55 were captured). Stale docs were aligned and ADR-054 to ADR-058 written.
+
+**Open owner decisions:** see TODO.md, "Donor engine harness … Open owner decisions". The main ones:
+- where the relays and fuses live in the truck;
+- a minimum, phased path;
+- delete or keep the 2011 Section 8E artifact;
+- the 4LO reporting option;
+- the second battery;
+- the A/C clutch hook-up;
+- the column shift interlock;
+- EVAP and fuel level;
+- first-run fans;
+- the alternator;
+- 38999;
+- the ABS speed source.
+
+**Next:**
+1. Fill the remaining audit gaps in the manual: how it cranks, body-frame bench steps, battery cables, fans, alternator, ICT brackets, cruise, a single list of the frames the gateway sends.
+2. The cruise deep dive (K2XX cruise frame).
+3. Owner answers on the open decisions.
+
+## Earlier (2026-12-08, night): harness architecture decided; register, interface list and bulkhead sizing built
 
 **Owner decisions** (all in silverado-platform `harness/README.md` §8, items 1–14, plus ADR-053):
 - **Pilot style:** approved ("looks pretty good").

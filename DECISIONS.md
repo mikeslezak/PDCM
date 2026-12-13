@@ -1308,6 +1308,11 @@ The owner settled the three open gateway questions in one message:
 **Amended 2026-12-08 (ADR-052, owner):** PBM-PT also listens to GM's bus through a hardware receive-only tap, for the ECM's coolant temperature. The gateway stays the only module that can transmit on it.
 **Amended 2026-12-12 (owner: "I would want it to work like the one has it. Seems the safest."):** rule 4 changes for the brake status frame. On a *source* fault (the brake pedal sensor or its channel fails a plausibility check), the gateway keeps sending the frame with its validity bits set to invalid, as GM's 2016 BCM does; the ECM then drops cruise at once instead of after the 500 ms timeout. Only on a *gateway or zone-link* fault does it stop sending. No frame ever holds a stale "released". Context also changed: the engine harness is the 2016 K2XX HD design (E78, GM 12692200), the brake source is the 2016 brake pedal position sensor B22 (owner, 2026-12-12), and the frame layout is the 2014+ 6-byte 0x0F1 decoded in silverado-platform `harness/research/reports/K2XX GMLAN brake status frame.md`.
 **Amended 2026-12-13 (owner: "Yes amend it"):** rule 6 changes, because no vehicle is available to capture. A frame may go on the whitelist without a capture of our own when both hold: (a) its layout, counters, protection and check words are decoded from public captures of the same GM generation, with every formula matching every captured frame; and (b) it passes a bench test against our actual ECM, graded by the ECM itself (its data list, its cruise inhibit reasons, and with the engine running its DTCs). A capture from the same model remains the better source and is plan B when a bench test fails. The brake status frame qualifies now (60,728 frames from seven 2016–2020 GM vehicles, four of them K2XX); every later whitelist entry meets the same two tests before it is sent.
+**Candidates added 2026-12-13.** Each goes on the whitelist only after its own bench pass:
+- **0x1F1 byte 1 A/C request** (ADR-057) and **0x4E9 compressor type** (0x20 for the HT6; also tried 0x00), from the research report "K2XX GMLAN air conditioning request".
+- **Transfer case range: 0x2D1** (GMT900 layout, 5 bytes, 100 ms), from the research report "K2XX GMLAN transfer case status" and the 2016 engine harness manual EH-F22. Test (a) rests on one public decode, so the bench carries it: it is admitted only after the manual's BT-9 4WD steps 1-3 pass on the chosen ECM calibration and two drive cycles in the truck are clean. **0x1CF** (K2XX layout, GMW8762) is tried only if a receiver ignores 0x2D1, and is admitted only after a capture of our own. Both also wait for the owner's choice of how 4LO reaches the ECM and TCM: proposed B, the frame; fallbacks A, wired ECM X1:4 (pre-wired anyway), and C, masked codes.
+
+The 2016 power-mode value in 0x1F1 byte 0 (0xA2 or 0x0E) is settled on the bench.
 
 **Context.** The swap puts a 2011 Silverado 2500HD powertrain (E78 ECM, 6L90, NQF transfer case) in the 1998 K1500, without the 2011 BCM, HVAC module or cluster. The saved GM service information shows the L96 E78 gets these only as GM high-speed bus messages from the BCM:
 - cruise switch status
@@ -2424,3 +2429,128 @@ Everything else is a delegated part or circuit choice, reviewed independently (s
   - for J921, use a different insert or give the LED-port connector up on the aux role.
   This is resolved in ARCHITECTURE §7.1 (open decision C6).
 - **Ethernet:** the gateway's planned switch is exactly full afterwards. Revisit port count in the gateway rework.
+
+## ADR-054: The Donor Engine Harness Is the 2016 K2XX HD Design; the 2016 Engine Harness Manual Is the Build Document
+
+**Date:** 2026-12-12
+**Status:** Accepted. Owner: "...this harness is out of a 2016..." and, on the plug check, "Yes 48 way grey". On the old data: "Make sure you gut any of the old/wrong data out of our libraries", answered "Replace as I rebuild".
+
+**Context.** The engine, 6L90 and NQF transfer case come from a 2011 2500HD (VIN decode), and the swap plan was first built from the 2011 GM data. The engine harness on the floor (label GM 84036092) has a 48-way gray X115 to the body and a black ECM X1 with a blue insert: the 2015–2019 K2XX HD design, not the 2011 one (40-way X109).
+
+**Decision.**
+1. **Harness-side data comes from 2016** (local `specs/powertrain-swap/gm-reference/hd-2016/`). The 2011 data is used only for the engine, transmission and transfer case parts themselves. Every 2016 harness plug is checked against the 2011 part it mates with (manual EH-D0: five differ, the throttle body Q38, upstream O2s B52C/B52E, MAF B75C, CMP B23 and A/C clutch Q2; the owner has not yet reported whether they plug on).
+2. **The build document is the 2016 engine harness manual:** silverado-platform `harness/manual/gen/build_engine_2016_local.py`, local edition with GM pictures (git-ignored), with phone PDF extracts.
+3. **Junctions** on the harness: X2 (underhood block), X115, X116, X125, X111, X158, X170/X171, X159.
+4. The 2011-based Section 8E and `harness-pare-down.md` are superseded. 2011 harness-side text is replaced as the 2016 rebuild lands; the raw 2011 wiring pages are deleted once the 2016 data is verified (git keeps the history).
+
+**Consequences.**
+- The ECM to buy follows the harness (ADR-058).
+- Docs aligned 2026-12-13: silverado-platform `specs/powertrain-swap/README.md`, `harness/README.md` §7a, `ARCHITECTURE.md` A7, `obs/obs-1998.md` notes.
+- Open (owner): delete or keep the published "Section 8E Engine Harness" artifact, which still carries the 2011 data.
+
+## ADR-055: X2 Comes Off; Its Wires Go Into a Standalone Fuse/Relay Block on the Bench; the Truck-Side Home Is Open
+
+**Date:** 2026-12-12
+**Status:** Accepted for the bench. Owner: "x2 is not staying intact. I need the manual to doscribe how to deal with each wire in our new stand alone fuse/relay block". Earlier (2026-12-11): "this is getting too over complicated. I just want to be able to bench test evrything the cheapest and easiest way possible". **The truck-side home is open** (below).
+
+**Context.** The engine harness plugs into the 2016 underhood fuse block X50A through the 58-way teal X2, and that block did not come with the donor. Owner rules (2026-12-10): engine harness only; no connector changes except the relay bank and power and ground connectors or fuse holders; secondary O2 sensors out; "I prefr it to work closer to the donor speck for powr distribution than th obs spec".
+
+**Decision (bench).**
+1. The X2 plug comes off. Each X2 wire is released from the plug (not cut) and taken to its point on an aftermarket relay/fuse block, under the relay-bank exception (manual BT-5).
+2. The block carries GM's five powertrain relays (KR73, KR75, KR27, KR23A, KR29) with GM's fuse names and ratings, plus RLY COIL 5 A, MISC IGN 10 A and WAKE 2 A. Joined pairs H2+K3, J4+K5, G3+H3, G5+H5; option wires capped.
+3. A battery with a charger and a 100 A main fuse feeds the bench (manual BT-1 to BT-8).
+
+**Open (owner).** Where these relays and fuses live **in the truck**:
+- the 1998 underhood block (decision E6, owner 2026-12-10: "the 98 block is going to be the bare minimum build"; it has only 3 of the 5 relay sockets, and its mini-fuse terminals and bus bars are no longer sold);
+- the standalone block moved into the truck;
+- or PBM-PT (ADR-031/052), the end state.
+
+The manual's X2 page (EH-B1) still shows the 1998-block mapping as one option.
+
+## ADR-056: Brake Input: the 2016 Pedal Sensor B22 Replaces the 1998 Switch, Fitted at the Dial-In
+
+**Date:** 2026-12-12, amended 2026-12-13
+**Status:** Accepted. Owner, 2026-12-12: "I don't think we would be able to mount both the orginal obs switch AND the 2016 switch so we will have to use the 2016 switch for both the 12v and the can signals." Owner, 2026-12-13: "This break switch and pedal work is all dial in work after the engine is in the truck and it's running. We will bench test the can messages to make sure we can do it but this is an after project."
+
+**Context.** The 2016 E78 takes two brake signals:
+- the wire 6311 (X115-4 → X1-33, 12 V = applied);
+- the BCM's CAN brake status, 0x0F1.
+
+Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if the two disagree for 2 s, P0572/P0573 set. The ECM also reads the pedal sensor's channel 2 itself (X115-7/8/9 → X3-38/22/58; P057B-D are Type A). GM's 2016 design makes both signals from one sensor, B22 (GM SI 4200616, 2683301, 3282480).
+
+**Decision.**
+1. **The sensor.** The 2016 brake pedal position sensor B22 goes on the 1998 pedal: best match GM 13564167, alternate 23102531; confirm at a parts counter. Channel 2 goes straight to the ECM, as GM wired it.
+2. **Channel 1 to the cab zone.** It drives:
+   - 6311, push-pull;
+   - the stop lamps (circuit 17);
+   - the 1998 ABS input (420);
+   - the shift interlock (1135), if it stays.
+3. **The CAN frame.** The gateway sends 0x0F1 with real pedal travel (research report "K2XX GMLAN brake status frame"). On a sensor fault the frame is sent marked invalid (ADR-029 amendment, 2026-12-12).
+4. **Sequencing: dial-in work after the engine runs in the truck.** Until then:
+   - the 1998 switch stays (stop lamps, ABS 420, interlock 1135);
+   - its stoplamp output (circuit 17) feeds X115-4;
+   - P057B-D are off in the tune, and P0703 is accepted.
+   The bench uses a 10 kΩ pot on X115-7/8/9 and proves the 0x0F1 frame only.
+5. **At the dial-in:**
+   - first choice: move the sensor onto the 1998 pedal;
+   - fallback: the whole 2016 pedal assembly (it would touch ADR-030).
+
+**Consequences.**
+- Manual pages: EH-F19, EH-F20, EH-F0, BT-6, BT-9.
+- Superseded by this ADR:
+  - silverado-platform `ARCHITECTURE.md` B6. The no-bus brake-lamp path can no longer rely on a switch contact; a hardware comparator path from the sensor is proposed and still open.
+  - `obs/obs-1998.md` §4.3, "Do not tap circuit 17 … add a dedicated switch".
+
+## ADR-057: A/C: the 1998 HT6 Compressor Stays; the ECM Runs the Clutch From a CAN Request Built From the 1998 Switches
+
+**Date:** 2026-12-13
+**Status:** Accepted. Owner: "The 98 compressor is the plan", after asking for A/C research "just as in-depth as we did on the breaking circuit". The CAN request is the research report's option A. It is bench-gated under ADR-029 rule 6.
+
+**Context.**
+- **The 2016 E78.** It grounds the A/C clutch relay (X1-53 → KR29) only on a CAN A/C request (0x1F1 byte 1), which came from the HVAC module through the BCM. It adds idle air before engaging and cuts the clutch at full throttle and on high pressure.
+- **The 1998 system.** A fixed-displacement HT6 with an orifice tube (CCOT): a cycling switch (603), a high-pressure cutout in series with the request (66 in, 762 out) and a secondary high-pressure switch (604).
+- **No wired request.** No tune option on these ECMs takes one.
+
+**Decision.**
+1. **Compressor.** Keep the HT6 and the 1998 orifice-tube system. A variable-displacement compressor is not needed, so the 2016 compressor solenoid wires (Q46) are capped.
+2. **The request.** The cab zone reads 66, 762, 603 and 604. The gateway sends 0x1F1 byte 1:
+   - 0x12 = engage: the driver wants A/C and the cycling switch is closed;
+   - 0x0A = disengage;
+   - 0x02 = disengage immediately: a pressure trip, a bad input or stale data.
+   0x1F1 is never silenced except on a gateway or zone-link fault, because it also carries power mode. 0x4E9 compressor type 0x20 is a candidate.
+3. **Hardware.**
+   - The 2016 B1 pressure sensor stays and needs a port on the 1998 high side.
+   - A new clutch diode replaces D104, which leaves with the 1998 engine harness.
+   - The HT6 mounts on the L96 with the owner's ICT Billet bracket 551127-3 (owner, 2026-12-10).
+4. **Fallbacks:**
+   - B: hold the request at engage, with the switches in series in the clutch feed;
+   - C: the zone drives the clutch itself.
+
+**Consequences.**
+- Manual pages: EH-F18, EH-F21, BT-9. Updated: `obs/obs-1998.md` §5. Research report "K2XX GMLAN air conditioning request".
+- Open:
+  - the 0x1F1 byte 0 power-mode value;
+  - whether the E78 acts on a non-GM sender (decided on the bench);
+  - the B1 part number and its port;
+  - the clutch hook-up: an adapter jumper or a splice to the 1998 pigtail (owner's call).
+
+## ADR-058: ECM: the E78 Service ECM GM 12692200; E38 + Tap-N-Cruise Only as the Fallback
+
+**Date:** 2026-12-10, part number 2026-12-12
+**Status:** Accepted. Owner, 2026-12-10: "I dont have a lot of faith for the transmission controllerr working with the e38 and that makes menervous to build all this to potntially hav it flop. I want to know if w can build 0ne controller to do everything we are talking about for th e78 to work."
+
+**Context.**
+- **E38 report (2026-12-10).** "E38 versus E78 for L96 swap" put the E38 ahead on fans, cruise, boost and community support.
+- **The owner's concern.** The owner distrusts the E38 with the 2011 TCM (T43).
+- **Follow-up report.** "GMLAN body module messages for E78" concluded: floor-test the E78 first, and keep E38 + Tap-N-Cruise only for the case where cruise can't be proven.
+- **The harness (2026-12-12).** It is 2016 (ADR-054). Its ECM is GM 12692200, the E78 service ECM for 2012–2016 HD 6.0; 12692201 is 2017 and later.
+
+**Decision.**
+- Buy GM 12692200. It comes blank.
+- Choose the VIN and calibration after the manual's EH-D0 plug check, because the calibration must match the engine's sensors.
+- In HP Tuners, turn theft deterrent (VATS) off.
+- E38 + Tap-N-Cruise stays the documented fallback, only if the E78 bench cannot prove cruise.
+
+**Consequences.**
+- **2016 ECM with the 2011 TCM.** This pairing is checked on the bench (manual BT-8): both answer, with no U0100 in the TCM and no U0101 in the ECM.
+- **Cam and heads.** The owner plans a performance cam and heads (2026-12-10). That probably means a cam-phaser delete (a tune change; the phaser plug on X159 goes unused), and the E78's idle tables are limited for a big cam. These are tuning notes, not wiring.
