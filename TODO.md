@@ -186,6 +186,11 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] OWNER: program it with the one SPS2 credit (GM 2288858), ECM and TCM together, to the VIN chosen in EH-0A item 8.
     - Not the donor's VIN: GM lists 12692200 for 2012-2016 only, so the 2011 VIN probably won't program it.
     - Then HP Tuners: license that VIN, VATS off, tires/axle, and the transfer case/pedal checks.
+  - [ ] OWNER: harness clean-up (harness stripped 2026-12-13; manual page BT-2A).
+    - Pull the wires marked Remove: 27 in GM's list (mostly PTO, diesel and hybrid, so only some will be there) plus the 9 rear O2 wires.
+    - Keep the 16 that are open on the bench but run the truck (transfer case motor and encoder, front axle, X115-11 ground, tank, X116 CAN).
+    - Keep the 15 for open options: AUTO case, second battery, low coolant switch, alternator (item 9), cam phaser (item 11).
+    - Send the list of what came out so the manual matches the harness. The final loom waits for the truck routing (ECM into the cab, ADR-040).
   - [x] OWNER calls (2026-12-06, "go with all your recommendations"):
     - ADR-031: PBM-PT/PBM-AUX, fuel pump on PBM-PT, electric fans.
     - ADR-032: 32 inputs per zone board, door modules.
