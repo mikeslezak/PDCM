@@ -43,7 +43,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 **Next research and manual work:**
 - [ ] Cruise: the K2XX cruise-switch frame and the cruise-type configuration, plus a bench step and a fallback (aftermarket pedal-tap module); manual EH-F0 says only "through the gateway, later".
 - [ ] How it cranks in the truck: the E78 drives X1:27 only after the CAN crank request with P/N (GM SI 2206061); the interim plan before the gateway, and a bench step with a lamp on X1:27.
-- [ ] The remaining audit items in the manual: battery cables for the 2016 harness in the truck (branch lengths for a right-front battery), MAF part number for the 2016 B75C plug, B1 sensor and port, fuel sender target (E78 about 40 Ω full / 250 Ω empty), fuel pressure (L96 about 58 psi returnless, unverified), relay suppression, ECM-in-cab firewall crossing.
+- [ ] The remaining audit items in the manual: battery cables for the 2016 harness in the truck (branch lengths for a right-front battery), B1 sensor and port, fuel sender target (E78 about 40 Ω full / 250 Ω empty), fuel pressure (L96 about 58 psi returnless, unverified), relay suppression, ECM-in-cab firewall crossing. (MAF part number done 2026-12-14: GM 23262343, the 8-pin sensor for the B75C plug.)
 
 ## Harness build manual (owner 2026-12-08; PCBs paused)
 - [x] GM capture before access ends (cells + images).
