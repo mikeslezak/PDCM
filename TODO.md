@@ -191,7 +191,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - Keep the 16 that are open on the bench but run the truck (transfer case motor and encoder, front axle, X115-11 ground, tank, X116 CAN).
     - Keep the 15 for open options: AUTO case, second battery, low coolant switch, alternator (item 9), cam phaser (item 11).
     - Send the list of what came out so the manual matches the harness. The final loom waits for the truck routing (ECM into the cab, ADR-040).
-    - Option (owner asked 2026-12-14): rewire it all in Tefzel. Shopping list on manual page EH-H1 (rev D): M22759/16, about 820 ft by estimate for 206 wires, plus about 320 new terminals. Decide before the final loom; send measured branch lengths to tighten the list.
+    - Option (owner asked 2026-12-14): rewire it all in Tefzel. Shopping list with buy links on manual page EH-H1 (rev E): M22759/32 thin wall (owner: "as thin as possible"), about 820 ft for 206 wires, US$313-420 at WireMasters, plus about 320 terminals and seals. Next: the terminal and seal list, with seals matched to the thinner wire. Decide before the final loom; send measured branch lengths to tighten the list.
   - [x] OWNER calls (2026-12-06, "go with all your recommendations"):
     - ADR-031: PBM-PT/PBM-AUX, fuel pump on PBM-PT, electric fans.
     - ADR-032: 32 inputs per zone board, door modules.
