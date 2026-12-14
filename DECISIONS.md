@@ -2551,6 +2551,13 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - In HP Tuners, turn theft deterrent (VATS) off.
 - E38 + Tap-N-Cruise stays the documented fallback, only if the E78 bench cannot prove cruise.
 
+**Ordered 2026-12-13** (owner, Amazon.ca, arriving 2026-12-17 to 19).
+- GM lists 12692200 for 2012-2016 only, so the donor's 2011 VIN probably won't program it.
+- The VIN comes from a 2012-2016 HD 6.0/6L90/NQF (manual EH-0A item 8).
+- The one SPS2 credit covers one VIN, so the ECM and TCM are programmed together (SPS's K20/K71 pair, GM SI 2039745).
+
 **Consequences.**
-- **2016 ECM with the 2011 TCM.** This pairing is checked on the bench (manual BT-8): both answer, with no U0100 in the TCM and no U0101 in the ECM.
+- **ECM and TCM software years.** The pairing is checked on the bench (manual BT-8): both answer, with no U0100 in the TCM and no U0101 in the ECM.
+  - With a 2012-2014 VIN, the 2011 TCM's software is the same generation.
+  - With a 2015-2016 VIN, the TCM is reprogrammed to 2016 with the ECM (manual EH-F22; owner question 2026-12-13).
 - **Cam and heads.** The owner plans a performance cam and heads (2026-12-10). That probably means a cam-phaser delete (a tune change; the phaser plug on X159 goes unused), and the E78's idle tables are limited for a big cam. These are tuning notes, not wiring.

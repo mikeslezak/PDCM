@@ -182,7 +182,10 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [x] GM service information for both trucks saved; chapters, bridge, harness tables, switch inventory, features.
   - [x] ADR-029 gateway transmit whitelist; ADR-030 own pedal sensor in the OBS 6.5 diesel pedal.
   - [ ] OWNER: pre-teardown measurements on the OBS truck (bridge.md §2), above all ABS speed 1827.
-  - [ ] OWNER: order the E78; program it with SPS2 to the donor VIN (GM 2288858). HP Tuners: VATS off, tires/axle, and the transfer case/pedal checks.
+  - [x] OWNER: order the E78. GM 12692200 ordered 2026-12-13 (Amazon.ca), arriving 2026-12-17 to 19.
+  - [ ] OWNER: program it with the one SPS2 credit (GM 2288858), ECM and TCM together, to the VIN chosen in EH-0A item 8.
+    - Not the donor's VIN: GM lists 12692200 for 2012-2016 only, so the 2011 VIN probably won't program it.
+    - Then HP Tuners: license that VIN, VATS off, tires/axle, and the transfer case/pedal checks.
   - [x] OWNER calls (2026-12-06, "go with all your recommendations"):
     - ADR-031: PBM-PT/PBM-AUX, fuel pump on PBM-PT, electric fans.
     - ADR-032: 32 inputs per zone board, door modules.
