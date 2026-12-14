@@ -192,6 +192,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - Keep the 15 for open options: AUTO case, second battery, low coolant switch, alternator (item 9), cam phaser (item 11).
     - Send the list of what came out so the manual matches the harness. The final loom waits for the truck routing (ECM into the cab, ADR-040).
     - Option (owner asked 2026-12-14): rewire it all in Tefzel. Shopping list with buy links on manual page EH-H1 (rev E): M22759/32 thin wall (owner: "as thin as possible"), about 820 ft for 206 wires, US$313-420 at WireMasters, plus about 320 terminals and seals. Next: the terminal and seal list, with seals matched to the thinner wire. Decide before the final loom; send measured branch lengths to tighten the list.
+    - Race-spec materials priced on EH-H2 (rev F): about US$3,800 + C$400 before shipping; molded transitions are the largest line. Open: confirm the three ECM plug part numbers against the E78 (keying), source the plugs not found (X115, X116, X125, X111, X158, B1, B26, Q12, coil-side X170/X171), prove the 20 AWG crimps (0.62 mm² sits between Aptiv's ranges).
   - [x] OWNER calls (2026-12-06, "go with all your recommendations"):
     - ADR-031: PBM-PT/PBM-AUX, fuel pump on PBM-PT, electric fans.
     - ADR-032: 32 inputs per zone board, door modules.
