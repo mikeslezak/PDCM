@@ -19,6 +19,13 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [ ] A minimum, phased path to get the drivetrain running in the truck versus the full module list (asked 2026-12-10).
 - [ ] Delete or keep the published 2011 "Section 8E Engine Harness" artifact.
 - [ ] 4LO to the ECM/TCM: proposed B (gateway sends 0x2D1 from verified states, bench- and drive-gated; 0x1CF only if a module ignores 0x2D1), fallback A (ECM X1:4, pre-wired anyway) and C (mask codes).
+- [ ] ECM calibration year and VIN (manual EH-0A item 8). **The TCM follows the ECM.**
+  - 2012-2014 HD: the 2011 T43 stays as it is (0x2D1).
+  - 2015-2016 HD: GM SPS reprograms the T43 to 2016 together with the ECM, from one 2015-2016 HD 6.0/6L90/NQF VIN (GM SI 2039745), then a Service Fast Learn.
+    - HP Tuners alone is not proven to change a T43's software year.
+    - The donor T43's hardware has to accept 2016 software: read its numbers with HP Tuners first.
+    - The range frame then becomes 0x1CF. Capture it first, listen-only, at a 2015-2019 4WD truck's OBD port.
+  - Owner asked 2026-12-13.
 - [ ] Second battery: GM's 2016 K4B relays (salvage) or our contactor (manual EH-F23).
 - [ ] A/C clutch: adapter jumper or splice to the 1998 pigtail (EH-F18).
 - [ ] Does the 1998 column shift interlock stay?
