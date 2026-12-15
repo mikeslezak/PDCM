@@ -187,6 +187,9 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - Not the donor's VIN: GM lists 12692200 for 2012-2016 only, so the 2011 VIN probably won't program it.
     - Then HP Tuners: license that VIN, VATS off, tires/axle, and the transfer case/pedal checks.
   - [ ] OWNER: harness clean-up (harness stripped 2026-12-13; manual page BT-2A).
+    - Done so far (owner 2026-12-14): both rear O2s and X125 pins 1-6, 8, 10 pulled. ECM X3 cavities 16, 32, 44, 65, 66, 67, 68 are empty (plus X1-14 if the dual-tank pump relay wire was there).
+    - [x] Cavity plugs ordered 2026-12-14: 100 x Molex 34586-0001 (MX123 0.64 mm). 7-8 go in now; the rest count toward the race-spec rebuild, which needs 107 with new ECM housings (X1 25, X2 27, X3 55), so about 15 more then.
+    - [ ] X115-35/36 (CAN bus 2, cab end) also need plugs if the original X115 stays: different part, not yet found.
     - Pull the wires marked Remove: 27 in GM's list (mostly PTO, diesel and hybrid, so only some will be there) plus the 9 rear O2 wires.
     - Keep the 16 that are open on the bench but run the truck (transfer case motor and encoder, front axle, X115-11 ground, tank, X116 CAN).
     - Keep the 15 for open options: AUTO case, second battery, low coolant switch, alternator (item 9), cam phaser (item 11).
