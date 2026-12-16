@@ -27,7 +27,12 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - The range frame then becomes 0x1CF. Capture it first, listen-only, at a 2015-2019 4WD truck's OBD port.
   - Owner asked 2026-12-13.
 - [ ] Second battery: GM's 2016 K4B relays (salvage) or our contactor (manual EH-F23).
-- [ ] A/C clutch: adapter jumper or splice to the 1998 pigtail (EH-F18).
+- [ ] A/C under the hood: every part listed and priced (manual EH-F18A, rev T, 2026-12-15; extract `ac-parts-2016-local.pdf`). Owner asked for "the sensor, wire, relay, fuse, everything for these circuits" with every plug figured out.
+  - Clutch: the 1998 HT6 plug (12162017, reused from the 1998 harness) on new 18 AWG; this replaces the adapter-or-splice question. The 2016 harness's 0.75 mm² clutch wires fit no Metri-Pack 150 sealed pin.
+  - Round 1998 switch plugs are pull-to-seat Metri-Pack 150 (pin 0.8–1.0 mm², 2.03–2.40 mm grip): cutoff 12162438 bought new (Cotech); cycling 12162440 reused, pin 12103881 or 12124075 (buy both, match the old one). 18 AWG M22759/16 at the plug, butt-spliced down to 22 AWG at the firewall.
+  - B1 sensor GM 13587668 / ACDelco 15-51343 (female M10 x 1.25 on a Schrader port). OWNER: measure the 1998 secondary high-pressure switch's port pitch (1.25 mm = M10 x 1.25): if it fits, B1 goes there and that switch drops out; if not, BP Automotive ACF-005 tee.
+  - Relay R5 Hella 4RA 007 791-011 (560 Ω coil resistor); fuse Bussmann ATC-10; clutch diode Vishay BYW86 (AEC-Q101).
+  - Platform plan: bulkheads.csv/disposition.csv predate keeping the HT6 (98-762 and 98-604 marked REMOVE): assign X-FW7 spare cavities to 66, 762 and 604, and new cab zone inputs for 762 and 604.
 - [ ] Does the 1998 column shift interlock stay?
 - [ ] EVAP/tank pressure and fuel level to the ECM (E1/E2): the manual assumes both kept.
 - [ ] Cooling fans for the first run in the truck, before PBM-PT (the AZ Pro kit: two 14" SPAL fans, about 30–40 A); ADR-031 assumes brushless PWM fans.
