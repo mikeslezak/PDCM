@@ -4,7 +4,62 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-13): the 2016 engine harness manual, brake, A/C and 4WD deep dives, and a decisions audit
+## Latest (2026-12-20): the brake system (ADR-059), bench sheets, and an electric-rack candidate
+
+**Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
+
+**2026-12-14 to 12-19** (details in TODO.md and the commit log):
+- EVAP deleted. ECM cavity plugs ordered.
+- X115 broke; its wires were rehomed to X115A (manual rev R).
+- A/C under-hood parts listed (EH-F18A, rev T).
+- Harness jacket: DR-25, with RW-200-E on the exhaust zone.
+- J2534 tool:
+  - the owner's tool is a Snap-on Pass Thru Pro IV, and its drivers are installed;
+  - the J2534 recorder and send side were tested with no bus;
+  - the bench control screen is built.
+- The owner leans toward the 2016 calibration, gated on the donor TCM's hardware.
+- 2026-12-19: relays and fuses live in an Eaton Bussmann RFRM 15401-2-0-1-0A, on the bench and in the truck.
+
+**2026-12-20:**
+- **Transfer case bench rig:** the 1998 three-button switch in its factory configuration, through two 4-channel relay boards (TODO).
+  - The AUTO path is dropped.
+  - Owner rule: the bench never limits final part choices.
+- **Comms bench:** no relays, just a key switch and fuses, so Claude can reach the ECM and TCM through the pass-thru.
+- **Local sheets** in silverado-platform `harness/manual/out-local/` (git-ignored):
+  - comms-bench-2016, comms-bench-connectors-2016 and ecm-plugs-2016;
+  - transfer-case-circuit-2016 and bench-power-obd-2016;
+  - brake-module-2019-1500.
+- **Brake system decided (ADR-059):** the 2019–2021 1500 ZF IBC eBoost with the owner's 2019 calipers.
+  - The pinout comes from GM's free 2019 body builder manual.
+  - Part numbers and trailer-brake (JL1) listings are in TODO.
+- **Pedal sensor:** B22 stays. The ECM reads it directly, and the stop lamps must not depend on the brake module.
+- **openpilot's GM decode, read:**
+  - brake module frames 0x0F1, 0x0D1, 0x1E9 and 0x348/0x34A;
+  - power mode 0x1F1;
+  - steering angle 0x1E5.
+- **Electric rack candidate:** the 2019–2021 1500 rack (K43), benched after the eBoost.
+  - About 55 % for normal, fault-free assist.
+  - The owner is certain of the fabrication, so it isn't counted as risk.
+
+**Value review found:**
+- The eBoost may send 0x0F1 itself.
+  - That gives a cross-check for B22, and possibly the ECM's brake frame.
+  - Only one sender per bus segment.
+- The rack supplies the steering angle the eBoost needs for stability control, and the hydraulic pump comes off.
+- Wire once: the alternator and battery-cable sizing count the eBoost (2 × 60 A) and the rack (175 A).
+
+**Next (engine):**
+- The transfer case rig's Arduino program and PC side; the Uno arrives 2026-12-22.
+- Manual updates for the RFRM block:
+  - BT-1, BT-4 and EH-F18A;
+  - the stale BT-5 X2 list;
+  - BT-6 pin 5 ground;
+  - Q38 CT_PENDING.
+- Cruise frame research.
+- The fan kit and the alternator.
+- The owner's checks on the parts.
+
+## 2026-12-13: the 2016 engine harness manual, brake, A/C and 4WD deep dives, and a decisions audit
 
 Work moved to silverado-platform (harness and swap). PCBs stay paused.
 

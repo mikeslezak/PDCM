@@ -15,7 +15,107 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [x] Audit of every decision against the manual (2026-12-13); stale docs aligned (powertrain-swap README, harness README §7a, ARCHITECTURE §6/A7/B6, obs-1998, obs-controls, TCCM spec).
 
 **Open owner decisions:**
-- [ ] Where the powertrain relays and fuses live in the truck: the 1998 underhood block (E6, "the 98 block is going to be the bare minimum build"), the standalone block moved into the truck, or PBM-PT (ADR-055).
+- [x] Where the powertrain relays and fuses live: decided 2026-12-19 (owner), Eaton Bussmann RFRM **15401-2-0-1-0A** for the bench and the truck.
+  - Rated −40 to +85 °C (owner: "85 is fine for this"), so it mounts on the body or through a panel, away from engine and exhaust heat.
+  - Mounting (Eaton catalog pp. 52–53): it mounts from behind a panel.
+    - Cut-out 96 × 199 mm with R1 corners, plus 11 mm notches at top and bottom centre (215 mm overall).
+    - 4 × ø5.6 mm holes on 70 × 216 mm; #10-32 inserts, 24 in-lb.
+    - M8 studs 70 in-lb; nuts not included on this version.
+    - Orientation: flat through vertical.
+  - Checked 2026-12-19 against Eaton, Aptiv, Song Chuan, TE and Littelfuse data and Mouser.ca stock. Corrections to the owner's pasted list:
+    - Relays: TE V23074A1001A402 does not fit (Micro ISO, 6.3/4.8 mm blades). Use Song Chuan 301-1C-S-R1-12VDC (2.8 mm micro 280, 680 Ω resistor; 35 A to about 82 °C), 10 pieces.
+    - Terminals: tanged Metri-Pack 280 ("sealed/tang style"), 22–12 AWG.
+      - 12084201 0.35–0.5 mm²; 12077411 0.5–1.0; 12077412 1.0–2.0 (missing from the list); 12129493 2.0–3.0.
+      - 12077413 is 5.0 mm² in Aptiv's catalog: dropped.
+    - Seals by wire OD: 15324983 dark red 1.29–1.70; 15324985 purple 1.60–2.15; 15324982 green 2.03–2.85. 15324990 is an 8.5 mm-cavity seal: dropped. Plug 12010300 (about 200; every empty cavity); tool 12094429.
+    - Wire sizes:
+      - New Tefzel in the block is 18, 14 or 12 AWG only. Their MIL conductor areas (0.96, 1.94, 2.97 mm²) and ODs fall inside the terminal and seal ranges, so no build-up sleeves.
+      - GM X2 wires: 0.5 → 12084201 + dark red; 0.75 → 12077411 + purple; 1.5 → 12077412 + green.
+      - E2 (4 mm²): splice to a 12 AWG lead.
+    - Bus map:
+      - Left bus = battery (100 A main). Right bus = fed from R2 87 by a 12 AWG jumper to the right-hand stud.
+      - Run group wired fuse-then-relay: R1a ECM IGN, R1b TRANS IGN, R1c MISC IGN, R1d WAKE, all coils on key RUN.
+      - Each paired X2 wire gets its own fuse at GM's rating: ECM/TCM BATT 15 + 15, INJ A 20 + 20, INJ B 20 + 20.
+      - Uses 8 of 10 relays (2 left for fans) and 18 of 40 fuses. Confirm the molded bus map on the back when it arrives.
+    - STRTR 40 A sits outside the block: Littelfuse MIDI 0498040.M in holder 04980921GXM5, beside the 100 A main fuse (0498100.M, same holder).
+      - Song Chuan publishes no inrush rating, so clamp-meter circuit 6 on the first real crank.
+    - Fans in the block would put the left bus at about 85–90 A worst case against its 100 A rating; decide with the fan kit.
+    - Mouser.ca order about C$365; with the coil/switch/throttle body list about C$443.
+  - Manual: update BT-1 (parts), BT-4 (relay/fuse table and bus map) and EH-F18A (R5 relay and A/C fuse).
+- [x] Brake system: decided 2026-12-20 (owner: "Put this on the plan"). The ZF IBC with its K160 brake module, from a 2019–2021 Silverado/Sierra 1500 (never 2022-on), with the owner's 2019 calipers (ADR-059). Pinout sheet: silverado-platform `harness/manual/out-local/brake-module-2019-1500-local.pdf`.
+  - Parked behind the engine work (owner 2026-12-20: "We are going to continue to focus on the engine stuff").
+  - [ ] Source the unit. Record the module's GM part number and the donor's RPO list, not its VIN.
+    - GM sells it as one assembly: master cylinder, booster and brake module ("Brake Master Cylinder w/ BSCM (eBoost unit assembly)").
+    - 2021: 84926779, or 84926778 with the trailer brake (JL1) (GM program N202324120, March 2021).
+    - 2020: 86788482, now replaced by 85077522. It replaces 84514094/95, 84702004/05, 84821585/86, 84933510/11 and 85124356 (GMPartsGiant, checked 2026-12-20).
+    - Not these: 84609552 is the old-body EBCM (2017-2018 1500, 2019 "1500 LD", vacuum booster); 84609220 is the HD hydraulic booster.
+    - Trailer-brake (JL1) leads on eBay.ca, checked 2026-12-20:
+      - new, whole unit, "With Trailer Brake Control Module Option", US$776.96: https://www.ebay.ca/itm/235043789228;
+      - used, from a 2021 Silverado 1500, "Opt JL1", US$126.72: https://www.ebay.ca/itm/800232639086.
+      - Hollander interchange 545-10959 appears on the JL1-titled units; 545-11087 is marked without the trailer brake.
+    - GM also sells the control module on its own (ACDelco 84488686, the non-JL1 module).
+  - [ ] Bench it on the comms bench:
+    - pins 14 and 46 through 60 A fuses, ground on 1 and 30, ignition on 9, wake on 27;
+    - CAN 41/42 and 25/26 on the ECM bus;
+    - then read its codes, identity and configuration.
+  - [ ] Capture a 2019–2021 1500's OBD port, listen-only, for about 10 minutes: key on, engine running, brake pressed, both buses (pins 6/14 and 12/13).
+  - [ ] Wheel speed sensors: hub and rear axle hardware for four 2-wire active sensors (needed for ABS).
+  - [ ] Fill and bleed: find the IBC routine (GM SI, or a bidirectional scan tool that supports it).
+  - [ ] Mechanical:
+    - mounting on the 1998 firewall, pushrod and pedal ratio;
+    - lines to the 2019 calipers;
+    - rear park brake: the 2019 electric actuators, or the 1998 mechanical brake.
+  - [ ] Gateway: frame list from the bench codes and the capture, decoded with openpilot's GM Global A definitions. The chassis bus gets its own segment.
+    - openpilot's GM Global A powertrain file (opendbc `dbc/generator/gm/gm_global_a_powertrain.dbc`, 49 messages, read 2026-12-20) lists:
+      - from the brake module (K17_EBCM): 0x0F1 brake pedal (pressed and position), 0x0D1 pedal sensors, 0x1E9 vehicle dynamics (yaw rate and lateral acceleration), 0x348 and 0x34A wheel speeds (0.0311 km/h per bit);
+      - from others: power mode in 0x1F1 (BCM: 0 off, 1 accessory, 2 run, 3 crank request); steering angle 0x1E5 (power steering module, K43).
+    - Its chassis file adds 0x170 friction brake pressure.
+    - It is a community reverse-engineering, not GM's database; our capture confirms it.
+    - If the capture shows the IBC sends 0x0F1 itself, the brake module could supply the ECM's brake frame (affects ADR-056).
+  - [ ] Harness: rework the 2015–2019 2500HD brake superset rows for the IBC:
+    - two 60 A feeds and two grounds, all 6 mm²;
+    - the 46-way plug (OEM 33222138, service 19333026);
+    - sensors and the chassis bus;
+    - a dash fault lamp.
+  - [ ] Bench plan: add a push-through stop test.
+  - [ ] Reconcile with ADR-056: the 2019 truck also has a B22 pedal sensor (body builder p. 7-297).
+    - Found 2026-12-20: the 2019 B22 is two sensors in one 6-way plug.
+      - The "brake apply" sensor (5359/5360/5361) goes to the BCM (stop lamps, p. 2-25).
+      - The "brake position" sensor (5380/5381/5382) goes to the ECM's X1.
+      - The brake module's own plug has no pedal pins: the IBC senses the pedal inside the unit.
+    - So GM kept a pedal sensor for the stop lamps and the ECM even with the eBoost.
+    - Answer (2026-12-20): ADR-056's B22 plan stays.
+      - The 2016 ECM reads its channel 2 directly.
+      - The stop lamps must work when the IBC faults, which is when you are in push-through braking.
+      - Channel 1's 1998 ABS input (420) ends when the IBC goes in.
+      - The IBC's own pedal data is a cross-check on its own bus segment. Only one sender of 0x0F1 per segment.
+- [ ] Steering: candidate, parked behind the engine work (owner 2026-12-20: "Sounds good. Note all this stuff."). The 2019–2021 Silverado/Sierra 1500 electric rack and its K43 power steering module, benched after the eBoost.
+  - Why:
+    - speed-sensitive assist;
+    - it supplies the steering angle the eBoost needs for stability control;
+    - the hydraulic pump, lines and cooler come off.
+  - The module (GM 2019 Silverado 1500 body builder manual pp. 7-587 and 7-588; fuse p. 7-208):
+    - X2, 2-way power (OEM 13508902): pin 1 battery (3542) from F2UD 175 A; pin 2 ground (350).
+    - X1, 12-way (OEM 19178148):
+      - HS GMLAN 1 on 2/3 and 9/10;
+      - HS GMLAN 2 (chassis expansion) on 4/5 and 11/12;
+      - pin 8 communication enable (5986);
+      - no ignition pin.
+    - openpilot: it sends 0x1E5 steering angle (0.0625° per bit) and 0x184 status (torque). It accepts 0x180 lane-keep torque commands, which is how openpilot steers these trucks.
+  - Odds (2026-12-20):
+    - our system reads it: about 90 %;
+    - assist on the bench: about 70 %;
+    - normal, fault-free assist: about 55 %;
+    - commanded steering later: about 30 %.
+    - The owner is certain of the fabrication, so it is not counted as risk.
+  - No standalone GM truck rack has been published, and used racks usually need GM programming.
+  - [ ] Before buying, measure what no bracket changes, against the 1998 linkage and steering arms: the rack's inner tie-rod spacing, its travel, and which side of the axle it was built for.
+  - [ ] Donor: 2019–2021 only, like the eBoost. If commanded steering is wanted later, choose a truck that had lane keep.
+  - [ ] Bench the module after the eBoost: what it needs (power mode, engine running, speed), its codes, and what it does when a frame is missing.
+  - [ ] Programming:
+    - VIN programming with GM's software through the J2534 Pass Thru Pro IV;
+    - steering-angle zero and end-stop learn by scan tool.
+  - [ ] The planned 2019–2021 bus capture also records what the steering module listens to.
 - [ ] A minimum, phased path to get the drivetrain running in the truck versus the full module list (asked 2026-12-10).
 - [ ] Delete or keep the published 2011 "Section 8E Engine Harness" artifact.
 - [ ] 4LO to the ECM/TCM: proposed B (gateway sends 0x2D1 from verified states, bench- and drive-gated; 0x1CF only if a module ignores 0x2D1), fallback A (ECM X1:4, pre-wired anyway) and C (mask codes).
@@ -31,7 +131,9 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - Clutch: the 1998 HT6 plug (12162017, reused from the 1998 harness) on new 18 AWG; this replaces the adapter-or-splice question. The 2016 harness's 0.75 mm² clutch wires fit no Metri-Pack 150 sealed pin.
   - Round 1998 switch plugs are pull-to-seat Metri-Pack 150 (pin 0.8–1.0 mm², 2.03–2.40 mm grip): cutoff 12162438 bought new (Cotech); cycling 12162440 reused, pin 12103881 or 12124075 (buy both, match the old one). 18 AWG M22759/16 at the plug, butt-spliced down to 22 AWG at the firewall.
   - B1 sensor GM 13587668 / ACDelco 15-51343 (female M10 x 1.25 on a Schrader port). OWNER: measure the 1998 secondary high-pressure switch's port pitch (1.25 mm = M10 x 1.25): if it fits, B1 goes there and that switch drops out; if not, BP Automotive ACF-005 tee.
-  - Relay R5 Hella 4RA 007 791-011 (560 Ω coil resistor); fuse Bussmann ATC-10; clutch diode Vishay BYW86 (AEC-Q101).
+  - Relay R5: Song Chuan 301-1C-S-R1-12VDC in the RFRM. The Hella 4RA 007 791-011 is a 6.3 mm mini ISO relay and doesn't fit (2026-12-19).
+  - Fuse: Littelfuse MINI 10 A 0297010.U (was ATC-10).
+  - Clutch diode: Vishay BYW86 (AEC-Q101).
   - Platform plan: bulkheads.csv/disposition.csv predate keeping the HT6 (98-762 and 98-604 marked REMOVE): assign X-FW7 spare cavities to 66, 762 and 604, and new cab zone inputs for 762 and 604.
 - [ ] Does the 1998 column shift interlock stay?
 - [x] EVAP deleted (owner 2026-12-15: "it looks ugly and seems like there is no guarantee it will work"): purge Q12, vent valve and tank pressure sensor out; fuel level stays (X125-11, 12). Tune: EVAP and its codes off; the tank keeps a vent (1998 line to a filter, or the canister as a passive vent).
@@ -39,12 +141,13 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [ ] Harness jacket (owner 2026-12-15): DR-25 on the whole harness; RW-200-E (200 °C Viton) under a DEI Fire Sleeve on the exhaust-zone runs (knock sensors, lower-block ground eyelet, B34, front O2s, starter, Q8, B115, A16, B26); S1125 epoxy for hot-zone joints; overlapped legs under the intake (injector feeds routed under the intake). Manual EH-H2 rev T. Open: X125 (2 wires now) and X115A (14 of 16 used) pair sizes; M22759/33 (200 °C) for the hot circuits is optional.
 - [ ] Cooling fans for the first run in the truck, before PBM-PT (the AZ Pro kit: two 14" SPAL fans, about 30–40 A); ADR-031 assumes brushless PWM fans.
 - [ ] Alternator for the ICT 551780-3 bracket (L96 ECM-regulated or self-regulating; 145 A or more recommended; one ICT listing may limit it to 105 A).
+  - Wire once (2026-12-20): if the eBoost and the electric rack go in, count their short peaks too. GM fuses them at 2 × 60 A and 175 A. Size the battery cables for the same end state.
 - [ ] MIL-DTL-38999 Series III for every crossing (would supersede ADR-018), from the 2026-12-09 connector survey.
 - [ ] ABS rear-speed source: the 2016 harness has no X1:50 wire (obs-1998 §7.3).
 
 **Owner checks on the parts:**
 - [ ] Do the five 2016-type plugs (Q38, B52C/B52E, B75C, B23, Q2) fit the 2011 engine parts (EH-D0)?
-- [ ] Which bench relay/fuse box was bought (R10F15, or R8F12 plus two bussed blocks)?
+- [x] ~~Which bench relay/fuse box was bought (R10F15, or R8F12 plus two bussed blocks)?~~ Superseded 2026-12-19: the Eaton RFRM serves the bench too (see the open decisions above).
 - [ ] Push the A16 plug onto the 2011 encoder motor once (GM's catalog lists one motor, 84115497, for both eras).
 
 **Next research and manual work:**
@@ -297,8 +400,46 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] Bench: does the E78 have a cooling-fan driver? GM SI says no (X1:17 "not available", X1:58 absent on the 56-way X1). Check HP Tuners' E78 calibration for fan outputs/tables, and scope X1:41 and X1:17 while the scan tool commands the fan. Tuner community (HP Tuners forum): the 2011+ 2500-truck E78 runs fans only from the scan tool. The one working claim (X1:41) needs a mail-in custom calibration its author calls dangerous, so we don't use it (firmware rule 11). PBM-PT has F_FAN1/F_FAN2 follow inputs ready either way.
   - [x] ~~Capture the BCM whitelist frames (running 2007–13 GM truck and/or a benched 2011 BCM) before cruise and A/C can work.~~ Superseded 2026-12-13 (ADR-029 rule 6 amended, owner "Yes amend it"): decoded public captures of the same GM generation plus a passed bench test qualify a frame; a capture is plan B only if a bench test fails.
   - [ ] Bench: E78 + 6L90 controller + 2016 engine harness + standalone relay/fuse block + laptop CAN (no gateway needed; silverado-platform 2016 engine harness manual BT-1–BT-9). Record the DTCs with no BCM, the HP Tuners options and parameters, and prove the brake (0x0F1), A/C (0x1F1/0x4E9) and transfer case range (0x2D1/0x1CF) frames. The 2016 harness has no wire at E78 X1:50, so the speed output question is now the ABS rear-speed source (obs-1998 §7.3, open).
+  - [ ] Coil jumper harnesses: the engine came without them (owner, 2026-12-16). One Mouser.ca order covers both banks, all in stock 2026-12-16:
+    - coil plugs: 15439568, TPA 15305028, pins 15326266 / 15326267, seals 15366022;
+    - coil side of X170 and X171: 12047933, TPA 12047936, male pins 12077628 / 12045773, seals 15324974 / 15324976, cavity plug 12059168.
+    - Wire OD windows across every grip and seal: 20 AWG 1.47–1.70 mm, 18 AWG 1.70–1.85 mm. Tefzel needs build-up sleeves.
+  - [ ] Throttle body plug Q38 is broken on the harness (the latch frame is chipped): TE MCON 1.2 6-way sealed, GM OEM 33220833, service connector 19352911.
+    - Identified 2026-12-16 from the owner's photos: the molded part number reads 2272975- over a 2016 date code. The face shows key A (a notch at the upper right). The back shows cavity 1 (YE 581) on the left and cavity 6 empty.
+    - Buy TE **2272975-5**: plug assembly, key A, cavity 6 closed by a molded-in seal plug (TE drawing 2272975 rev A6, circuit pin-out table). It includes the mat seal, the green peripheral seal, the gray ISL and the CPA (TE 408-32106). Mouser.ca: 3,449 in stock, C$5.39 each.
+    - Terminals: TE **1670144-3**, MCON 1.2 clean-body receptacle, silver, 0.50–0.75 mm². Buy 10 (Mouser.ca C$0.325 at 10; pick the Loose Piece listing). The mat seal takes wire OD 1.2–1.9 mm; crimp per TE 114-18464.
+      - The plating matches the old terminals. The owner's photos (2026-12-17) show them stamped "Ag" and bright white with dark tarnish. GM matched them to the throttle body's pins, so tin 7-1670144-1 and gold 1670144-2 are out.
+      - TE drawing 1670144 (rev A2, 2008) only points to product group drawing 1534326. TE's server returned HTTP 500 for 1534326 on 2026-12-17, with and without PartCntxt, so TE's stamping convention is unconfirmed.
+    - Release (only if a pin goes in wrong): open the ISL with a 3–4 mm flat blade, then use GM J-38125-215A or an equivalent.
+    - Next: order with the coil and switch parts. The full Mouser.ca list is C$78.85, C$21.15 under the C$100 free-shipping line.
+    - Manual: replace the Q38 "pending" entry in `build_engine_2016_local.py` CT_PENDING with TE 2272975-5 and 1670144-3.
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps, NQH-ready.
+    - [ ] Bench proof rig first ("can we speak its language"). Owner, 2026-12-16: finished boards only, no interface chips.
+      - Parts: genuine Arduino Uno R3, a pre-assembled screw shield, a BTS7960 IBT-2 driver, and a 12→8 V step-down module with a display.
+        - The driver is a 2-pack from amazon.ca. The Cytron MD30C wasn't on amazon.ca.
+        - The IBT-2 has no test buttons. A meter check of its outputs (+12 V, −12 V, 0) stands in for them.
+      - Bring-up order: tools alone; then the motor on the test buttons; then the encoder on A0/A1; then Claude drives from the PC.
+      - The owner orders the parts. Claude writes the Arduino program and the PC side.
+      - The Jetson Orin Nano was set aside: it would need buffer chips.
+      - Then the whole system on the same rig, before the PCB. Owner, 2026-12-16: "get it all working as a system".
+        - 1998 switch in the factory configuration, through two 4-channel relay boards (owner, 2026-12-20). GM SI 205908 (picture 187314): three normally-open buttons and three filament bulbs share cavity A (circuit 39, 12 V); no resistor ladder (that's the 2016 knob).
+          - Cavity A: fused 12 V (2–5 A), as in the truck.
+          - 12 V board (inputs, jumpers High, DC+/DC− from the fused 12 V): IN1–IN3 = buttons B/C/D, IN4 = axle "engaged" 1695. Contacts: NO to Uno D2–D5, COM to Uno GND; the program uses the pull-ups and debounces.
+          - 5 V board (outputs, jumpers High, powered from the Uno's 5 V): relays 1–3 (D6/D7/D11) ground the bulb wires G/F/E; relay 4 (D12) grounds the axle command 1570. COM = ground, NO = the wire.
+          - Why not a grounded cavity A (considered 2026-12-20): it only frees three 12 V-board channels, both boards are still needed for the bulbs and the axle, and an open ground there could put 12 V on an Uno pin. The factory setup also matches the truck (EH-F22: 12 V button inputs, low-side lamp outputs).
+          - Meter check of the switch alone, before the boards: 12 V on A; each pressed button's wire reads 12 V; jumpering G/F/E to ground lights each bulb.
+        - Then the axle (1570 command, 1695 engaged).
+        - Then the PC sends the range message (0x2D1) from the rig's state, and reads gear and speed for the 4LO rule.
+        - The owner is buying a spare OBS 4WD switch and pigtail for the bench (2026-12-16), so the truck stays untouched.
+          - Pin-out (GM 1998 end view 186090): A = 39 feed; B / C / D = 2HI / 4HI / 4LO buttons; G / F / E = 2HI / 4HI / 4LO lamps; H = 150 ground; J = 8 panel lamp feed (backlight); K = not used.
+          - Reconcile EH-F22: it gives B and G as 1562 / 1563, but end view 186090 gives 900 / 901 (same cavities). GM's 1998 schematic (SI 205908, picture 187314) agrees with EH-F22; only the end view says 900 / 901.
+          - Pigtail parts (Aptiv Metri-Pack 150 catalog, pp. 56 and 65):
+            - housing 12064769 (10-way F, unsealed);
+            - female terminals 12047767 (0.8–1.0 mm², 18 AWG) or 12064971 (0.35–0.5 mm²);
+            - TPA 12064771, 2 per housing;
+            - no seals.
+          - Identify each wire by cavity letter with a meter before wiring; don't trust pigtail colours.
 - [ ] Zone-controller spec:
   - Channel mix of the ~24 outputs (E9).
   - Universal inputs, sensor supplies, sensor grounds and wetting current: decided (ADR-026).
@@ -329,6 +470,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [ ] Docs cleanup (the agent's conflict list, cab requirements §6): MODULES.md registry gains the gateway, zones, SAN, PBM-PT/AUX, TCCM, DDM/PDM, TCU_C (CAN ranges per ARCH D5). Stale Rev B lines in PDCM CLAUDE.md. Superseded loads in ARCH §6 (noted 2026-12-13) / bridge.md.
 - [ ] **Dual batteries** (owner question 2026-12-13): GM's 2016 K4B relay system through X158, or our contactor with start-battery protection and self-jump (silverado-platform engine harness manual EH-F23).
 - [ ] **Performance cam and heads** (owner, 2026-12-10): a cam-phaser delete is likely (tune; the X159 phaser plug unused); the E78's idle tables are limited for a big cam.
+- [ ] **Electric steering** (owner 2026-12-20): the 2019–2021 1500 electric rack. It is a candidate, benched after the eBoost and parked behind the engine work. Details are under the brake system in the donor-harness block.
 
 ### Phase 1 — Project Setup ✅
 - [x] Repository setup with platform submodule

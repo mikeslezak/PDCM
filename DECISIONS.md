@@ -2561,3 +2561,58 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
   - With a 2012-2014 VIN, the 2011 TCM's software is the same generation.
   - With a 2015-2016 VIN, the TCM is reprogrammed to 2016 with the ECM (manual EH-F22; owner question 2026-12-13).
 - **Cam and heads.** The owner plans a performance cam and heads (2026-12-10). That probably means a cam-phaser delete (a tune change; the phaser plug on X159 goes unused), and the E78's idle tables are limited for a big cam. These are tuning notes, not wiring.
+
+## ADR-059: Brake System: the 2019–2021 Silverado 1500 ZF IBC (Brake Module K160) With the Owner's 2019 Calipers
+
+**Date:** 2026-12-20
+**Status:** Accepted. Owner, 2026-12-20: "I am going to use that ebooster for my truck as I have the 4 piston calipers out of a 2019", then, after the feasibility estimate: "Put this on the plan".
+
+**Context.**
+- **The earlier rule.** The harness carries every circuit of the 2015–2019 2500HD brake control system as a superset, with the system chosen later (owner, 2026-12-08; silverado-platform harness README §7a, disposition register §6).
+- **The unit.** GM's 2019-on Silverado/Sierra 1500 uses ZF's Integrated Brake Control (IBC): an electro-hydraulic one-box that replaces the vacuum booster and its pump, with ABS and stability control in the same module. GM's 2019 end views call the module K160 Brake System Control Module; its fuse tables call it K17 Electronic Brake Control Module.
+- **The plug** (GM 2019 Silverado 1500 Electrical Body Builder Manual, pp. 7-620/7-621, end view 4162046). 46-way gray, sealed, OEM 33222138, service 19333026:
+  - battery on 14 (fuse F24UA "EBOOST 1", 60 A) and 46 (F8UD, 60 A); ground on 1 and 30; all four 6 mm²;
+  - ignition on 9 (439) and wake on 27 (5985): the same circuits as the E78's;
+  - HS GMLAN 1 on 41/42 and 25/26; the chassis expansion bus (HS GMLAN 2) on 17/33, which this module gateways;
+  - LIN 31 on 23 (B80 park brake switch) and LIN 33 on 35 (S76 trailer brake switch);
+  - four 2-wire active wheel speed sensors, two park brake actuators, the trailer brake module, the fluid level switch and two lining wear sensors.
+- **Era.** 2019–2021 trucks are Global A, and openpilot's public GM definitions (powertrain and chassis) cover the 2020–21 trucks. 2022-on trucks use Global B with encrypted messages.
+- **Fallback.** On an IBC fault the system reverts to manual push-through: high pedal effort, a low pedal and no assist.
+- **Estimate** (2026-12-20; judgment, not data):
+  - brake assist standalone: about 80 %;
+  - ABS as well: about 60 %, depending on the wheel speed sensor hardware;
+  - stability control as well: about 25 %, since it needs a steering angle sensor;
+  - our system reading the module: about 90 %; keeping it fault-free: about 60 %.
+
+**Decision.**
+1. **The brake system is the ZF IBC with its K160 module, from a 2019–2021 Silverado/Sierra 1500** (never 2022-on), with the owner's 2019 calipers. It replaces the "superset, choose later" rule.
+2. **Targets, in order:** brake assist, then ABS. Stability and traction control are a later project.
+3. **Bench first.** The module goes on the comms bench before anything is fitted: power, ignition, wake and the ECM bus. Then its codes are read. Its lost-communication codes define the gateway's frame list.
+4. **Our system.** The gateway decodes the module from openpilot's public GM Global A definitions, checked against our own capture of a 2019–2021 1500's bus. It sends what the module expects and passes the module's wheel speeds and brake state to the platform. The module's chassis bus gets its own gateway segment.
+5. **Safety is built in:**
+   - dedicated, protected feeds;
+   - the module's fault lamp on our dash;
+   - a push-through stop test in the bench plan.
+
+**Consequences.**
+- **Harness.** The 2015–2019 2500HD brake superset rows get reworked for the IBC:
+  - two 60 A feeds (6 mm²) and two 6 mm² grounds;
+  - the 46-way plug;
+  - the wheel speed sensors;
+  - the chassis bus to the gateway.
+- **Hardware.**
+  - ABS needs four 2-wire active wheel speed sensors. The 1998 hubs and rear axle don't have them.
+  - The rear park brake is either the 2019 electric actuators (pins 2/3 and 12/13, with the B80 switch) or the 1998 mechanical brake.
+- **Service.** The IBC's fill and bleed is a scan-tool routine: GM SI, or a bidirectional scan tool that supports it.
+- **Open:**
+  - the module's GM part number and the donor's RPO list;
+  - the IBC's mounting, pushrod and pedal ratio on the 1998 firewall;
+  - how ADR-056's B22 pedal-sensor plan fits, since the 2019 truck also carries a B22 sensor (end view on p. 7-297).
+    - Answered 2026-12-20: B22 stays. The IBC doesn't use it (no pedal pins; it senses the pedal inside the unit).
+    - The 2016 ECM reads channel 2 directly and wants 0x0F1 and 6311, and the stop lamps must not depend on the brake module.
+    - GM kept B22 on the 2019 IBC truck too: brake apply to the BCM, brake position to the ECM.
+    - Channel 1's 1998 ABS input (420) ends when the IBC replaces the 1998 ABS.
+    - The IBC's own pedal data (openpilot lists 0x0F1 from the brake module) becomes a cross-check, on its own segment.
+  - a capture of a 2019–2021 1500's bus (OBD pins 6/14 and 12/13);
+  - the steering angle that stability control needs: the 2019–2021 1500 electric rack (K43) is a candidate, benched after the eBoost (TODO, 2026-12-20).
+- **Pinout sheet:** silverado-platform `harness/manual/out-local/brake-module-2019-1500-local.pdf` (local edition).
