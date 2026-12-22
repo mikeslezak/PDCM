@@ -6,7 +6,8 @@
 
 ## Latest (2026-12-21): loose relays for testing; the brake system (ADR-059); bench sheets
 
-**2026-12-21:** the owner dropped the Eaton fuse/relay block on cost. Testing uses five loose relays and three 6-way fuse blocks on a board (about C$141); the solid-state board (PBM-PT) is the end state (ADR-055 amended).
+**2026-12-21:** the owner dropped the Eaton fuse/relay block on cost. Testing uses five loose relays and three 6-way fuse blocks on a board; the solid-state board (PBM-PT) is the end state (ADR-055 amended).
+- First tests use cheap amazon.ca parts (owner: "We can refine it after it's proven"): about C$49 for the comms bench and C$103 for the relay board. The truck-grade parts are a separate list (TODO, BT-4).
 - Manual rev U, rebuilt with its extracts:
   - BT-4 is the relay board: drawing, relay and fuse tables, buy list, and a table of currents to measure for PBM-PT.
   - BT-5, BT-6 and BT-8 match it. OBD pins 4 and 5 are both grounded.
@@ -62,7 +63,7 @@
 
 **Next (engine):**
 - The transfer case rig's Arduino program and PC side; the Uno arrives 2026-12-22.
-- The owner's orders: the relay board parts, with the coil, throttle-plug and switch parts on one Mouser.ca order.
+- The owner's amazon.ca order for the comms bench and the relay board (TODO). The Mouser.ca order (coils, throttle plug, truck-grade relays) can wait.
 - The comms bench: the first live ECM and TCM connection (HP Tuners reads, then the J2534 recorder). It needs no relays.
 - Cruise frame research.
 - The fan kit and the alternator.

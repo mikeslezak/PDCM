@@ -25,15 +25,28 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - The key, OBD and starter feeds leave the battery block's feed stud through inline fuses, so pulling the 100 A main fuse kills the whole board.
     - Cap the 87a lead on every socket: with a 5-pin relay it is live whenever the relay is off.
   - The comms bench needs none of it (no relays there).
-  - [ ] OWNER: buy, about C$141 (checked 2026-12-21).
-    - Mouser.ca, C$50.00: 5 × relay Song Chuan 896H-1AH-C-R1-U03-12VDC (C$6.25, 27 in stock), MIDI holder 04980921GXM5 (C$14.80), MIDI 100 A 0498100.M (C$3.95). With the coil, throttle-plug and switch parts (C$78.85) the order is about C$129, over the C$100 free-shipping line.
-      - Data sheet: mini ISO, 6.3 mm blades, 50 A at 14 V, 90 Ω coil with 680 Ω across it, −40 to +125 °C. No inrush rating is published.
-      - The 5-pin 896H-1CH-C-R1-U03-12VDC (C$6.12, thousands in stock) also fits. Not the -001 or -002 versions: their diodes make the coil polarity matter.
-    - amazon.ca (prices from search results): a 5-pack of mini relays with pre-wired sockets, bought for the sockets (about C$20, e.g. B09YD39QK4); two 6-way ATO blocks (about C$20 each, e.g. B07PK6H148); one with a ground bar (about C$31, e.g. B089T47R2L).
-      - The socket listing gives the 30 and 87 leads as both 12 and 16 AWG. If they are 16, fuse R1 and R2 at 15 A on the bench and fit 12 AWG before the truck.
+  - **First tests use cheap amazon.ca parts** (owner, 2026-12-21: "I'm just gonna buy cheap shit off of Amazon.ca for these first tests. We can refine it after it's proven"). Prices are from search results, 2026-12-21.
+  - [ ] OWNER: the first ECM/TCM test (comms bench, no relays), about C$49:
+    - OBD-II female pigtail B0DF2YJBJK (C$15.19); find each wire's pin with a meter first;
+    - five 12 AWG inline holders with 60 fuses, 2 A to 50 A, B0B3J33H38 (C$17.99);
+    - 12 V 20 A switch 4-pack B0HJCKYRZL (C$7.79);
+    - 120 Ω resistors B08QR7G944 (C$7.99).
+  - [ ] OWNER: the relay board, about C$103 more:
+    - 5 relays with pre-wired sockets B09YD39QK4 (C$19.99), used as they come;
+    - two 6-way ATO blocks B07PK6H148 (C$20.26 each) and one with a ground bar B089T47R2L (C$30.84);
+    - 12 V lamps, 5-pack, B09PFML9BS (C$11.99).
+  - Bench rules for the cheap parts:
+    - The Bench column of BT-4's fuse table: main 30 A, and nothing above 15 A in front of a relay. The socket listing gives the 30 and 87 leads as both 12 and 16 AWG. The 60-fuse set covers it.
+    - No relays with a built-in diode, and don't add diodes: one fitted backwards shorts an ECM output.
+    - If the ECM sets a relay circuit code, fit the resistor relays below.
+  - [ ] Before it goes in the truck, about C$68 at Mouser.ca (all in stock when checked, 2026-12-19 to 21):
+    - 5 × relay Song Chuan 896H-1AH-C-R1-U03-12VDC (C$6.25; mini ISO, 6.3 mm blades, 50 A at 14 V, 90 Ω coil with 680 Ω across it, −40 to +125 °C; no inrush rating published). They plug into the same sockets. The 5-pin 896H-1CH-C-R1-U03-12VDC (C$6.12) also fits; not the -001 or -002 diode versions.
+    - 2 × MIDI holder 04980921GXM5 (C$14.80), MIDI 100 A 0498100.M (C$3.95), MIDI 40 A 0498040.M (C$3.48).
+    - 12 AWG on pins 30 and 87 of every socket, 6 AWG on the main feed, 10 AWG on the starter feed, and GM's fuse ratings.
+    - With the coil, throttle-plug and switch parts (C$78.85) that Mouser.ca order is about C$147, over the C$100 free-shipping line.
   - [ ] Clamp-meter every circuit while it is on its own loose wire (table on BT-4). These readings size PBM-PT's channels (silverado-platform `powertrain-power.md` §6).
   - In the truck, for first runs: the same board, boxed and dry.
-    - The starter gets its 40 A fuse (MIDI 0498040.M in a second 04980921GXM5) and a 10 AWG feed. Clamp-meter circuit 6 on the first real crank.
+    - Clamp-meter circuit 6 on the first real crank.
     - The fans take two more relays, each on its own fused battery feed; decide with the fan kit.
 - [x] Brake system: decided 2026-12-20 (owner: "Put this on the plan"). The ZF IBC with its K160 brake module, from a 2019–2021 Silverado/Sierra 1500 (never 2022-on), with the owner's 2019 calipers (ADR-059). Pinout sheet: silverado-platform `harness/manual/out-local/brake-module-2019-1500-local.pdf`.
   - Parked behind the engine work (owner 2026-12-20: "We are going to continue to focus on the engine stuff").
@@ -404,7 +417,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
       - The plating matches the old terminals. The owner's photos (2026-12-17) show them stamped "Ag" and bright white with dark tarnish. GM matched them to the throttle body's pins, so tin 7-1670144-1 and gold 1670144-2 are out.
       - TE drawing 1670144 (rev A2, 2008) only points to product group drawing 1534326. TE's server returned HTTP 500 for 1534326 on 2026-12-17, with and without PartCntxt, so TE's stamping convention is unconfirmed.
     - Release (only if a pin goes in wrong): open the ISL with a 3–4 mm flat blade, then use GM J-38125-215A or an equivalent.
-    - Next: order with the coil and switch parts (C$78.85). The relay board's Mouser parts take the order to about C$129, over the C$100 free-shipping line (2026-12-21).
+    - Next: order with the coil and switch parts (C$78.85). The relay board's truck-grade parts take that order over the C$100 free-shipping line. Neither the comms bench nor the relay board's first tests need this order, except that the throttle test needs the plug.
     - Manual: done in rev U (EH-H3). The plug's five wires become 20 AWG in the Tefzel list, because the TE terminal starts at 0.50 mm² (22 AWG Tefzel is 0.38).
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps, NQH-ready.
