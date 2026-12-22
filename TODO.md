@@ -44,7 +44,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - Every feed sits behind a 100 A main fuse. The starter gets a 40 A fuse and a 10 AWG lead.
     - The fans take two more relays, each on its own fused battery feed; decide with the fan kit.
     - Clamp-meter circuit 6 on the first real crank.
-  - [ ] Before it goes in the truck, about C$140:
+  - [ ] Before it goes in the truck, about C$307 (EH-F26):
     - Mouser.ca, C$68.28 (all in stock when checked, 2026-12-19 to 21):
       - 5 × relay Song Chuan 896H-1AH-C-R1-U03-12VDC (C$6.25; mini ISO, 6.3 mm blades, 50 A at 14 V, 90 Ω coil with 680 Ω across it, −40 to +125 °C; no inrush rating published). They plug into the bench kit's sockets. Fit them sooner if the ECM sets a relay circuit code. The 5-pin 896H-1CH-C-R1-U03-12VDC (C$6.12) also fits; not the -001 or -002 diode versions.
       - 2 × MIDI holder 04980921GXM5 (C$14.80), MIDI 100 A 0498100.M (C$3.95), MIDI 40 A 0498040.M (C$3.48).
