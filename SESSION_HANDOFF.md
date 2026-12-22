@@ -18,11 +18,22 @@
 - **Value review:** every circuit on a loose wire can be clamp-metered. Those readings are what PBM-PT's channel sizing was waiting for (table on EH-F26).
 
 **2026-12-22, harness materials** (manual rev V, new page EH-H2A, `harness-order-2016-local.pdf`):
-- Order list by seller: ProWireUSA about US$814, Newark Canada about C$347, plus the wire. Added what was missing: Kapton tape, Kevlar thread, filler wire, plug labels, P-clamps, epoxy prep.
+- Order list by seller: ProWireUSA about US$903, Newark Canada about C$347, plus the wire. Added what was missing: Kapton tape, Kevlar thread, filler wire, plug labels, P-clamps, epoxy prep.
 - Corrected: ATUM lined shrink (110 °C) became HTAT (125 °C); 382A011 does not exist; white 22 AWG is bought as white.
 - Buying rule (owner): Amazon only for bench-test parts. The truck relay board lists Blue Sea blocks now.
-- Twisted pairs are bought twisted (owner): CAN and both knock sensors. The wire list had the CAN bus as a splice; GM runs it ECM to 6L90 to X115, now fixed. The X115A wires went from 20 to 22 AWG and the 6L90's single wires from 22 to 20 AWG, to fit their pins.
+- Twisted pairs are bought twisted (owner): all five that GM twists.
 - Waiting on the owner: colour bands instead of labelling every wire (EH-H1). Not priced yet: crimp tools and wire stripper.
+
+**2026-12-22, GM check of every wire** (owner: "make sure we are within spec for ever circuit" and "continue ... until you are 100% sure there are no mistakes"):
+- New: `gen/gm_schematics.py` reads GM's drawings as data. The build checks every wire's circuit, cavity, copper, fuse, pin range, splice, ground ring, twisted pair and empty hole, and stops on a mismatch. Result page EH-H1A.
+- What was wrong is in TODO.md. Main ones: B115 polarity, two missing pairs, grounds with no stud, thin power wires, the wrong splice type.
+- GM's own data disagrees with itself in places: G110 and G120 are named the opposite way round in the location list and the picture (go by wire colour: G120 = black/white); end view 3627610 gives B115 both ways round, 4240535 is the L96's.
+- A second, independent check by a separate agent (bare wire list plus GM's files) found no wrong circuit, pin or size and nothing missing. Its extra points are in.
+- Truck relay board (EH-F26): the ground bar now goes to the engine only, never to battery − as well; the MAF fuse is 5 A.
+- Thursday: look into the shift motor's socket before BT-10 step 4 (no pins at B and C).
+- Every hand-written page was read again. Fixed: 1998 diagnostic port pin 14 holds a radio wire; leftovers about EVAP, phaser, the clutch adapter and X116; the ECM pin tables' status column.
+- First-hookup sheet (`comms-bench-2016-local.pdf`, built by `gen/build_comms_bench_local.py`): now says that ring G120 is the only ground the ECM and TCM have, with a meter check.
+- **Value review:** the same drawing reader can check the bench tables and the cab-side harnesses when they are designed.
 
 **Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
 
