@@ -17,6 +17,12 @@
   - The throttle plug Q38 is on the certain-parts list (EH-H3), and its five wires go to 20 AWG.
 - **Value review:** every circuit on a loose wire can be clamp-metered. Those readings are what PBM-PT's channel sizing was waiting for (table on EH-F26).
 
+**2026-12-22, harness materials** (manual rev V, new page EH-H2A, `harness-order-2016-local.pdf`):
+- Order list by seller: ProWireUSA about US$814, Newark Canada about C$347, plus the wire. Added what was missing: Kapton tape, Kevlar thread, filler wire, plug labels, P-clamps, epoxy prep.
+- Corrected: ATUM lined shrink (110 °C) became HTAT (125 °C); 382A011 does not exist; white 22 AWG is bought as white.
+- Buying rule (owner): Amazon only for bench-test parts. The truck relay board lists Blue Sea blocks now.
+- Waiting on the owner: colour bands instead of labelling every wire (EH-H1). Not priced yet: crimp tools and wire stripper.
+
 **Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
 
 **2026-12-14 to 12-19** (details in TODO.md and the commit log):
