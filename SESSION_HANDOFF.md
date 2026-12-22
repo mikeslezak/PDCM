@@ -21,6 +21,7 @@
 - Order list by seller: ProWireUSA about US$814, Newark Canada about C$347, plus the wire. Added what was missing: Kapton tape, Kevlar thread, filler wire, plug labels, P-clamps, epoxy prep.
 - Corrected: ATUM lined shrink (110 °C) became HTAT (125 °C); 382A011 does not exist; white 22 AWG is bought as white.
 - Buying rule (owner): Amazon only for bench-test parts. The truck relay board lists Blue Sea blocks now.
+- Twisted pairs are bought twisted (owner): CAN and both knock sensors. The wire list had the CAN bus as a splice; GM runs it ECM to 6L90 to X115, now fixed. The X115A wires went from 20 to 22 AWG and the 6L90's single wires from 22 to 20 AWG, to fit their pins.
 - Waiting on the owner: colour bands instead of labelling every wire (EH-H1). Not priced yet: crimp tools and wire stripper.
 
 **Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
