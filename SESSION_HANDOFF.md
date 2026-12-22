@@ -6,18 +6,16 @@
 
 ## Latest (2026-12-21): loose relays for testing; the brake system (ADR-059); bench sheets
 
-**2026-12-21:** the owner dropped the Eaton fuse/relay block on cost. Testing uses five loose relays and three 6-way fuse blocks on a board; the solid-state board (PBM-PT) is the end state (ADR-055 amended).
-- First tests use cheap amazon.ca parts (owner: "We can refine it after it's proven"): about C$49 for the comms bench and C$103 for the relay board. The truck-grade parts are a separate list (TODO, BT-4).
+**2026-12-21:** the owner dropped the Eaton fuse/relay block on cost. Loose relays do the job until the solid-state board (PBM-PT) exists (ADR-055 amended).
+- **Bench** (manual BT-4): the comms bench plus two inline fuses and the four relays the ECM drives, each lighting an LED. No fuse blocks. The owner had me cut it down ("You've oversized a lot of this"): size the bench for what it drives.
+- **Truck, first runs** (manual EH-F26): five relays and three 6-way fuse blocks at GM's ratings.
+- **Parts:** cheap amazon.ca parts first ("We can refine it after it's proven"): about C$49 for the first hookup and C$48 for the relay test. About C$140 more before it goes in the truck.
 - Manual rev U, rebuilt with its extracts:
-  - BT-4 is the relay board: drawing, relay and fuse tables, buy list, and a table of currents to measure for PBM-PT.
-  - BT-5, BT-6 and BT-8 match it. OBD pins 4 and 5 are both grounded.
-  - Text left over from the 2026-12-15 removals is fixed (X2 G6, N1 and H3; the AUTO-case wires; X158; B227; B33).
-  - The purge valve's two wires joined the removal list (BT-2A).
+  - `bench-power-obd-2016-local.pdf` is now an extract of the manual (BT-4, BT-5, BT-8), so it can't drift from it.
+  - Text left over from the 2026-12-15 removals is fixed (X2 G6, N1 and H3; the AUTO-case wires; X158; B227; B33). The purge valve's two wires joined the removal list (BT-2A).
+  - OBD pins 4 and 5 are both grounded (BT-6).
   - The throttle plug Q38 is on the certain-parts list (EH-H3), and its five wires go to 20 AWG.
-- `bench-power-obd-2016-local.pdf` is now an extract of the manual (BT-4, BT-5, BT-6, BT-8), so it can't drift from it. The Eaton version is replaced.
-- **Value review:**
-  - The loose wires make every circuit easy to clamp-meter. Those readings are what PBM-PT's channel sizing was waiting for.
-  - The key, OBD and starter feeds moved behind the main fuse: one fuse kills the board.
+- **Value review:** every circuit on a loose wire can be clamp-metered. Those readings are what PBM-PT's channel sizing was waiting for (table on EH-F26).
 
 **Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
 
@@ -63,7 +61,7 @@
 
 **Next (engine):**
 - The transfer case rig's Arduino program and PC side; the Uno arrives 2026-12-22.
-- The owner's amazon.ca order for the comms bench and the relay board (TODO). The Mouser.ca order (coils, throttle plug, truck-grade relays) can wait.
+- The owner's amazon.ca order for the first hookup and the relay test (TODO). The Mouser.ca order (coils, throttle plug, truck relays) can wait.
 - The comms bench: the first live ECM and TCM connection (HP Tuners reads, then the J2534 recorder). It needs no relays.
 - Cruise frame research.
 - The fan kit and the alternator.

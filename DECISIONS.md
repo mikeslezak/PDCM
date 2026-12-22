@@ -2461,12 +2461,14 @@ Everything else is a delegated part or circuit choice, reviewed independently (s
 3. A battery with a charger and a 100 A main fuse feeds the bench (manual BT-1 to BT-8).
 
 **Amended 2026-12-21 (owner): loose relays for testing, then the solid-state board.** Owner: "the end goal was always to build a solid state board to run all the functions that would be going through the Eaton relay panel, that being said I don't want to spend all that money on the Eaton panel when I can just do the same with stand alone relays. It'll be ugly but for testing I don't care".
-- **For testing** (the bench, and first runs in the truck): five loose mini ISO relays and three 6-way fuse blocks on a board, in GM's layout (manual BT-4, BT-5). The Eaton RFRM 15401-2-0-1-0A picked on 2026-12-19 is dropped on cost.
+- **On the bench** (manual BT-4): five inline fuses and the four relays the ECM drives, each lighting an LED. The key switch does R1's job. Sized for what it drives, not for the truck (owner: "You've oversized a lot of this").
+- **For first runs in the truck** (manual EH-F26): five loose mini ISO relays and three 6-way fuse blocks on a boxed board, in GM's layout and ratings.
+- The Eaton RFRM 15401-2-0-1-0A picked on 2026-12-19 is dropped on cost.
 - **End state:** PBM-PT (ADR-031/052). That closes this ADR's open question of where these relays and fuses live in the truck.
 - **Not used:** the 1998 underhood block (decision E6, 2026-12-10). It has only 3 of the 5 relay sockets, and its mini-fuse terminals and bus bars are no longer sold. EH-B1 keeps its mapping for reference.
-- **First tests use cheap amazon.ca parts** (owner, 2026-12-21: "I'm just gonna buy cheap shit off of Amazon.ca for these first tests. We can refine it after it's proven"): a relay kit with pre-wired sockets, on reduced fuses (BT-4, Bench column).
+- **First tests use cheap amazon.ca parts** (owner, 2026-12-21: "I'm just gonna buy cheap shit off of Amazon.ca for these first tests. We can refine it after it's proven"): a relay kit with pre-wired sockets.
 - **Before the truck:** relays with a 680 Ω coil resistor, 12 AWG socket leads and the MIDI main and starter fuses. The ECM switches four of the five coils directly, and the resistor limits each coil's switch-off spike.
-- **One disconnect.** Every feed on the board sits behind the 100 A main fuse.
+- **One disconnect.** In the truck, every feed on the board sits behind the 100 A main fuse.
 - **Pairs.** H2 + K3, J4 + K5 and G5 + H5 still share a fuse. G3 stands alone: H3 left with EVAP (2026-12-15), and the option wires come out instead of being capped.
 - **Bonus.** Each circuit has its own loose wire, so each can be clamp-metered. PBM-PT's channels are sized from those readings.
 
