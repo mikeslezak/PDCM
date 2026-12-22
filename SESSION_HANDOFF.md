@@ -35,6 +35,16 @@
 - First-hookup sheet (`comms-bench-2016-local.pdf`, built by `gen/build_comms_bench_local.py`): now says that ring G120 is the only ground the ECM and TCM have, with a meter check.
 - **Value review:** the same drawing reader can check the bench tables and the cab-side harnesses when they are designed.
 
+**2026-12-22, second full audit and the parts list** (owner: "go over the plans with a fin toothed comb again", "links for every plug body, lock, seals, pins, plugs", "source the Ecm, break pedal and gas pedal connectors too"):
+- Four independent reviews; what was wrong is in TODO.md. The two that mattered most were on the first-hookup sheet: the transmission pins (the Allison's, not the 6L90's) and a charger during a module write. A new sheet replaces it.
+- New pages: EH-H4 (every plug part with links, by plug and by seller) and EH-F27 (the 1998 engine harness is stripped in place). EH-F26 redrawn.
+- `gen/plug_parts.py` is the one place for part numbers, prices, stock and sellers. The build stops if a hole, seal or lock is not accounted for.
+- Rig program: 180 of 180 simulator checks; compiled, not loaded. BT-10 now has pull-up resistors, a noise test and a check of both encoder levels.
+- Mouser blocked the browser partway through the look-ups (bot check), so most small Mouser prices come from search results and are starred on EH-H4. Don't work around it.
+- Molex's drawing links download at once: use Digi-Key or Mouser datasheet pages instead.
+- **Value review:** the parts data can feed the cab harnesses too, once their plugs are chosen; and the same hole-by-hole check applies to them.
+- Waiting on the owner: colour bands or labels; the ECM plug kit; the looks listed under EH-H4 in TODO.md.
+
 **Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
 
 **2026-12-14 to 12-19** (details in TODO.md and the commit log):
@@ -79,7 +89,7 @@
 
 **Next (engine):**
 - The parts for the first hookup and the transfer case rig are ordered: most arrive Wed 2026-12-23, the USB cable and OBD pigtail Thu 2026-12-24.
-- The transfer case rig's program and PC side are written, pass in the simulator and are compiled for the Uno (silverado-platform `tools/tc_rig`, manual BT-10). On Thursday: `pio run -t upload` from `tools/tc_rig/firmware`, then the bring-up steps on BT-10. It has not run on a real Uno yet.
+- The transfer case rig's program and PC side are written, pass in the simulator and are compiled for the Uno (silverado-platform `tools/tc_rig`, manual BT-10). On Thursday: `python -m platformio run -t upload` from `tools/tc_rig/firmware`, then the bring-up steps on BT-10. It has not run on a real Uno yet.
 - The 4WD switch's plug comes off the owner's parts-truck dash harness (BT-10 shows how to find it). The Mouser.ca order (coils, throttle plug, truck relays) can wait.
 - The comms bench: the first live ECM and TCM connection (HP Tuners reads, then the J2534 recorder). It needs no relays.
 - Cruise frame research.
