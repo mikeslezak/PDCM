@@ -437,7 +437,8 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
         - The K1500 electric-shift (RPO NP1) switch for 1996-1999 is GM 15969707, now 19168766 (web search 2026-12-21). When it arrives: nine pins, and a meter check of each button and lamp.
         - The five fuse holders cover the comms bench (A, B, C) and this rig (F, G). The ECM relay test (D, E) borrows F and G or needs two more. The relay kit's fifth relay switches the motor power, worked by one of the rocker switches.
       - [x] Program and PC side written (2026-12-21): silverado-platform `tools/tc_rig`. The Uno's logic passes 167 checks against a simulated case (end stops, jams, dead encoder, swapped motor leads, pulled USB cable, buttons, axle), and `rig.py` was run end to end against it. Wiring and bring-up: manual BT-10, extract `transfer-case-rig-2016-local.pdf`.
-      - [ ] Compile it for the Uno: needs PlatformIO's `atmelavr` package (about 57 MB, platformio.org). Waiting for the owner's OK to download.
+      - [x] Compiled for the Uno (2026-12-21; the owner OK'd PlatformIO's `atmelavr` package): 39 % of the RAM, 43 % of the flash, no warnings from our code. The loader (avrdude) is installed, so loading it needs no internet.
+      - [ ] Load it when the USB cable lands (Thu 2026-12-24), then bring-up steps 1 to 8 on BT-10. Steps 1 to 3 prove the Uno, its pins and the driver before any truck part is connected.
       - **Correction (2026-12-21): the driver's R_IS and L_IS pins stay unconnected.** On 2026-12-16 they were to go to A2 and A3. These boards carry 10 kΩ sense resistors, about 1.2 V per amp, so the shift motor (0-12 A) would put more than 5 V on an Uno pin. Stalls are caught from the encoder; the clamp meter gives the current.
       - The Jetson Orin Nano was set aside: it would need buffer chips.
       - Then the whole system on the same rig, before the PCB. Owner, 2026-12-16: "get it all working as a system".
