@@ -4,7 +4,19 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-20): the brake system (ADR-059), bench sheets, and an electric-rack candidate
+## Latest (2026-12-21): loose relays for testing; the brake system (ADR-059); bench sheets
+
+**2026-12-21:** the owner dropped the Eaton fuse/relay block on cost. Testing uses five loose relays and three 6-way fuse blocks on a board (about C$141); the solid-state board (PBM-PT) is the end state (ADR-055 amended).
+- Manual rev U, rebuilt with its extracts:
+  - BT-4 is the relay board: drawing, relay and fuse tables, buy list, and a table of currents to measure for PBM-PT.
+  - BT-5, BT-6 and BT-8 match it. OBD pins 4 and 5 are both grounded.
+  - Text left over from the 2026-12-15 removals is fixed (X2 G6, N1 and H3; the AUTO-case wires; X158; B227; B33).
+  - The purge valve's two wires joined the removal list (BT-2A).
+  - The throttle plug Q38 is on the certain-parts list (EH-H3), and its five wires go to 20 AWG.
+- `bench-power-obd-2016-local.pdf` is now an extract of the manual (BT-4, BT-5, BT-6, BT-8), so it can't drift from it. The Eaton version is replaced.
+- **Value review:**
+  - The loose wires make every circuit easy to clamp-meter. Those readings are what PBM-PT's channel sizing was waiting for.
+  - The key, OBD and starter feeds moved behind the main fuse: one fuse kills the board.
 
 **Focus:** the engine work (owner, 2026-12-20: "We are going to continue to focus on the engine stuff"). The brake system and the steering rack are parked behind it.
 
@@ -18,7 +30,7 @@
   - the J2534 recorder and send side were tested with no bus;
   - the bench control screen is built.
 - The owner leans toward the 2016 calibration, gated on the donor TCM's hardware.
-- 2026-12-19: relays and fuses live in an Eaton Bussmann RFRM 15401-2-0-1-0A, on the bench and in the truck.
+- 2026-12-19: an Eaton Bussmann RFRM 15401-2-0-1-0A was picked for the relays and fuses (dropped 2026-12-21).
 
 **2026-12-20:**
 - **Transfer case bench rig:** the 1998 three-button switch in its factory configuration, through two 4-channel relay boards (TODO).
@@ -50,11 +62,8 @@
 
 **Next (engine):**
 - The transfer case rig's Arduino program and PC side; the Uno arrives 2026-12-22.
-- Manual updates for the RFRM block:
-  - BT-1, BT-4 and EH-F18A;
-  - the stale BT-5 X2 list;
-  - BT-6 pin 5 ground;
-  - Q38 CT_PENDING.
+- The owner's orders: the relay board parts, with the coil, throttle-plug and switch parts on one Mouser.ca order.
+- The comms bench: the first live ECM and TCM connection (HP Tuners reads, then the J2534 recorder). It needs no relays.
 - Cruise frame research.
 - The fan kit and the alternator.
 - The owner's checks on the parts.

@@ -15,33 +15,26 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [x] Audit of every decision against the manual (2026-12-13); stale docs aligned (powertrain-swap README, harness README §7a, ARCHITECTURE §6/A7/B6, obs-1998, obs-controls, TCCM spec).
 
 **Open owner decisions:**
-- [x] Where the powertrain relays and fuses live: decided 2026-12-19 (owner), Eaton Bussmann RFRM **15401-2-0-1-0A** for the bench and the truck.
-  - Rated −40 to +85 °C (owner: "85 is fine for this"), so it mounts on the body or through a panel, away from engine and exhaust heat.
-  - Mounting (Eaton catalog pp. 52–53): it mounts from behind a panel.
-    - Cut-out 96 × 199 mm with R1 corners, plus 11 mm notches at top and bottom centre (215 mm overall).
-    - 4 × ø5.6 mm holes on 70 × 216 mm; #10-32 inserts, 24 in-lb.
-    - M8 studs 70 in-lb; nuts not included on this version.
-    - Orientation: flat through vertical.
-  - Checked 2026-12-19 against Eaton, Aptiv, Song Chuan, TE and Littelfuse data and Mouser.ca stock. Corrections to the owner's pasted list:
-    - Relays: TE V23074A1001A402 does not fit (Micro ISO, 6.3/4.8 mm blades). Use Song Chuan 301-1C-S-R1-12VDC (2.8 mm micro 280, 680 Ω resistor; 35 A to about 82 °C), 10 pieces.
-    - Terminals: tanged Metri-Pack 280 ("sealed/tang style"), 22–12 AWG.
-      - 12084201 0.35–0.5 mm²; 12077411 0.5–1.0; 12077412 1.0–2.0 (missing from the list); 12129493 2.0–3.0.
-      - 12077413 is 5.0 mm² in Aptiv's catalog: dropped.
-    - Seals by wire OD: 15324983 dark red 1.29–1.70; 15324985 purple 1.60–2.15; 15324982 green 2.03–2.85. 15324990 is an 8.5 mm-cavity seal: dropped. Plug 12010300 (about 200; every empty cavity); tool 12094429.
-    - Wire sizes:
-      - New Tefzel in the block is 18, 14 or 12 AWG only. Their MIL conductor areas (0.96, 1.94, 2.97 mm²) and ODs fall inside the terminal and seal ranges, so no build-up sleeves.
-      - GM X2 wires: 0.5 → 12084201 + dark red; 0.75 → 12077411 + purple; 1.5 → 12077412 + green.
-      - E2 (4 mm²): splice to a 12 AWG lead.
-    - Bus map:
-      - Left bus = battery (100 A main). Right bus = fed from R2 87 by a 12 AWG jumper to the right-hand stud.
-      - Run group wired fuse-then-relay: R1a ECM IGN, R1b TRANS IGN, R1c MISC IGN, R1d WAKE, all coils on key RUN.
-      - Each paired X2 wire gets its own fuse at GM's rating: ECM/TCM BATT 15 + 15, INJ A 20 + 20, INJ B 20 + 20.
-      - Uses 8 of 10 relays (2 left for fans) and 18 of 40 fuses. Confirm the molded bus map on the back when it arrives.
-    - STRTR 40 A sits outside the block: Littelfuse MIDI 0498040.M in holder 04980921GXM5, beside the 100 A main fuse (0498100.M, same holder).
-      - Song Chuan publishes no inrush rating, so clamp-meter circuit 6 on the first real crank.
-    - Fans in the block would put the left bus at about 85–90 A worst case against its 100 A rating; decide with the fan kit.
-    - Mouser.ca order about C$365; with the coil/switch/throttle body list about C$443.
-  - Manual: update BT-1 (parts), BT-4 (relay/fuse table and bus map) and EH-F18A (R5 relay and A/C fuse).
+- [x] Where the powertrain relays and fuses live: **loose relays and plain fuse blocks on a board for testing; the solid-state board (PBM-PT, ADR-052) is the end state** (owner, 2026-12-21; ADR-055 amended).
+  - Owner: "the end goal was always to build a solid state board to run all the functions that would be going through the Eaton relay panel, that being said I don't want to spend all that money on the Eaton panel when I can just do the same with stand alone relays. It'll be ugly but for testing I don't care".
+  - It replaces the Eaton Bussmann RFRM 15401-2-0-1-0A picked 2026-12-19 (about C$365 with its terminals, seals and relays). Its checked parts list and wiring are in git: this file at PDCM 3f82490.
+  - Design (manual BT-4, rev U; phone extract `bench-power-obd-2016-local.pdf`): GM's own layout, a relay feeding fuses.
+    - Five relays: R1 key, R2 powertrain, R3 starter, R4 fuel pump, R5 A/C clutch.
+    - Three 6-way ATO blocks with GM's fuse names and ratings: battery (always live), key (fed by R1), powertrain (fed by R2).
+    - R1 and R2 each get a 30 A feed fuse for their 12 AWG jumpers. One fuse per GM pair again: H5 + G5, H2 + K3, J4 + K5.
+    - The key, OBD and starter feeds leave the battery block's feed stud through inline fuses, so pulling the 100 A main fuse kills the whole board.
+    - Cap the 87a lead on every socket: with a 5-pin relay it is live whenever the relay is off.
+  - The comms bench needs none of it (no relays there).
+  - [ ] OWNER: buy, about C$141 (checked 2026-12-21).
+    - Mouser.ca, C$50.00: 5 × relay Song Chuan 896H-1AH-C-R1-U03-12VDC (C$6.25, 27 in stock), MIDI holder 04980921GXM5 (C$14.80), MIDI 100 A 0498100.M (C$3.95). With the coil, throttle-plug and switch parts (C$78.85) the order is about C$129, over the C$100 free-shipping line.
+      - Data sheet: mini ISO, 6.3 mm blades, 50 A at 14 V, 90 Ω coil with 680 Ω across it, −40 to +125 °C. No inrush rating is published.
+      - The 5-pin 896H-1CH-C-R1-U03-12VDC (C$6.12, thousands in stock) also fits. Not the -001 or -002 versions: their diodes make the coil polarity matter.
+    - amazon.ca (prices from search results): a 5-pack of mini relays with pre-wired sockets, bought for the sockets (about C$20, e.g. B09YD39QK4); two 6-way ATO blocks (about C$20 each, e.g. B07PK6H148); one with a ground bar (about C$31, e.g. B089T47R2L).
+      - The socket listing gives the 30 and 87 leads as both 12 and 16 AWG. If they are 16, fuse R1 and R2 at 15 A on the bench and fit 12 AWG before the truck.
+  - [ ] Clamp-meter every circuit while it is on its own loose wire (table on BT-4). These readings size PBM-PT's channels (silverado-platform `powertrain-power.md` §6).
+  - In the truck, for first runs: the same board, boxed and dry.
+    - The starter gets its 40 A fuse (MIDI 0498040.M in a second 04980921GXM5) and a 10 AWG feed. Clamp-meter circuit 6 on the first real crank.
+    - The fans take two more relays, each on its own fused battery feed; decide with the fan kit.
 - [x] Brake system: decided 2026-12-20 (owner: "Put this on the plan"). The ZF IBC with its K160 brake module, from a 2019–2021 Silverado/Sierra 1500 (never 2022-on), with the owner's 2019 calipers (ADR-059). Pinout sheet: silverado-platform `harness/manual/out-local/brake-module-2019-1500-local.pdf`.
   - Parked behind the engine work (owner 2026-12-20: "We are going to continue to focus on the engine stuff").
   - [ ] Source the unit. Record the module's GM part number and the donor's RPO list, not its VIN.
@@ -131,8 +124,8 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - Clutch: the 1998 HT6 plug (12162017, reused from the 1998 harness) on new 18 AWG; this replaces the adapter-or-splice question. The 2016 harness's 0.75 mm² clutch wires fit no Metri-Pack 150 sealed pin.
   - Round 1998 switch plugs are pull-to-seat Metri-Pack 150 (pin 0.8–1.0 mm², 2.03–2.40 mm grip): cutoff 12162438 bought new (Cotech); cycling 12162440 reused, pin 12103881 or 12124075 (buy both, match the old one). 18 AWG M22759/16 at the plug, butt-spliced down to 22 AWG at the firewall.
   - B1 sensor GM 13587668 / ACDelco 15-51343 (female M10 x 1.25 on a Schrader port). OWNER: measure the 1998 secondary high-pressure switch's port pitch (1.25 mm = M10 x 1.25): if it fits, B1 goes there and that switch drops out; if not, BP Automotive ACF-005 tee.
-  - Relay R5: Song Chuan 301-1C-S-R1-12VDC in the RFRM. The Hella 4RA 007 791-011 is a 6.3 mm mini ISO relay and doesn't fit (2026-12-19).
-  - Fuse: Littelfuse MINI 10 A 0297010.U (was ATC-10).
+  - Relay R5: one of the relay board's five, Song Chuan 896H-1AH-C-R1-U03-12VDC (2026-12-21). It replaces the Hella 4RA 007 791-011.
+  - Fuse: ATC-10, in the battery block.
   - Clutch diode: Vishay BYW86 (AEC-Q101).
   - Platform plan: bulkheads.csv/disposition.csv predate keeping the HT6 (98-762 and 98-604 marked REMOVE): assign X-FW7 spare cavities to 66, 762 and 604, and new cab zone inputs for 762 and 604.
 - [ ] Does the 1998 column shift interlock stay?
@@ -147,7 +140,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 
 **Owner checks on the parts:**
 - [ ] Do the five 2016-type plugs (Q38, B52C/B52E, B75C, B23, Q2) fit the 2011 engine parts (EH-D0)?
-- [x] ~~Which bench relay/fuse box was bought (R10F15, or R8F12 plus two bussed blocks)?~~ Superseded 2026-12-19: the Eaton RFRM serves the bench too (see the open decisions above).
+- [x] ~~Which bench relay/fuse box was bought (R10F15, or R8F12 plus two bussed blocks)?~~ Superseded 2026-12-21: neither; loose relays and fuse blocks (see the decisions above).
 - [ ] Push the A16 plug onto the 2011 encoder motor once (GM's catalog lists one motor, 84115497, for both eras).
 
 **Next research and manual work:**
@@ -411,8 +404,8 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
       - The plating matches the old terminals. The owner's photos (2026-12-17) show them stamped "Ag" and bright white with dark tarnish. GM matched them to the throttle body's pins, so tin 7-1670144-1 and gold 1670144-2 are out.
       - TE drawing 1670144 (rev A2, 2008) only points to product group drawing 1534326. TE's server returned HTTP 500 for 1534326 on 2026-12-17, with and without PartCntxt, so TE's stamping convention is unconfirmed.
     - Release (only if a pin goes in wrong): open the ISL with a 3–4 mm flat blade, then use GM J-38125-215A or an equivalent.
-    - Next: order with the coil and switch parts. The full Mouser.ca list is C$78.85, C$21.15 under the C$100 free-shipping line.
-    - Manual: replace the Q38 "pending" entry in `build_engine_2016_local.py` CT_PENDING with TE 2272975-5 and 1670144-3.
+    - Next: order with the coil and switch parts (C$78.85). The relay board's Mouser parts take the order to about C$129, over the C$100 free-shipping line (2026-12-21).
+    - Manual: done in rev U (EH-H3). The plug's five wires become 20 AWG in the Tefzel list, because the TE terminal starts at 0.50 mm² (22 AWG Tefzel is 0.38).
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference.
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps, NQH-ready.
     - [ ] Bench proof rig first ("can we speak its language"). Owner, 2026-12-16: finished boards only, no interface chips.

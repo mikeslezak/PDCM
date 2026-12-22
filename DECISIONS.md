@@ -2451,7 +2451,7 @@ Everything else is a delegated part or circuit choice, reviewed independently (s
 ## ADR-055: X2 Comes Off; Its Wires Go Into a Standalone Fuse/Relay Block on the Bench; the Truck-Side Home Is Open
 
 **Date:** 2026-12-12
-**Status:** Accepted for the bench. Owner: "x2 is not staying intact. I need the manual to doscribe how to deal with each wire in our new stand alone fuse/relay block". Earlier (2026-12-11): "this is getting too over complicated. I just want to be able to bench test evrything the cheapest and easiest way possible". **The truck-side home is open** (below).
+**Status:** Accepted for the bench. Owner: "x2 is not staying intact. I need the manual to doscribe how to deal with each wire in our new stand alone fuse/relay block". Earlier (2026-12-11): "this is getting too over complicated. I just want to be able to bench test evrything the cheapest and easiest way possible". **Amended 2026-12-21: loose relays for testing; PBM-PT is the end state** (below).
 
 **Context.** The engine harness plugs into the 2016 underhood fuse block X50A through the 58-way teal X2, and that block did not come with the donor. Owner rules (2026-12-10): engine harness only; no connector changes except the relay bank and power and ground connectors or fuse holders; secondary O2 sensors out; "I prefr it to work closer to the donor speck for powr distribution than th obs spec".
 
@@ -2460,12 +2460,14 @@ Everything else is a delegated part or circuit choice, reviewed independently (s
 2. The block carries GM's five powertrain relays (KR73, KR75, KR27, KR23A, KR29) with GM's fuse names and ratings, plus RLY COIL 5 A, MISC IGN 10 A and WAKE 2 A. Joined pairs H2+K3, J4+K5, G3+H3, G5+H5; option wires capped.
 3. A battery with a charger and a 100 A main fuse feeds the bench (manual BT-1 to BT-8).
 
-**Open (owner).** Where these relays and fuses live **in the truck**:
-- the 1998 underhood block (decision E6, owner 2026-12-10: "the 98 block is going to be the bare minimum build"; it has only 3 of the 5 relay sockets, and its mini-fuse terminals and bus bars are no longer sold);
-- the standalone block moved into the truck;
-- or PBM-PT (ADR-031/052), the end state.
-
-The manual's X2 page (EH-B1) still shows the 1998-block mapping as one option.
+**Amended 2026-12-21 (owner): loose relays for testing, then the solid-state board.** Owner: "the end goal was always to build a solid state board to run all the functions that would be going through the Eaton relay panel, that being said I don't want to spend all that money on the Eaton panel when I can just do the same with stand alone relays. It'll be ugly but for testing I don't care".
+- **For testing** (the bench, and first runs in the truck): five loose mini ISO relays and three 6-way fuse blocks on a board, in GM's layout (manual BT-4, BT-5). The Eaton RFRM 15401-2-0-1-0A picked on 2026-12-19 is dropped on cost.
+- **End state:** PBM-PT (ADR-031/052). That closes this ADR's open question of where these relays and fuses live in the truck.
+- **Not used:** the 1998 underhood block (decision E6, 2026-12-10). It has only 3 of the 5 relay sockets, and its mini-fuse terminals and bus bars are no longer sold. EH-B1 keeps its mapping for reference.
+- **The relays carry a 680 Ω coil resistor.** The ECM switches four of the five coils directly, and the resistor limits each coil's switch-off spike.
+- **One disconnect.** Every feed on the board sits behind the 100 A main fuse.
+- **Pairs.** H2 + K3, J4 + K5 and G5 + H5 still share a fuse. G3 stands alone: H3 left with EVAP (2026-12-15), and the option wires come out instead of being capped.
+- **Bonus.** Each circuit has its own loose wire, so each can be clamp-metered. PBM-PT's channels are sized from those readings.
 
 ## ADR-056: Brake Input: the 2016 Pedal Sensor B22 Replaces the 1998 Switch, Fitted at the Dial-In
 
