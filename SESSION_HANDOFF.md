@@ -40,6 +40,7 @@
 - New pages: EH-H4 (every plug part with links, by plug and by seller) and EH-F27 (the 1998 engine harness is stripped in place). EH-F26 redrawn.
 - `gen/plug_parts.py` is the one place for part numbers, prices, stock and sellers. The build stops if a hole, seal or lock is not accounted for.
 - ECM pins: the kit's are tin, GM's are gold. The list now has GM's own two numbers (33467-0003 and 33467-0005).
+- The full parts list for the whole harness is page EH-H2A (`harness-full-parts-list-2016-local.pdf`): one list by seller, built from the same data as the wire, plug and cost pages. It replaces `harness-order-2016-local.pdf`.
 - Rig program: 180 of 180 simulator checks; compiled, not loaded. BT-10 now has pull-up resistors, a noise test and a check of both encoder levels.
 - Mouser blocked the browser partway through the look-ups (bot check), so most small Mouser prices come from search results and are starred on EH-H4. Don't work around it.
 - Molex's drawing links download at once: use Digi-Key or Mouser datasheet pages instead.
