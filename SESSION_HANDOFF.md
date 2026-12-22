@@ -60,8 +60,9 @@
 - Wire once: the alternator and battery-cable sizing count the eBoost (2 × 60 A) and the rack (175 A).
 
 **Next (engine):**
-- The transfer case rig's Arduino program and PC side; the Uno arrives 2026-12-22.
-- The owner's amazon.ca order for the first hookup and the relay test (TODO). The Mouser.ca order (coils, throttle plug, truck relays) can wait.
+- The parts for the first hookup and the transfer case rig are ordered: most arrive Wed 2026-12-23, the USB cable and OBD pigtail Thu 2026-12-24.
+- The transfer case rig's program and PC side are written and pass in the simulator (silverado-platform `tools/tc_rig`, manual BT-10). To do before Thursday: compile for the Uno (PlatformIO's `atmelavr` package, waiting for the owner's OK to download).
+- The Mouser.ca order (4WD switch plug, coils, throttle plug, truck relays) can wait for stage 2 of the rig.
 - The comms bench: the first live ECM and TCM connection (HP Tuners reads, then the J2534 recorder). It needs no relays.
 - Cruise frame research.
 - The fan kit and the alternator.
