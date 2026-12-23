@@ -461,8 +461,8 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
       - Bring-up order: tools alone; then the motor on the test buttons; then the encoder on A0/A1; then Claude drives from the PC.
       - [x] The owner ordered the parts (screenshots, 2026-12-21). Arriving Wed 2026-12-23: Uno, screw shield (D-1229, the Uno version), motor drivers, 8 V modules, 12 V relay board, relay kit, fuse holders, rocker switches (10), LEDs. Thu 2026-12-24: USB cable, 5 V relay board, OBD pigtail, 4WD switch. The resistor and jumper wires are on hand (owner).
         - So the first power-up with the PC is Thursday, when the USB cable lands.
-        - [x] The 4WD switch's plug is off the owner's parts harness (photos, 2026-12-22). It matches GM's drawing (186090): latch, five holes under four, the K corner blank, the pink wire at A. How to read it: manual BT-10, stage 2.
-          - [ ] OWNER: tag the nine wires by hole, note the colours at B and G (GM's pages disagree: white or dark green/white; pink or light green/black), then the meter check with the spare switch plugged in.
+        - [x] The 4WD switch's plug is off the owner's parts harness (photos, 2026-12-22). All nine colours read from clear photos and they match GM's schematic (205908): B is dark green/white, G light green/black. GM's plug page (186090) is wrong at those two. K is an open hole with no pin. Map: manual BT-10, stage 2.
+          - [ ] OWNER: tag B and D first (both dark green/white: B next to pink, D next to purple), then the meter check with the spare switch plugged in.
           - Confirmed (owner, 2026-12-21): the parts truck had the same three-button switch. That switch is now in the owner's truck, so the truck's original one is a spare for the bench, and stage 2 doesn't have to wait for the new switch.
         - The K1500 electric-shift (RPO NP1) switch for 1996-1999 is GM 15969707, now 19168766 (web search 2026-12-21). When it arrives: nine pins, and a meter check of each button and lamp.
         - The five fuse holders cover the comms bench (A, B, C) and this rig (F, G). The ECM relay test (D, E) borrows F and G or needs two more. The relay kit's fifth relay switches the motor power, worked by one of the rocker switches.
@@ -482,7 +482,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
         - Then the PC sends the range message (0x2D1) from the rig's state, and reads gear and speed for the 4LO rule.
         - The owner is buying a spare OBS 4WD switch and pigtail for the bench (2026-12-16), so the truck stays untouched.
           - Pin-out (GM 1998 end view 186090): A = 39 feed; B / C / D = 2HI / 4HI / 4LO buttons; G / F / E = 2HI / 4HI / 4LO lamps; H = 150 ground; J = 8 panel lamp feed (backlight); K = not used.
-          - Reconcile EH-F22: it gives B and G as 1562 / 1563, but end view 186090 gives 900 / 901 (same cavities). GM's 1998 schematic (SI 205908, picture 187314) agrees with EH-F22; only the end view says 900 / 901.
+          - [x] EH-F22 gives B and G as 1562 / 1563; end view 186090 gives 900 / 901. Settled 2026-12-22: the owner's plug has the schematic's colours at both, so EH-F22 and the schematic (SI 205908) stand.
           - Pigtail parts (Aptiv Metri-Pack 150 catalog, pp. 56 and 65):
             - housing 12064769 (10-way F, unsealed);
             - female terminals 12047767 (0.8–1.0 mm², 18 AWG) or 12064971 (0.35–0.5 mm²);
