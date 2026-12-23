@@ -4,10 +4,28 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-21): loose relays for testing; the brake system (ADR-059); bench sheets
+## Latest (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
+
+**2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):
+- One PDF, 169 pages, 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
+- **Never send a bench extract again.** Change the manual and send the whole PDF, saying which pages changed.
+- The research behind the layout: silverado-platform `harness/research/manual-design.md`.
+- The build checks page overflow, links, and every wire's colour and circuit against GM's tables. Two outside reads (facts against the old sheets; a mechanic following it literally) were done and their findings fixed.
+- Engine manual rev W: the BT pages are out. BT-1 maps old pages to stages; EH-F26A (X2 wires in the truck) and EH-F28 (what only a running engine or the truck can prove) keep what wasn't bench.
+- Retired PDFs are in `out-local/old/`.
+- New on the shopping list: an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); three packs of lever connectors, not two; battery clamps; clip leads.
+- **Pedals (owner asked, 2026-12-22):**
+  - Gas pedal: GM 23362231, shown as fitting the 2016 Silverado 2500 HD. Not 84317851 (Colorado/Canyon).
+  - Brake pedal: it follows the eBoost ("As long as it has the same bolt pattern for the master cylinder we've decided on"): GM 86279482, listed for the 2020 Silverado 1500. It goes in with the eBoost, after the engine runs. TODO (ADR-059 tasks), engine manual EH-F20.
+- Bench CAN tool: the brake message was wrong and is fixed (silverado-platform 491edc7). Nothing has been sent to a real ECM yet.
+- At the bench the owner says a step number and a reading ("3.6 is 61"). Claude's commands for each step are on the manual's "Claude's commands" pages.
+- Owner asked about splitting functions into modules, such as a standalone transfer case controller: answered (keep it separate, ADR-040); nothing changed.
+- **Value review:** the stage-by-stage "now proven" list is also the acceptance test for our own modules: the gateway takes Stage 12's messages, the TCCM Stage 7's logic, the PBM Stage 10's relays. Record the Stage 10 and 13 readings for PBM channel sizing.
+
+## Before that (2026-12-21): loose relays for testing; the brake system (ADR-059); bench sheets
 
 **2026-12-21:** the owner dropped the Eaton fuse/relay block on cost. Loose relays do the job until the solid-state board (PBM-PT) exists (ADR-055 amended).
-- **Bench** (manual BT-4): the comms bench plus two inline fuses and the four relays the ECM drives, each lighting an LED. No fuse blocks. The owner had me cut it down ("You've oversized a lot of this"): size the bench for what it drives.
+- **Bench** (now the bench manual, Stages 2 and 10): the comms bench plus two inline fuses and the four relays the ECM drives, each lighting an LED. No fuse blocks. The owner had me cut it down ("You've oversized a lot of this"): size the bench for what it drives.
 - **Truck, first runs** (manual EH-F26): five relays and three 6-way fuse blocks at GM's ratings.
 - **Parts:** cheap amazon.ca parts first ("We can refine it after it's proven"): about C$49 for the first hookup and C$48 for the relay test. About C$140 more before it goes in the truck.
 - Manual rev U, rebuilt with its extracts:
@@ -91,9 +109,9 @@
 
 **Next (engine):**
 - The parts for the first hookup and the transfer case rig are ordered: most arrive Wed 2026-12-23, the USB cable and OBD pigtail Thu 2026-12-24.
-- The transfer case rig's program and PC side are written, pass in the simulator and are compiled for the Uno (silverado-platform `tools/tc_rig`, manual BT-10). On Thursday: `python -m platformio run -t upload` from `tools/tc_rig/firmware`, then the bring-up steps on BT-10. It has not run on a real Uno yet.
-- The 4WD switch's plug comes off the owner's parts-truck dash harness (BT-10 shows how to find it). The Mouser.ca order (coils, throttle plug, truck relays) can wait.
-- The comms bench: the first live ECM and TCM connection (HP Tuners reads, then the J2534 recorder). It needs no relays.
+- The transfer case rig's program and PC side are written, pass in the simulator and are compiled for the Uno (silverado-platform `tools/tc_rig`, bench manual Stages 4 to 8). On Thursday: `python -m platformio run -t upload` from `tools/tc_rig/firmware`, then Stage 4. It has not run on a real Uno yet.
+- The Mouser.ca order (coils, throttle plug, truck relays) can wait.
+- Bench manual Stage 1 (harness prep) can start now; Stages 2 and 3 are the first live ECM and TCM connection.
 - Cruise frame research.
 - The fan kit and the alternator.
 - The owner's checks on the parts.

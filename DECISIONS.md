@@ -2612,6 +2612,7 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - **Open:**
   - the module's GM part number and the donor's RPO list;
   - the IBC's mounting, pushrod and pedal ratio on the 1998 firewall;
+    - The pedal (owner, 2026-12-22): "As long as it has the same bolt pattern for the master cylinder we've decided on". So the brake pedal comes from the eBoost truck, not the 2016 HD. GM 86279482 is listed for the 2020 Silverado 1500 with its pedal sensor (GM Parts Direct). It is set on the unit's own studs before the firewall is drilled, and its sensor is checked against the 2016 ECM's 0.25 to 4.75 V.
   - how ADR-056's B22 pedal-sensor plan fits, since the 2019 truck also carries a B22 sensor (end view on p. 7-297).
     - Answered 2026-12-20: B22 stays. The IBC doesn't use it (no pedal pins; it senses the pedal inside the unit).
     - The 2016 ECM reads channel 2 directly and wants 0x0F1 and 6311, and the stop lamps must not depend on the brake module.
