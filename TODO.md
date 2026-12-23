@@ -15,15 +15,17 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [x] Audit of every decision against the manual (2026-12-13); stale docs aligned (powertrain-swap README, harness README §7a, ARCHITECTURE §6/A7/B6, obs-1998, obs-controls, TCCM spec).
 
 **The bench, from 2026-12-22: ONE manual** (owner: "I need the full bench manual all together, you keep splitting these manuals"):
-- [x] `bench-manual-2016-local.pdf` (silverado-platform `harness/manual/gen/build_bench_manual.py`, one module per stage in `gen/bench/`): 169 phone-size pages, 13 stages in the order the tests run. It replaces manual pages BT-1 to BT-10, the first-hookup sheet and the rig sheet; engine manual page BT-1 says where each went. Where this file says BT and a number, use that table.
+- [x] `bench-manual-2016-local.pdf` (silverado-platform `harness/manual/gen/build_bench_manual.py`, one module per stage in `gen/bench/`): 177 phone-size pages (Rev B, 2026-12-22), 13 stages in the order the tests run. It replaces manual pages BT-1 to BT-10, the first-hookup sheet and the rig sheet; engine manual page BT-1 says where each went. Where this file says BT and a number, use that table.
   - Stages: 1 ready the harness, 2 build the power supply, 3 wake the computers, 4 prove the Uno and driver, 5 read the encoder, 6 turn the shift motor, 7 shift from the buttons, 8 front axle (optional), 9 program the ECM, 10 the ECM runs its relays, 11 pedal, throttle, brake, A/C, 12 CAN messages, 13 fuel level, sleep current, wrap-up.
   - Five fuse holders do everything: A 15, B 5, C 5, D 15, E 5. D and E run the rig in stages 4 to 8, then the ECM's relays from stage 10 (the old rig sheet called them F and G).
   - Design rules and their sources: silverado-platform `harness/research/manual-design.md`.
 - [ ] OWNER: start Stage 1 any time. It needs nothing from any box.
-- [ ] OWNER, order (links on the manual's pages 12 and 13):
-  - now: **three** 10-packs of WAGO 221-415 lever connectors (28 get used), a ring terminal kit, two battery clamps, a resistor kit (4.7 k, 2.2 k, 1 k, 470 Ω), a clamp meter that reads DC amps;
+- [ ] OWNER, order (links on the manual's pages 13 and 14):
+  - now: barrel connectors, 20 red, 2 blue, 9 yellow and spares; **7 step-down barrels, yellow to blue** (B0FM8G4ZHK, 20-pack), which Stage 2 needs; 7 yellow and 1 red ring terminals; three insulated female spades; two battery clamps; a resistor kit (4.7 k, 2.2 k, 1 k, 470 Ω); a clamp meter that reads DC amps. **No lever connectors** (owner, 2026-12-22);
   - before Stage 11: two 10 k pots with leads, the X115A parts, the throttle plug, and the gas pedal, **GM 23362231** (GM Parts Direct shows it as fitting the 2016 Silverado 2500 HD, about US$104). Not 84317851, which is a 2017-2019 Colorado/Canyon pedal (owner asked, 2026-12-22). Check the plug in the photos: six pins in one row;
   - before Stage 12: **an OBD splitter (Y) cable**. New: HP Tuners reads while the pass-thru sends, so both sit on the bus at once.
+- [ ] OWNER, before Stage 9: the make and model of your battery charger. GM wants the battery held steady while programming, so a charger with a flash or power-supply mode is the right tool; a plain charge mode isn't (manual 9.2).
+- [ ] When the parts land, check the wire sizes the barrel plan assumes: rocker leads 18 AWG, lamp and OBD pigtail leads 22, relay leads 12 and 16, and an IOREF screw on the Uno's shield. A different size changes that joint's barrel (`gen/bench/joints.py`).
 - [ ] Before Stage 12: list which readings HP Tuners really shows for this ECM.
 - [x] Bench CAN tool fixed (2026-12-22, silverado-platform 491edc7): the brake frame 0x0F1 was sent without its check word and with byte 3 wrong; now the 2016-2020 layout, checked against the research report's example frames. Both cruise-inhibit scripts press SET, because the ECM only records a reason then. All 19 scripts pass offline; nothing sent to an ECM yet.
 
@@ -52,7 +54,6 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] OWNER: the relay test, about C$48 more:
     - 5 relays with pre-wired sockets B09YD39QK4 (C$19.99), used as they come;
     - 12 V LED indicators, 5-pack, B09PFML9BS (C$11.99);
-    - optional lever connectors, WAGO 221-415 10-pack B07W7W9J95 (C$15.73).
   - **In the truck, for first runs** (manual EH-F26): GM's layout and ratings, on a boxed, dry board.
     - Five relays and three 6-way ATO blocks: battery (always live), key (fed by R1), powertrain (fed by R2). R1's feed is 30 A, R2's a 40 A MIDI fuse with 10 AWG (about 20 A near redline).
     - Redrawn 2026-12-22 against GM's 1998 key switch: R1's coil on pink 439 (ECM-1 fuse, changed to 5 A), because orange and brown drop out in START. R3's coil on purple 806 (C100 E1), grounded through the 6L90's own park/neutral wire (1786), with two 1N4007 diodes. A STOP switch in R2's coil wire. The axle gets its own 10 A fuse. An inertia switch in the fuel pump command.

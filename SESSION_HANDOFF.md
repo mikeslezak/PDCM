@@ -7,13 +7,18 @@
 ## Latest (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 
 **2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):
-- One PDF, 169 pages, 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
+- One PDF, 177 pages (Rev B), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
 - **Never send a bench extract again.** Change the manual and send the whole PDF, saying which pages changed.
 - The research behind the layout: silverado-platform `harness/research/manual-design.md`.
 - The build checks page overflow, links, and every wire's colour and circuit against GM's tables. Two outside reads (facts against the old sheets; a mechanic following it literally) were done and their findings fixed.
 - Engine manual rev W: the BT pages are out. BT-1 maps old pages to stages; EH-F26A (X2 wires in the truck) and EH-F28 (what only a running engine or the truck can prove) keep what wasn't bench.
 - Retired PDFs are in `out-local/old/`.
-- New on the shopping list: an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); three packs of lever connectors, not two; battery clamps; clip leads.
+- **Rev B, same day** (owner: "I've found a few mistakes I want you to go through this again"; they didn't list them, so ask which):
+  - Every joint is a crimped barrel now, no lever connectors (owner: "I will barrel connector multiple wires together but I'm not rolling with those clam shell things"). `gen/bench/joints.py` holds every joint and sizes its barrel; the page "What is in each barrel" is made from it. Stages 2, 3, 4, 8, 10 and 11 were redrawn and some steps renumbered.
+  - The charger advice was wrong and is fixed: GM wants a battery maintainer or power supply holding the battery steady while programming (GM SI 2223856), and rules out only a plain charger. The owner always runs a charger with a pass-thru; its model is still to come.
+  - Drawing mistakes fixed: wires over labels, four relays drawn as three, cropped labels, resistors drawn mid-wire that go under a screw.
+  - An interactive phone version was asked for, started and dropped by the owner ("If you're going to mess this up to make it interactive just leave it alone"). It is backed out. The manual is a PDF; readings are told to Claude by step number.
+- New on the shopping list: step-down barrels (Stage 2 needs them); an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); battery clamps; clip leads.
 - **Pedals (owner asked, 2026-12-22):**
   - Gas pedal: GM 23362231, shown as fitting the 2016 Silverado 2500 HD. Not 84317851 (Colorado/Canyon).
   - Brake pedal: it follows the eBoost ("As long as it has the same bolt pattern for the master cylinder we've decided on"): GM 86279482, listed for the 2020 Silverado 1500. It goes in with the eBoost, after the engine runs. TODO (ADR-059 tasks), engine manual EH-F20.
