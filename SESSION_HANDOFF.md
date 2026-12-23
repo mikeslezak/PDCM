@@ -7,7 +7,7 @@
 ## Latest (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 
 **2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):
-- One PDF, 198 pages (Rev D), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
+- One PDF, 225 pages (Rev E), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
 - **Never send a bench extract again.** Change the manual and send the whole PDF, saying which pages changed.
 - The research behind the layout: silverado-platform `harness/research/manual-design.md`.
 - The build checks page overflow, links, and every wire's colour and circuit against GM's tables. Two outside reads (facts against the old sheets; a mechanic following it literally) were done and their findings fixed.
@@ -28,6 +28,12 @@
   - X2 J3 and K4: GM's plug page lists wires, its wiring diagram shows none. Pages 115, 163 and 165 say so.
   - All pages read again: the barrel table on page 8 split in two (it read as if 20 AWG took a blue barrel), empty X115 holes no longer say "comes out", numbers stay with their units.
   - The checker now also compares the finished PDF with its source, page by page. One bad edit had blanked every number with a unit while all the older checks passed; looking at the page found it. The test for each wire's other end had never run in Rev C; it runs now (72 traced, 0 wrong), and `gen/test_check_bench_manual.py` proves every test can fail.
+- **Rev E, 2026-12-23** (owner, at the bench: "The endview and pinout should be adjacent to anywhere the manual is telling the user to work with a connector"):
+  - Each step that works at a plug is followed by a PLUG page: GM's end view from the side you are looking at, then every hole, this step's in yellow. 22 steps, 50 plug pictures; the OBD port's pinout sits on its own five steps. `plugs.BESIDE` lists them and the checker enforces it. Step numbers did not change.
+  - New end views: X115A (both halves), the axle's Molex mate, the 1998 axle and fuel pump plugs, the 1998 switch on GM's own drawing, and every engine plug of step 10.1.
+  - **X115A's holes are lettered A to P now** (R and S blank). They were numbered 1 to 16 on paper; GM letters that housing (GM SI 4240468, and four 2011 plugs). Nothing had been bought or pinned. Engine manual rev X says the same.
+  - The PDF is packed tighter: 7.5 MB for 225 pages.
+  - The owner is on Stages 1 to 3: 122 Ω, then 60.1 Ω on the CAN pair (TODO has the readings).
   - Still to ask: which other mistakes the owner had seen, and the charger's model.
 - New on the shopping list: step-down barrels (Stage 2 needs them); an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); battery clamps; clip leads.
 - **Pedals (owner asked, 2026-12-22):**
