@@ -27,7 +27,7 @@
   - New page 162: the owner's own photos of X2 and X115 with every hole numbered. Each step that cuts wires links to the full map.
   - X2 J3 and K4: GM's plug page lists wires, its wiring diagram shows none. Pages 115, 163 and 165 say so.
   - All pages read again: the barrel table on page 8 split in two (it read as if 20 AWG took a blue barrel), empty X115 holes no longer say "comes out", numbers stay with their units.
-  - The checker now also compares the finished PDF with its source, page by page. One bad edit had blanked every number with a unit while all the older checks passed; looking at the page found it.
+  - The checker now also compares the finished PDF with its source, page by page. One bad edit had blanked every number with a unit while all the older checks passed; looking at the page found it. The test for each wire's other end had never run in Rev C; it runs now (72 traced, 0 wrong), and `gen/test_check_bench_manual.py` proves every test can fail.
   - Still to ask: which other mistakes the owner had seen, and the charger's model.
 - New on the shopping list: step-down barrels (Stage 2 needs them); an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); battery clamps; clip leads.
 - **Pedals (owner asked, 2026-12-22):**
