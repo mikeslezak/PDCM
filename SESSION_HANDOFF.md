@@ -7,7 +7,7 @@
 ## Latest (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 
 **2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):
-- One PDF, 198 pages (Rev C), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
+- One PDF, 198 pages (Rev D), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
 - **Never send a bench extract again.** Change the manual and send the whole PDF, saying which pages changed.
 - The research behind the layout: silverado-platform `harness/research/manual-design.md`.
 - The build checks page overflow, links, and every wire's colour and circuit against GM's tables. Two outside reads (facts against the old sheets; a mechanic following it literally) were done and their findings fixed.
@@ -22,6 +22,13 @@
   - The plug was right: moulded letters, GM's plug drawing, its wiring diagram and all nine colours agree. GM skips I, O and Q. The final proof is the meter test in 7.2.
   - Two things the owner had asked for by name had fallen out of the merge and are back: the 1998 switch's own diagram (page 90) and every plug's full view and pinout (pages 161 to 185, `gen/bench/plugs.py`).
   - `gen/check_bench_manual.py` is the fact checker, now in the repository. Run it before any PDF goes out.
+- **Rev D, later that evening** (owner, on the X115 map: "This doesn't look right compare to the factory layout", then "Keep refining it"):
+  - Every number was on the right hole (342 checked on 9 maps, 0 wrong), but my X115 holes overlapped and the map was half a turn from GM's page. All 12 plug maps are now GM's own drawing with the numbers and wire colours laid on it (`gen/bench/faces.py` reads the holes GM tags in its picture files). X115 is turned so the numbers moulded in the plug read upright.
+  - New page 162: the owner's own photos of X2 and X115 with every hole numbered. Each step that cuts wires links to the full map.
+  - X2 J3 and K4: GM's plug page lists wires, its wiring diagram shows none. Pages 115, 163 and 165 say so.
+  - All pages read again: the barrel table on page 8 split in two (it read as if 20 AWG took a blue barrel), empty X115 holes no longer say "comes out", numbers stay with their units.
+  - The checker now also compares the finished PDF with its source, page by page. One bad edit had blanked every number with a unit while all the older checks passed; looking at the page found it.
+  - Still to ask: which other mistakes the owner had seen, and the charger's model.
 - New on the shopping list: step-down barrels (Stage 2 needs them); an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); battery clamps; clip leads.
 - **Pedals (owner asked, 2026-12-22):**
   - Gas pedal: GM 23362231, shown as fitting the 2016 Silverado 2500 HD. Not 84317851 (Colorado/Canyon).
