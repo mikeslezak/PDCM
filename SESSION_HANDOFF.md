@@ -7,7 +7,7 @@
 ## Latest (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 
 **2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):
-- One PDF, 177 pages (Rev B), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
+- One PDF, 198 pages (Rev C), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
 - **Never send a bench extract again.** Change the manual and send the whole PDF, saying which pages changed.
 - The research behind the layout: silverado-platform `harness/research/manual-design.md`.
 - The build checks page overflow, links, and every wire's colour and circuit against GM's tables. Two outside reads (facts against the old sheets; a mechanic following it literally) were done and their findings fixed.
@@ -18,6 +18,10 @@
   - The charger advice was wrong and is fixed: GM wants a battery maintainer or power supply holding the battery steady while programming (GM SI 2223856), and rules out only a plain charger. The owner always runs a charger with a pass-thru; its model is still to come.
   - Drawing mistakes fixed: wires over labels, four relays drawn as three, cropped labels, resistors drawn mid-wire that go under a screw.
   - An interactive phone version was asked for, started and dropped by the owner ("If you're going to mess this up to make it interactive just leave it alone"). It is backed out. The manual is a PDF; readings are told to Claude by step number.
+- **Rev C, same evening** (owner, on the 4WD switch plug: "I think you better really check the way you have this connector laid out very carefully"; what looked wrong was the missing letter I):
+  - The plug was right: moulded letters, GM's plug drawing, its wiring diagram and all nine colours agree. GM skips I, O and Q. The final proof is the meter test in 7.2.
+  - Two things the owner had asked for by name had fallen out of the merge and are back: the 1998 switch's own diagram (page 90) and every plug's full view and pinout (pages 161 to 185, `gen/bench/plugs.py`).
+  - `gen/check_bench_manual.py` is the fact checker, now in the repository. Run it before any PDF goes out.
 - New on the shopping list: step-down barrels (Stage 2 needs them); an OBD splitter, so HP Tuners can read while the pass-thru sends (Stage 12); battery clamps; clip leads.
 - **Pedals (owner asked, 2026-12-22):**
   - Gas pedal: GM 23362231, shown as fitting the 2016 Silverado 2500 HD. Not 84317851 (Colorado/Canyon).
