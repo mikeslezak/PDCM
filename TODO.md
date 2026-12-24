@@ -22,7 +22,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [ ] Bench under way (owner, 2026-12-23). Readings so far, told in chat:
   - CAN pair without the port's resistor: **122 Ω**. In range (110 to 130, step 1.9): the ECM's own resistor is there.
   - CAN pair with the resistor: **60.1 Ω**. In range (55 to 65, step 3.6): both ends are on the line. By eye: blue X115-6 to OBD 6, white X115-5 to OBD 14; ohms can't show a swap.
-  - Next: shorts check 3.5, power 3.7 to 3.9, CAN volts 3.10, then the Pass Thru 3.11. Its driver is on the PC and the first script passes its offline check; it has never been on a live line. The 1998 buttons shift the transfer case between 2HI and 4HI (Stage 7; left there: 4LO by button, and the lamps. Stage 6's amps are open too).
+  - Next: shorts check 3.5, power 3.7 to 3.9, CAN volts 3.10, then the Pass Thru 3.11. Its driver is on the PC and the first script passes its offline check; it has never been on a live line. The 1998 buttons shift the transfer case to 2HI, 4HI and 4LO (Stage 7; only its lamps are left. Stage 6's amps are open too).
 - [ ] OWNER, any time before Stage 10: is there a wire in X2 **J3** or **K4**? GM's plug page (4240903) lists one in each, its wiring diagram shows both empty. They would be on the same circuits as H2/K3 (5291) and J4/K5 (5292). Manual step 10.2.
 - [ ] OWNER, order (links on the manual's pages 13 and 14):
   - now: barrel connectors, 20 red, 2 blue, 9 yellow and spares; **7 step-down barrels, yellow to blue** (B0FM8G4ZHK, 20-pack), which Stage 2 needs; 7 yellow and 1 red ring terminals; three insulated female spades; two battery clamps; a resistor kit (4.7 k, 2.2 k, 1 k, 470 Ω); a clamp meter that reads DC amps. **No lever connectors** (owner, 2026-12-22);
@@ -516,8 +516,8 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
         - Stored in the Uno with limits -1250 and +175, and still there after a restart, count included.
       - [x] **Shifting from the truck's own 1998 buttons, step 7.9, 2026-12-24:** 2HI to 4HI and back, five times each, 10 of 10. Each shift took 0.43 to 0.50 s at 90 % and stopped within 2 counts of its mark. The Uno saw all three buttons on the right wires (7.6).
         - A press on 4LO without "Neutral, stopped" did not move the case for the 3 s until the owner cancelled it with 4HI.
-      - [ ] The lamps, steps 7.7 and 7.8: not wired yet (owner's choice: shifting first).
-      - [ ] Next: step 7.10, 4LO refused after 30 s without Neutral, then allowed with it. Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
+      - [x] **4LO by button, step 7.10, 2026-12-24:** without "Neutral, stopped" it was refused after 30 s and the case did not move one count. With it (sent by the PC), 4HI to 4LO took 0.9 s from press to done, 3 counts off centre, and 4LO to 2HI took 1.1 s, 1 count off.
+      - [ ] Next: the lamps, steps 7.7 and 7.8 (5 V relay board). Not wired yet; the owner chose shifting first. Then Stage 8, the front axle. Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
       - **Correction (2026-12-21): the driver's R_IS and L_IS pins stay unconnected.** On 2026-12-16 they were to go to A2 and A3. These boards carry 10 kΩ sense resistors, about 1.2 V per amp, so the shift motor (0-12 A) would put more than 5 V on an Uno pin. Stalls are caught from the encoder; the clamp meter gives the current.
       - The Jetson Orin Nano was set aside: it would need buffer chips.
       - Then the whole system on the same rig, before the PCB. Owner, 2026-12-16: "get it all working as a system".
