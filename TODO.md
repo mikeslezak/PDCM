@@ -22,7 +22,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [ ] Bench under way (owner, 2026-12-23). Readings so far, told in chat:
   - CAN pair without the port's resistor: **122 Ω**. In range (110 to 130, step 1.9): the ECM's own resistor is there.
   - CAN pair with the resistor: **60.1 Ω**. In range (55 to 65, step 3.6): both ends are on the line. By eye: blue X115-6 to OBD 6, white X115-5 to OBD 14; ohms can't show a swap.
-  - Next: shorts check 3.5, power 3.7 to 3.9, CAN volts 3.10, then the Pass Thru 3.11. Its driver is on the PC and the first script passes its offline check; it has never been on a live line. The Uno drives the shift motor and counts it both ways (Stage 6, step 6.5 is next there).
+  - Next: shorts check 3.5, power 3.7 to 3.9, CAN volts 3.10, then the Pass Thru 3.11. Its driver is on the PC and the first script passes its offline check; it has never been on a live line. The Uno drives the shift motor end to end and all four detents are found (Stage 6, step 6.6 is next there).
 - [ ] OWNER, any time before Stage 10: is there a wire in X2 **J3** or **K4**? GM's plug page (4240903) lists one in each, its wiring diagram shows both empty. They would be on the same circuits as H2/K3 (5291) and J4/K5 (5292). Manual step 10.2.
 - [ ] OWNER, order (links on the manual's pages 13 and 14):
   - now: barrel connectors, 20 red, 2 blue, 9 yellow and spares; **7 step-down barrels, yellow to blue** (B0FM8G4ZHK, 20-pack), which Stage 2 needs; 7 yellow and 1 red ring terminals; three insulated female spades; two battery clamps; a resistor kit (4.7 k, 2.2 k, 1 k, 470 Ω); a clamp meter that reads DC amps. **No lever connectors** (owner, 2026-12-22);
@@ -497,7 +497,12 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
       - [x] Relay and MOTOR POWER switch are in (owner, 2026-12-24).
       - [x] Noise test, step 6.2, 2026-12-24: no false counts in 8 pushes with one motor wire on.
       - [x] **First motor movement, step 6.4, 2026-12-24:** 30 % for 0.2 s each way gave -54 counts, then +59 back, about 350 edges/s. Pulses swing 0.60 to 3.28 V, direction 0.68 to 3.32 V, with 3.3 kΩ. Driving "+" (48 positive) lowers the count (sense -1). The Uno stored a stall floor of 42 edges/s.
-      - [ ] Next: step 6.5, both ends of travel at two speeds, and the motor's amps with a DC clamp. Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
+      - [x] **Both ends, step 6.5, 2026-12-24:** counts **-1268 and +192**, 1,460 apart, the same to the count at 35 % (twice) and 50 %. End to end takes 3.3 s at 35 %, 1.9 s at 50 %. Count 0 is only where the motor stood that day, 192 counts from one end.
+        - **Four detents show in the sweeps**, repeating within a few counts: about **+120, -294, -784, -1211**. The motor speeds up into each one and slows climbing out, and the free play there is 23 to 33 counts.
+        - The spacing (414, 490, 427) fits GM's 2HI, 4HI, N, 4LO windows at about 4.3 counts per degree, **in either order**: only the check by hand tells which end is 2HI.
+        - Log and map: `can-captures/tc-rig`, `rig-20261224-152551.log` and `map-20261224-153513.csv` in the owner's home folder.
+      - [ ] The motor's amps: no DC clamp meter yet (owner, 2026-12-24). Needed to size the real controller's bridge.
+      - [ ] Next: step 6.6, drive to each detent and find its range by hand, then store the four counts (6.7). Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
       - **Correction (2026-12-21): the driver's R_IS and L_IS pins stay unconnected.** On 2026-12-16 they were to go to A2 and A3. These boards carry 10 kΩ sense resistors, about 1.2 V per amp, so the shift motor (0-12 A) would put more than 5 V on an Uno pin. Stalls are caught from the encoder; the clamp meter gives the current.
       - The Jetson Orin Nano was set aside: it would need buffer chips.
       - Then the whole system on the same rig, before the PCB. Owner, 2026-12-16: "get it all working as a system".
