@@ -493,7 +493,12 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
       - [x] Encoder, Stage 5, 2026-12-24, motor still: pulses **0.74 V** (low), direction **3.25 V** (high) with **3.3 kΩ** to the Uno's 5 V. Pass; no stray counts in 10 s.
         - Measured output stage (spec bench test B2): each line is a resistor to ground, about **570 Ω when low, 6.1 kΩ when high**. Three resistor sizes agree: 4.7 Ω by mistake gave 4.96 and 5.00 V, 4.7 kΩ gave 0.54 and 2.83 V, 3.3 kΩ gave 0.74 and 3.25 V. No harm done by the 4.7 Ω.
         - So the pull-up to 5 V has to be 1.8 to 3.4 kΩ; 2.2 kΩ sits best. 4.7 kΩ is too big, 1 kΩ and 470 Ω too small. GM's own module works out to about 5.5 kΩ to 8 V.
-        - [ ] Put this in the manual (5.11 starts at 2.2 kΩ; 5.12: over 4.6 V is a fail, not "HIGH, good"; no 1 kΩ or 470 Ω), `tools/tc_rig/README.md` and `transfer-case-controller.md` section 6.
+        - [x] In `tools/tc_rig/README.md` and `transfer-case-controller.md` (sections 6.1, 6.2 and 13).
+        - [ ] Bench manual, next revision:
+          - 5.11: 2.2 or 3.3 kΩ, not 4.7; print the colour bands (4.7 Ω went in by mistake);
+          - 5.12: over 4.6 V is a fail, not "HIGH, good"; take out 1 kΩ and 470 Ω;
+          - 6.7: the four counts found; 7.9 and 7.10: the gear it is in stays lit while another waits; gears tooth to tooth going into 4LO, and the extra pushes;
+          - loading the program: MOTOR POWER off first.
       - [x] Relay and MOTOR POWER switch are in (owner, 2026-12-24).
       - [x] Noise test, step 6.2, 2026-12-24: no false counts in 8 pushes with one motor wire on.
       - [x] **First motor movement, step 6.4, 2026-12-24:** 30 % for 0.2 s each way gave -54 counts, then +59 back, about 350 edges/s. Pulses swing 0.60 to 3.28 V, direction 0.68 to 3.32 V, with 3.3 kΩ. Driving "+" (48 positive) lowers the count (sense -1). The Uno stored a stall floor of 42 edges/s.
@@ -519,8 +524,10 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
       - [x] **4LO by button, step 7.10, 2026-12-24:** without "Neutral, stopped" it was refused after 30 s and the case did not move one count. With it (sent by the PC), 4HI to 4LO took 0.9 s from press to done, 3 counts off centre, and 4LO to 2HI took 1.1 s, 1 count off.
       - [x] **Lamps, steps 7.7 and 7.8, 2026-12-24:** wired and right (owner: "this looks great!"). **Stage 7 passed:** with buttons, lamps and all ranges live, 32 shifts, 32 good, each within 4 counts.
         - Owner, 2026-12-24: "the gear it is currently in should have that light illuminated at all times (when the truck is on)". The spec had it (section 7.6); the rig's program broke it while 4LO waited for Neutral, and while refusing. Fixed.
-        - **Into 4LO the gears meet tooth to tooth**, 7 of 9 times with the case standing still. The motor stalls about 150 counts (35°) short, and goes in when pushed again: 45 % was enough twice, 55 % the other five times. That was the last push the program had, so it now has four (45 to 75 %) and 7 s. A blocked shift took 2.0 to 2.6 s, a clean one 0.9 to 1.4 s. The real controller needs this too.
-        - [ ] Load that version on the Uno (197 simulator checks pass) with MOTOR POWER off, then try 4LO about ten times.
+        - **Into 4LO the gears meet tooth to tooth**, 7 of 9 times with the case standing still. The motor stalls about 150 counts (35°) short, and goes in when pushed again: 45 % was enough twice, 55 % the other five times. That was the last push the program had, so it now has four (45 to 75 %) and 7 s. A blocked shift took 2.3 to 2.6 s; a clean one from 4HI takes 0.9 s. The real controller needs this too.
+        - [x] That version is on the Uno (2026-12-24, 197 simulator checks pass). It kept its position and settings, and 5 more shifts between 2HI and 4HI were good.
+        - [ ] Not seen on the bench yet with it: 4LO about ten times (do the extra pushes always get it in?), and one full 30 s refusal while watching the lamps. The owner cancelled all three 4LO requests early.
+      - **Left like this, 2026-12-24:** 56 shifts from the buttons that day, 56 good. Case in **4HI** (count -786), button control off, the Uno let go. To pick up: USB in, `rig.py serve`, `sys 1`.
       - [ ] Next: Stage 3 on the ECM side from step 3.5, then Stage 8, the front axle (optional, needs KEY from Stage 3). Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
       - **Correction (2026-12-21): the driver's R_IS and L_IS pins stay unconnected.** On 2026-12-16 they were to go to A2 and A3. These boards carry 10 kΩ sense resistors, about 1.2 V per amp, so the shift motor (0-12 A) would put more than 5 V on an Uno pin. Stalls are caught from the encoder; the clamp meter gives the current.
       - The Jetson Orin Nano was set aside: it would need buffer chips.

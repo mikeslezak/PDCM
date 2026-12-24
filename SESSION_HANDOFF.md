@@ -4,7 +4,23 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
+## Latest (2026-12-24): the donor transfer case shifts from the 1998 buttons, on the bench
+
+**Bench day** (owner at the bench, Claude driving the Uno from the PC). Stages 4 to 7 of the bench manual passed, apart from the shift motor's amps (no DC clamp meter yet).
+- **It works end to end:** 1998 4WD switch, relay board, Uno, motor driver, the donor NQF case, and back to the switch's lamps. 56 shifts from the buttons, 56 good. All four ranges were confirmed at the yokes by hand.
+- **Numbers for the real controller** (all in `transfer-case-controller.md`, sections 6 and 13, and in TODO):
+  - counts: 2HI -1211, 4HI -784, N -294, 4LO +120; hard ends at -1268 and +192; 4.42 counts per degree of GM's angle;
+  - 48 positive drives toward 2HI, direction line low;
+  - encoder lines: about 570 Ω to ground when low, 6.1 kΩ when high, so a pull-up to 5 V must be 1.8 to 3.4 kΩ (3.3 kΩ is fitted);
+  - going into 4LO the gears met tooth to tooth in 7 of 10 shifts from the buttons and needed a second or third, harder push.
+- **Owner's rule for the lamps:** the range the case is in has its lamp on the whole time the truck is on. The rig's program follows it now, also while another range waits or is refused.
+- **Slips worth remembering:**
+  - 4.7 Ω resistors were fitted for 4.7 kΩ. Both signal wires then read 5 V and the manual's check called that good. The test program now fails it; the manual still has to be changed (TODO).
+  - The owner works ahead of the cues: a button may be pressed, or MOTOR POWER on, before Claude says so. Read the state first, and leave watchers running in the background.
+- **Where it stands:** case in 4HI, button control off, new program on the Uno. Next: 4LO about ten times with the extra pushes, one full refusal while watching the lamps, then back to Stage 3 for the ECM (step 3.5 on). A PC restart before 3.11 was suggested on 2026-12-23 (memory leak in Killer Control Center).
+- Rig logs: `can-captures/tc-rig` in the owner's home folder.
+
+## Earlier (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 
 **2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):
 - One PDF, 225 pages (Rev E), 13 stages, each standing on the one before: silverado-platform `harness/manual/out-local/bench-manual-2016-local.pdf`. Built by `gen/build_bench_manual.py`; one module per stage in `gen/bench/`, drawings in `gen/bench/art.py`, page kit in `gen/bench/kit.py`, wiring pictures in `gen/bench/boards.py`.
