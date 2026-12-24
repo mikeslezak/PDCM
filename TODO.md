@@ -22,7 +22,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
 - [ ] Bench under way (owner, 2026-12-23). Readings so far, told in chat:
   - CAN pair without the port's resistor: **122 Ω**. In range (110 to 130, step 1.9): the ECM's own resistor is there.
   - CAN pair with the resistor: **60.1 Ω**. In range (55 to 65, step 3.6): both ends are on the line. By eye: blue X115-6 to OBD 6, white X115-5 to OBD 14; ohms can't show a swap.
-  - Next: shorts check 3.5, power 3.7 to 3.9, CAN volts 3.10, then the Pass Thru 3.11. Its driver is on the PC and the first script passes its offline check; it has never been on a live line. The Uno drives the shift motor end to end and all four detents are found (Stage 6, step 6.6 is next there).
+  - Next: shorts check 3.5, power 3.7 to 3.9, CAN volts 3.10, then the Pass Thru 3.11. Its driver is on the PC and the first script passes its offline check; it has never been on a live line. The Uno shifts the transfer case to all four ranges, confirmed by hand (Stage 6 passed but for the amps; Stage 7, the buttons, is next there).
 - [ ] OWNER, any time before Stage 10: is there a wire in X2 **J3** or **K4**? GM's plug page (4240903) lists one in each, its wiring diagram shows both empty. They would be on the same circuits as H2/K3 (5291) and J4/K5 (5292). Manual step 10.2.
 - [ ] OWNER, order (links on the manual's pages 13 and 14):
   - now: barrel connectors, 20 red, 2 blue, 9 yellow and spares; **7 step-down barrels, yellow to blue** (B0FM8G4ZHK, 20-pack), which Stage 2 needs; 7 yellow and 1 red ring terminals; three insulated female spades; two battery clamps; a resistor kit (4.7 k, 2.2 k, 1 k, 470 Ω); a clamp meter that reads DC amps. **No lever connectors** (owner, 2026-12-22);
@@ -502,7 +502,19 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
         - The spacing (414, 490, 427) fits GM's 2HI, 4HI, N, 4LO windows at about 4.3 counts per degree, **in either order**: only the check by hand tells which end is 2HI.
         - Log and map: `can-captures/tc-rig`, `rig-20261224-152551.log` and `map-20261224-153513.csv` in the owner's home folder.
       - [ ] The motor's amps: no DC clamp meter yet (owner, 2026-12-24). Needed to size the real controller's bridge.
-      - [ ] Next: step 6.6, drive to each detent and find its range by hand, then store the four counts (6.7). Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
+      - [x] **The four positions, steps 6.6 and 6.7, 2026-12-24,** each driven to by the PC, first try, 1 count off centre, and confirmed at the yokes by the owner:
+
+        | Range | Count | GM's angle, from our count | GM's window |
+        |---|---|---|---|
+        | 2HI | -1211 | 206.5° | 180 to 230° |
+        | 4HI | -784 | 109.8° | 100 to 125° |
+        | N | -294 | -1.2° | -15 to +10° |
+        | 4LO | +120 | -95.0° | -130 to -60° |
+
+        - Scale: **4.42 counts per degree** of GM's angle, one straight line through all four. Driving "+" (X115-48 positive) goes toward **2HI**, with the direction line low, as GM describes (spec section 6, a "bench" item, now answered).
+        - At 60 %: 2HI's neighbour to neighbour takes 0.6 to 0.7 s. The motor stops 6 counts after the brake goes on.
+        - Stored in the Uno with limits -1250 and +175, and still there after a restart, count included.
+      - [ ] Next: Stage 7, shifting from the truck's own buttons (4WD switch and the two relay boards). Stage 4 proves the Uno, its pins and the driver before any truck part is connected.
       - **Correction (2026-12-21): the driver's R_IS and L_IS pins stay unconnected.** On 2026-12-16 they were to go to A2 and A3. These boards carry 10 kΩ sense resistors, about 1.2 V per amp, so the shift motor (0-12 A) would put more than 5 V on an Uno pin. Stalls are caught from the encoder; the clamp meter gives the current.
       - The Jetson Orin Nano was set aside: it would need buffer chips.
       - Then the whole system on the same rig, before the PCB. Owner, 2026-12-16: "get it all working as a system".
