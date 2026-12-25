@@ -475,6 +475,7 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps. AUTO is dropped (2026-12-20), so nothing is sized for it.
     - [x] **Processor: NXP S32K142, 64 pins** (ADR-060, 2026-12-24), picked on the owner's criteria: quality manufacturer, temperature range, does this module's functions. Supply chip UJA1169A. Pin plan and checker: silverado-platform `hardware/tccm/`.
     - [x] **One box, two leads** (owner, 2026-12-24): everything the bench rig does, the backlight included. Spec §5.7; wire list `hardware/tccm/leads.csv`.
+    - [ ] OWNER: "a couple other things" for the module (2026-12-24; the message ended there). Ask before the schematic starts. 6 pins are spare.
     - [ ] Pick the two connectors and the fuse once the motor's amps are known. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with §5.7.
     - [ ] **OWNER: go-ahead for the schematic.** Board work has been paused since 2026-12-08, and this board is third in line.
     - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
