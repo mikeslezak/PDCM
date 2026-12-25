@@ -2622,3 +2622,27 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
   - a capture of a 2019–2021 1500's bus (OBD pins 6/14 and 12/13);
   - the steering angle that stability control needs: the 2019–2021 1500 electric rack (K43) is a candidate, benched after the eBoost (TODO, 2026-12-20).
 - **Pinout sheet:** silverado-platform `harness/manual/out-local/brake-module-2019-1500-local.pdf` (local edition).
+
+---
+
+## ADR-060: Transfer Case Module (TCCM): the Processor Is an NXP S32K142, Sized to the Module
+
+**Date**: 2026-12-24
+**Status**: Chosen on the owner's three criteria. Nothing drawn or ordered yet.
+**Amends**: ADR-040 (its MCU line: "smaller AURIX or S32K3").
+
+**Context.** The bench rig shifted the donor transfer case from the 1998 buttons 56 times out of 56 (2026-12-24). Asked whether a board can be built now, Claude proposed the TC397 because its page was already drawn. The owner:
+- "For this module I want the chip sized appropriately for the functions of the transfercase control module. Not some default."
+- On 100 to 144-pin candidates: "I think those chips are still way too big for this particular module."
+- "As long as it's a quality manufacturer, works in the temperature range and works for this modules functions I would say those are the things that matter here."
+
+**Decision.**
+1. **NXP S32K142, 64 pins, FS32K142HAT0MLHT.** Automotive (AEC-Q100, −40 to +125 °C), C$13.33, 839 at DigiKey.ca on 2026-12-24.
+2. **Why it fits:** 48 signals on 58 pins, checked pin by pin; it counts a pulse-and-direction encoder in hardware; two CAN controllers (ours, and listening to GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
+3. **Why not smaller:** the next size down has one CAN controller, and like for like (64 pins, 125 °C) it costs the same.
+4. **Supply chip: NXP UJA1169A** (5 V, watchdog, key wake, fail output, one CAN transceiver) instead of the TLF35584.
+5. **It works alone.** It hears Neutral and speed from GM's network itself, so it needs no other board. It can't transmit there (ADR-029).
+
+**What it gives up:** a second core that checks the first. The watchdog, a motor driver that needs both an arm command and PWM, and the case's own detent stand in for it.
+
+**Details, pin plan and open checks:** silverado-platform `specs/powertrain-swap/transfer-case-controller.md` §5.6 and `hardware/tccm/`.

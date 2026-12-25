@@ -20,6 +20,12 @@
 - **Where it stands:** case in 4HI, button control off, new program on the Uno. Next: 4LO about ten times with the extra pushes, one full refusal while watching the lamps, then back to Stage 3 for the ECM (step 3.5 on). A PC restart before 3.11 was suggested on 2026-12-23 (memory leak in Killer Control Center).
 - Rig logs: `can-captures/tc-rig` in the owner's home folder.
 
+**Same evening: the transfer case module's chip (ADR-060).**
+- The owner asked whether the board can be built now. Answer: enough to design it, not to order it; TODO lists what's missing (motor amps, front axle, Neutral and speed from the truck, encoder and lamp current).
+- **The chip is an NXP S32K142, 64 pins.** Claude first offered the TC397 "because the page is drawn", then 100 to 144-pin parts. The owner turned both down: "sized appropriately for the functions ... Not some default", "still way too big". Their rule: quality manufacturer, temperature range, does the module's functions.
+- Pin plan, checked against the chip: silverado-platform `hardware/tccm/`; reasons in the TCCM spec §5.6.
+- **Waiting on the owner:** the go-ahead for the schematic.
+
 ## Earlier (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 
 **2026-12-22, the bench manual** (owner: "I need the full bench manual all together, you keep splitting these manuals ... the sections should be by what gets test first and continue building on the success"; then, mid-build: "Don't hold yourself to my style rules if there's a better way"):

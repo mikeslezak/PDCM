@@ -472,7 +472,16 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - Next: order with the coil and switch parts (C$78.85). The truck relay board's Mouser parts take that order over the C$100 free-shipping line. The bench tests don't need this order, except that the throttle test needs the plug.
     - Manual: done in rev U (EH-H3). The plug's five wires become 20 AWG in the Tefzel list, because the TE terminal starts at 0.50 mm² (22 AWG Tefzel is 0.38).
   - [ ] Pedal sensor design (ADR-030); buy one genuine GM pedal as the reference: GM 23362231.
-  - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps, NQH-ready.
+  - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps. AUTO is dropped (2026-12-20), so nothing is sized for it.
+    - [x] **Processor: NXP S32K142, 64 pins** (ADR-060, 2026-12-24), picked on the owner's criteria: quality manufacturer, temperature range, does this module's functions. Supply chip UJA1169A. Pin plan and checker: silverado-platform `hardware/tccm/`.
+    - [ ] **OWNER: go-ahead for the schematic.** Board work has been paused since 2026-12-08, and this board is third in line.
+    - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
+    - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** What the board still needs:
+      - **motor amps without a clamp:** meter on DC millivolts across the two metal tabs on top of fuse D (15 A) while it shifts. About 1 A for every 5 mV (chart: 5 mV = 1.04 A). Use MIN/MAX if the meter has it. The stall at the ends lasts 0.1 s, so it may not catch that;
+      - the motor's ohms, A to D (step 5.6, never reported): with the amps, it gives the stall current;
+      - encoder current: meter on mA in series with its 8 V wire; lamp current: the same on one lamp;
+      - 4LO about ten times, and one full 30 s refusal while watching the lamps;
+      - front axle amps, seconds and engaged signal (Stage 8, after KEY from Stage 3).
     - [ ] Bench proof rig first ("can we speak its language"). Owner, 2026-12-16: finished boards only, no interface chips.
       - Parts: genuine Arduino Uno R3, a pre-assembled screw shield, a BTS7960 IBT-2 driver, and a 12→8 V step-down module with a display.
         - The driver is a 2-pack from amazon.ca. The Cytron MD30C wasn't on amazon.ca.
