@@ -475,16 +475,17 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps. AUTO is dropped (2026-12-20), so nothing is sized for it.
     - [x] **Processor: NXP S32K142, 64 pins** (ADR-060, 2026-12-24), picked on the owner's criteria: quality manufacturer, temperature range, does this module's functions. Supply chip UJA1169A. **Build spec: silverado-platform `specs/tccm-module.md`**; pins, wires and checker: `hardware/tccm/`. Audited the same evening: `hardware/tccm/audit-2026-12-24.md`.
     - [x] **One box, two leads** (owner, 2026-12-24): everything the bench rig does, the backlight included. Wire list `hardware/tccm/leads.csv`.
-    - [ ] OWNER: "a couple other things" for the module (2026-12-24; the message ended there). Ask before the schematic starts. 6 pins are spare.
+    - [ ] OWNER: "a couple other things" for the module (2026-12-24; the message ended there). Ask before the schematic starts. 10 pins are spare. "Solid state" and the audit came after it, so they may be those things.
     - [ ] Pick the two connectors and the fuse once the motor's amps are known. One is the new 8-way plug for the capped transfer case and axle wires. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with the build spec.
     - [ ] **OWNER: go-ahead for the schematic.** Board work has been paused since 2026-12-08, and this board is third in line.
     - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
     - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** What the board still needs:
       - **first, load the bench program again** (MOTOR POWER off): it now stops and stops trusting the position when a shift gives no encoder pulses. Before, repeated presses with a loose encoder wire moved the case blind while the 2HI lamp stayed on (audit, 2026-12-24; 205 simulator checks pass);
       - **after a 4LO shift that needed a second push, turn the input by hand: does it drop in?** A spring lets the motor reach 4LO with the teeth still blocked, so the encoder alone doesn't prove it;
+      - **twist the front yoke against the rear one while it shifts from 4HI back to 2HI:** does it hang, and come free when you let go? GM's pictures say only a spring pulls that collar out. If so, the encoder can't prove 2HI either;
       - **motor amps without a clamp:** meter on DC millivolts across the two metal tabs on top of fuse D (15 A) while it shifts. About 1 A for every 5 mV (chart: 5 mV = 1.04 A). Use MIN/MAX if the meter has it. The stall at the ends lasts 0.1 s, so it may not catch that;
       - the motor's ohms, A to D (step 5.6, never reported): with the amps, it gives the stall current;
-      - encoder current: meter on mA in series with its 8 V wire. Switch: the same in wire A with one lamp lit, then in wire J (backlight). They size the two small fuses in the box;
+      - encoder current: meter on mA in series with its 8 V wire. Switch: the same in wire A with one lamp lit, then in wire J (backlight). They size the switch output and the self-resetting protector on the backlight wire (no fuses in the box);
       - 4LO about ten times, and one full 30 s refusal while watching the lamps;
       - front axle amps, seconds and engaged signal (Stage 8, after KEY from Stage 3).
     - [ ] Bench proof rig first ("can we speak its language"). Owner, 2026-12-16: finished boards only, no interface chips.

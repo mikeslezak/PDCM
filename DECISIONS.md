@@ -2658,6 +2658,8 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - **The supply chip's watchdog is off from the factory** and must be switched on at first power-up.
 - **TC_EN is dropped** (ADR-040): the key wire does the same job, and later the gatekeeper feeds that wire.
 - **No brake or Accessory rule:** the module has no such wires, and GM asked for neither on this case.
+- **The case first, then the front axle, every time.** A cam pushes the 4HI collar directly, so the encoder proves it is in. Only a spring pulls it out, so 2HI is proven by the axle's own switch, and 4LO and Neutral by shaft speeds.
+- **The buttons are the only way in.** The hardware motor timer needs a finger on a button, so no screen or network message can ask for a shift.
 - **Open, owner:** may this module send its one range message on GM's network (ADR-029 lets only the gateway talk there)? The board carries the link, not fitted.
 
 **Build from:** silverado-platform `specs/tccm-module.md`. Audit: `hardware/tccm/audit-2026-12-24.md`. Pins and wires: `hardware/tccm/`.
