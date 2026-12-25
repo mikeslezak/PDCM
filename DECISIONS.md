@@ -2660,6 +2660,7 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - **No brake or Accessory rule:** the module has no such wires, and GM asked for neither on this case.
 - **The case first, then the front axle, every time.** A cam pushes the 4HI collar directly, so the encoder proves it is in. Only a spring pulls it out, so 2HI is proven by the axle's own switch, and 4LO and Neutral by shaft speeds.
 - **The buttons are the only way in.** The hardware motor timer needs a finger on a button, so no screen or network message can ask for a shift.
-- **Open, owner:** may this module send its one range message on GM's network (ADR-029 lets only the gateway talk there)? The board carries the link, not fitted.
+- **Functions** were picked from a study of the best factory systems (audit section 4). Nothing on the list needs a bigger chip or another wire.
+- **Open, owner** (build spec section 9): may this module send its one range message on GM's network (ADR-029 lets only the gateway talk there; the board carries the link, not fitted)? One chime when Park can't hold the truck? A way out of 4LO if GM's network dies? 2-Low? Lockers one day?
 
 **Build from:** silverado-platform `specs/tccm-module.md`. Audit: `hardware/tccm/audit-2026-12-24.md`. Pins and wires: `hardware/tccm/`.

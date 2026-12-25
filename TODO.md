@@ -477,6 +477,8 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - [x] **One box, two leads** (owner, 2026-12-24): everything the bench rig does, the backlight included. Wire list `hardware/tccm/leads.csv`.
     - [ ] OWNER: "a couple other things" for the module (2026-12-24; the message ended there). Ask before the schematic starts. 10 pins are spare. "Solid state" and the audit came after it, so they may be those things.
     - [ ] Pick the two connectors and the fuse once the motor's amps are known. One is the new 8-way plug for the capped transfer case and axle wires. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with the build spec.
+    - [ ] **OWNER: five choices** (build spec section 9; asked 2026-12-24): the range message on GM's network, one chime, a way out of 4LO if that network dies, 2-Low, lockers one day.
+    - [ ] Truck, not module: synthetic oil in the front axle. GM's own cure for a 4HI that won't go in when it's cold (GM SI 1823461).
     - [ ] **OWNER: go-ahead for the schematic.** Board work has been paused since 2026-12-08, and this board is third in line.
     - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
     - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** What the board still needs:
