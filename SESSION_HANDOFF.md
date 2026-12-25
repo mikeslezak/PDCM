@@ -24,6 +24,7 @@
 - The owner asked whether the board can be built now. Answer: enough to design it, not to order it; TODO lists what's missing (motor amps, front axle, Neutral and speed from the truck, encoder and lamp current).
 - **The chip is an NXP S32K142, 64 pins.** Claude first offered the TC397 "because the page is drawn", then 100 to 144-pin parts. The owner turned both down: "sized appropriately for the functions ... Not some default", "still way too big". Their rule: quality manufacturer, temperature range, does the module's functions.
 - Pin plan, checked against the chip: silverado-platform `hardware/tccm/`; reasons in the TCCM spec §5.6.
+- **The package** (owner): one neat box that does everything the rig does, one lead to the switch, one to the main harness, backlight accounted for. The backlight and the switch's 12 V feed were missing from the pin plan; both are in, and `check_pins.py` now matches wires to pins. Spec §5.7.
 - **Waiting on the owner:** the go-ahead for the schematic.
 
 ## Earlier (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
