@@ -30,7 +30,14 @@
 - **All solid state** (owner: "make sure everything in this module is solid state"). `check_pins.py` refuses a relay.
 - **Functions** were picked from a study of the best factory systems: `hardware/tccm/research-4wd-behaviour.md`, audit section 4. Value review: warm-up of the front axle in winter, a monthly axle exercise, a check of the end of travel at the first shift, words on the future cluster.
 - **Lesson:** Claude asked the research agent to wrap up early. The owner: "Why would you tell that audit to wrap up? let it finish properly". The full run changed the lamps, the axle's hold circuit and the position check. Let it run, and say it is still running.
-- **Waiting on the owner:** five choices (build spec section 9) and the go-ahead for the schematic.
+- **Owner, closing the night:** "This looks good. I think your recommendation are solid. Close out for tonight we will work on the remaining tests tomorrow and then get to work on laying out the pcb." So the five choices stand as recommended (build spec section 9), and the schematic and PCB have the go after the bench tests.
+
+**Next session, in this order:**
+1. **Load the fixed bench program first,** MOTOR POWER off: in silverado-platform `tools/tc_rig/firmware`, `python -m platformio run -t upload --upload-port COM4`. The Uno wasn't connected to the PC at close.
+2. **The remaining tests:** TODO, "Next bench day". Motor amps first: they pick the motor driver, the fuse and the plugs. Two hand checks at the yokes prove the springs.
+3. **Then the board:** schematic in EasyEDA, built by script like the gateway, checked against `mcu_pins.csv` and `leads.csv`, audited, then placement and routing. Still to find for it: a sounder rated -40 to +125 °C, the two plugs, NXP's reference manual (download needs the owner's OK), a programmer.
+
+**Only on this PC:** neither project has been pushed since early December. PDCM is a public repository on GitHub, silverado-platform a private one, so pushing needs the owner's word.
 
 ## Earlier (2026-12-22): one bench manual; loose relays for testing; the brake system (ADR-059)
 

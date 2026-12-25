@@ -475,11 +475,13 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps. AUTO is dropped (2026-12-20), so nothing is sized for it.
     - [x] **Processor: NXP S32K142, 64 pins** (ADR-060, 2026-12-24), picked on the owner's criteria: quality manufacturer, temperature range, does this module's functions. Supply chip UJA1169A. **Build spec: silverado-platform `specs/tccm-module.md`**; pins, wires and checker: `hardware/tccm/`. Audited the same evening: `hardware/tccm/audit-2026-12-24.md`.
     - [x] **One box, two leads** (owner, 2026-12-24): everything the bench rig does, the backlight included. Wire list `hardware/tccm/leads.csv`.
-    - [ ] OWNER: "a couple other things" for the module (2026-12-24; the message ended there). Ask before the schematic starts. 10 pins are spare. "Solid state" and the audit came after it, so they may be those things.
+    - [x] OWNER: "a couple other things" for the module: asked again 2026-12-24, nothing added. 9 pins are spare.
     - [ ] Pick the two connectors and the fuse once the motor's amps are known. One is the new 8-way plug for the capped transfer case and axle wires. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with the build spec.
-    - [ ] **OWNER: five choices** (build spec section 9; asked 2026-12-24): the range message on GM's network, one chime, a way out of 4LO if that network dies, 2-Low, lockers one day.
+    - [x] **Five choices, decided 2026-12-24 as recommended:** the range message on GM's network (after BT-9 4WD steps 1 to 3), one chime, a way out of 4LO if that network dies: yes. 2-Low: not now. Lockers: no.
+    - [ ] Chime: find a sounder rated −40 to +125 °C. If there is none, the exception needs the owner's OK. The box needs a vent for the sound.
     - [ ] Truck, not module: synthetic oil in the front axle. GM's own cure for a 4HI that won't go in when it's cold (GM SI 1823461).
-    - [ ] **OWNER: go-ahead for the schematic.** Board work has been paused since 2026-12-08, and this board is third in line.
+    - [x] **Go-ahead** (owner, 2026-12-24): "we will work on the remaining tests tomorrow and then get to work on laying out the pcb".
+    - [ ] **The board, after the bench tests:** schematic in EasyEDA, built by script like the gateway; netlist checked against `mcu_pins.csv` and `leads.csv`; audit; placement and routing; design-rule check. Ordering waits for the one combined order unless the owner says otherwise.
     - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
     - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** What the board still needs:
       - **first, load the bench program again** (MOTOR POWER off): it now stops and stops trusting the position when a shift gives no encoder pulses. Before, repeated presses with a loose encoder wire moved the case blind while the 2HI lamp stayed on (audit, 2026-12-24; 205 simulator checks pass);

@@ -1308,6 +1308,7 @@ The owner settled the three open gateway questions in one message:
 **Amended 2026-12-08 (ADR-052, owner):** PBM-PT also listens to GM's bus through a hardware receive-only tap, for the ECM's coolant temperature. The gateway stays the only module that can transmit on it.
 **Amended 2026-12-12 (owner: "I would want it to work like the one has it. Seems the safest."):** rule 4 changes for the brake status frame. On a *source* fault (the brake pedal sensor or its channel fails a plausibility check), the gateway keeps sending the frame with its validity bits set to invalid, as GM's 2016 BCM does; the ECM then drops cruise at once instead of after the 500 ms timeout. Only on a *gateway or zone-link* fault does it stop sending. No frame ever holds a stale "released". Context also changed: the engine harness is the 2016 K2XX HD design (E78, GM 12692200), the brake source is the 2016 brake pedal position sensor B22 (owner, 2026-12-12), and the frame layout is the 2014+ 6-byte 0x0F1 decoded in silverado-platform `harness/research/reports/K2XX GMLAN brake status frame.md`.
 **Amended 2026-12-13 (owner: "Yes amend it"):** rule 6 changes, because no vehicle is available to capture. A frame may go on the whitelist without a capture of our own when both hold: (a) its layout, counters, protection and check words are decoded from public captures of the same GM generation, with every formula matching every captured frame; and (b) it passes a bench test against our actual ECM, graded by the ECM itself (its data list, its cruise inhibit reasons, and with the engine running its DTCs). A capture from the same model remains the better source and is plan B when a bench test fails. The brake status frame qualifies now (60,728 frames from seven 2016–2020 GM vehicles, four of them K2XX); every later whitelist entry meets the same two tests before it is sent.
+**Amended 2026-12-24 (ADR-060, owner: "This looks good. I think your recommendation are solid."):** the transfer case module may send one frame on GM's bus, the transfer case range (0x2D1, or 0x1CF if a module ignores it), and nothing else. The gateway then doesn't send that frame. Admission is unchanged: BT-9 4WD steps 1 to 3 on the chosen ECM calibration, then two clean drive cycles. The module's transmit link isn't fitted before that. For every other frame the gateway stays the only sender.
 **Candidates added 2026-12-13.** Each goes on the whitelist only after its own bench pass:
 - **0x1F1 byte 1 A/C request** (ADR-057) and **0x4E9 compressor type** (0x20 for the HT6; also tried 0x00), from the research report "K2XX GMLAN air conditioning request".
 - **Transfer case range: 0x2D1** (GMT900 layout, 5 bytes, 100 ms), from the research report "K2XX GMLAN transfer case status" and the 2016 engine harness manual EH-F22. Test (a) rests on one public decode, so the bench carries it: it is admitted only after the manual's BT-9 4WD steps 1-3 pass on the chosen ECM calibration and two drive cycles in the truck are clean. **0x1CF** (K2XX layout, GMW8762) is tried only if a receiver ignores 0x2D1, and is admitted only after a capture of our own. Both also wait for the owner's choice of how 4LO reaches the ECM and TCM: proposed B, the frame; fallbacks A, wired ECM X1:4 (pre-wired anyway), and C, masked codes.
@@ -2628,7 +2629,7 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 ## ADR-060: Transfer Case Module (TCCM): the Processor Is an NXP S32K142, Sized to the Module
 
 **Date**: 2026-12-24
-**Status**: Chosen on the owner's three criteria. Nothing drawn or ordered yet.
+**Status**: Accepted. Audited and approved by the owner on 2026-12-24. Nothing drawn or ordered yet.
 **Amends**: ADR-040 (its MCU line: "smaller AURIX or S32K3").
 
 **Context.** The bench rig shifted the donor transfer case from the 1998 buttons 56 times out of 56 (2026-12-24). Asked whether a board can be built now, Claude proposed the TC397 because its page was already drawn. The owner:
@@ -2638,10 +2639,10 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 
 **Decision.**
 1. **NXP S32K142, 64 pins, FS32K142HAT0MLHT.** Automotive (AEC-Q100, −40 to +125 °C), C$13.33, 839 at DigiKey.ca on 2026-12-24.
-2. **Why it fits:** 48 signals on 58 pins, checked pin by pin; two CAN controllers (ours, and GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
+2. **Why it fits:** 49 signals on 58 pins, checked pin by pin; two CAN controllers (ours, and GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
 3. **Why not smaller:** the next size down has one CAN controller, and like for like (64 pins, 125 °C) it costs the same.
 4. **Supply chip: NXP UJA1169A** (5 V, watchdog, key wake, fail output, one CAN transceiver) instead of the TLF35584.
-5. **It works alone.** It hears Neutral and speed from GM's network itself, so it needs no other board. It can't transmit there (ADR-029).
+5. **It works alone.** It hears Neutral and speed from GM's network itself, so it needs no other board. It may send one message there, the range (ADR-029, amended 2026-12-24).
 
 6. **One box, two leads** (owner, same evening): "all the things our bench rig does but in one nice neat package ... with one lead to the switch and another to the main harness".
    - Switch lead: 9 wires, to the 1998 switch plug. Main lead: 18 wires, 8 of them at a new plug on the engine harness (X115 broke on 2026-12-15 and is no longer made) and 2 teed off GM's network at X115A.
@@ -2661,6 +2662,6 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - **The case first, then the front axle, every time.** A cam pushes the 4HI collar directly, so the encoder proves it is in. Only a spring pulls it out, so 2HI is proven by the axle's own switch, and 4LO and Neutral by shaft speeds.
 - **The buttons are the only way in.** The hardware motor timer needs a finger on a button, so no screen or network message can ask for a shift.
 - **Functions** were picked from a study of the best factory systems (audit section 4). Nothing on the list needs a bigger chip or another wire.
-- **Open, owner** (build spec section 9): may this module send its one range message on GM's network (ADR-029 lets only the gateway talk there; the board carries the link, not fitted)? One chime when Park can't hold the truck? A way out of 4LO if GM's network dies? 2-Low? Lockers one day?
+- **Decided by the owner the same night** ("This looks good. I think your recommendation are solid."): the module sends its one range message on GM's network after its bench test (ADR-029, amended); one chime when Park may not hold the truck; a way out of 4LO if GM's network dies; 2-Low not now; no lockers. The schematic and PCB have the go, after the remaining bench tests.
 
 **Build from:** silverado-platform `specs/tccm-module.md`. Audit: `hardware/tccm/audit-2026-12-24.md`. Pins and wires: `hardware/tccm/`.
