@@ -2638,16 +2638,25 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 
 **Decision.**
 1. **NXP S32K142, 64 pins, FS32K142HAT0MLHT.** Automotive (AEC-Q100, −40 to +125 °C), C$13.33, 839 at DigiKey.ca on 2026-12-24.
-2. **Why it fits:** 51 signals on 58 pins, checked pin by pin; it counts a pulse-and-direction encoder in hardware; two CAN controllers (ours, and listening to GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
+2. **Why it fits:** 48 signals on 58 pins, checked pin by pin; two CAN controllers (ours, and GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
 3. **Why not smaller:** the next size down has one CAN controller, and like for like (64 pins, 125 °C) it costs the same.
 4. **Supply chip: NXP UJA1169A** (5 V, watchdog, key wake, fail output, one CAN transceiver) instead of the TLF35584.
 5. **It works alone.** It hears Neutral and speed from GM's network itself, so it needs no other board. It can't transmit there (ADR-029).
 
 6. **One box, two leads** (owner, same evening): "all the things our bench rig does but in one nice neat package ... with one lead to the switch and another to the main harness".
-   - Switch lead: 9 wires, to the 1998 switch plug. Main lead: 18 wires, 10 of them at the engine harness plug X115.
-   - The module feeds the switch and drives its backlight, following the truck's dash dimmer. Both were missing from the first pin plan; the owner's question about the backlight found them. This amends ADR-040, which left the backlight to the cab zone's LED boards.
+   - Switch lead: 9 wires, to the 1998 switch plug. Main lead: 18 wires, 8 of them at a new plug on the engine harness (X115 broke on 2026-12-15 and is no longer made) and 2 teed off GM's network at X115A.
+   - The switch's 12 V is a small protected output of the module, and its backlight is the truck's own dimmer wire, straight through the box on a small fuse. Both were missing from the first pin plan; the owner's question about the backlight found them. This amends ADR-040, which left the backlight to the cab zone's LED boards.
    - The future lockers, pencilled in on this module, need another home.
 
-**What it gives up:** a second core that checks the first. The watchdog, a motor driver that needs both an arm command and PWM, and the case's own detent stand in for it.
+**What it gives up:** a second core that checks the first. In its place: the supply chip's watchdog; a motor driver that any reset switches off in hardware; a hardware timer that lets the motor run only within about a minute of a button press; and the case's own detent.
 
-**Details, pin plan and open checks:** silverado-platform `specs/powertrain-swap/transfer-case-controller.md` §5.6 and `hardware/tccm/`.
+**Audited the same evening** (owner: "with a fine toothed comb ... elegance and functionality ... the best we can design"): two independent reviews, simulator runs and data sheets. What changed:
+- **Motor driver:** two Infineon BTN9990LV half-bridges, the automotive version of the bench rig's driver, if the motor's amps agree with GM's 0 to 12 A. Otherwise DRV8706-Q1 and four MOSFETs.
+- **Encoder:** both edges counted in an interrupt, as on the bench. The processor's own pulse-and-direction mode drifts.
+- **Power entry** (surge, reverse battery, bulk capacitor) is on this board. The old plan took it from the zones.
+- **The supply chip's watchdog is off from the factory** and must be switched on at first power-up.
+- **TC_EN is dropped** (ADR-040): the key wire does the same job, and later the gatekeeper feeds that wire.
+- **No brake or Accessory rule:** the module has no such wires, and GM asked for neither on this case.
+- **Open, owner:** may this module send its one range message on GM's network (ADR-029 lets only the gateway talk there)? The board carries the link, not fitted.
+
+**Build from:** silverado-platform `specs/tccm-module.md`. Audit: `hardware/tccm/audit-2026-12-24.md`. Pins and wires: `hardware/tccm/`.
