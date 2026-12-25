@@ -2653,7 +2653,7 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 **What it gives up:** a second core that checks the first. In its place: the supply chip's watchdog; a motor driver that any reset switches off in hardware; a hardware timer that lets the motor run only within about a minute of a button press; and the case's own detent.
 
 **Audited the same evening** (owner: "with a fine toothed comb ... elegance and functionality ... the best we can design"): two independent reviews, simulator runs and data sheets. What changed:
-- **Motor driver:** two Infineon BTN9990LV half-bridges, the automotive version of the bench rig's driver, if the motor's amps agree with GM's 0 to 12 A. Otherwise DRV8706-Q1 and four MOSFETs.
+- **Motor driver:** two Infineon BTN9990LV half-bridges, the automotive version of the bench rig's driver. Confirmed 2026-12-25: 9.1 A at most while shifting, 18.2 A for the instant it starts; the chip trips at 75 A or more.
 - **Encoder:** both edges counted in an interrupt, as on the bench. The processor's own pulse-and-direction mode drifts.
 - **Power entry** (surge, reverse battery, bulk capacitor) is on this board. The old plan took it from the zones.
 - **The supply chip's watchdog is off from the factory** and must be switched on at first power-up.

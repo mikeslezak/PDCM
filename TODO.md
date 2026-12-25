@@ -484,13 +484,14 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - [ ] **The board, after the bench tests:** schematic in EasyEDA, built by script like the gateway; netlist checked against `mcu_pins.csv` and `leads.csv`; audit; placement and routing; design-rule check. Ordering waits for the one combined order unless the owner says otherwise.
     - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
     - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** What the board still needs:
-      - **first, load the bench program again** (MOTOR POWER off): it now stops and stops trusting the position when a shift gives no encoder pulses. Before, repeated presses with a loose encoder wire moved the case blind while the 2HI lamp stayed on (audit, 2026-12-24; 205 simulator checks pass);
+      - [x] **the fixed bench program is loaded (2026-12-25)**; position and settings kept. It now stops and stops trusting the position when a shift gives no encoder pulses. Before, repeated presses with a loose encoder wire moved the case blind while the 2HI lamp stayed on (audit, 2026-12-24; 205 simulator checks pass);
       - **after a 4LO shift that needed a second push, turn the input by hand: does it drop in?** A spring lets the motor reach 4LO with the teeth still blocked, so the encoder alone doesn't prove it;
       - **twist the front yoke against the rear one while it shifts from 4HI back to 2HI:** does it hang, and come free when you let go? GM's pictures say only a spring pulls that collar out. If so, the encoder can't prove 2HI either;
-      - **motor amps without a clamp:** meter on DC millivolts across the two metal tabs on top of fuse D (15 A) while it shifts. About 1 A for every 5 mV (chart: 5 mV = 1.04 A). Use MIN/MAX if the meter has it. The stall at the ends lasts 0.1 s, so it may not catch that;
-      - the motor's ohms, A to D (step 5.6, never reported): with the amps, it gives the stall current;
+      - [x] **motor amps and stall current (2026-12-25):** 9.1 A while shifting, 18.2 A at the start. The ohms check isn't needed any more;
+      - battery volts while the case shifts: today's motor ran faster than yesterday's;
       - encoder current: meter on mA in series with its 8 V wire. Switch: the same in wire A with one lamp lit, then in wire J (backlight). They size the switch output and the self-resetting protector on the backlight wire (no fuses in the box);
-      - 4LO about ten times, and one full 30 s refusal while watching the lamps;
+      - **4LO with the shaft turned:** 2026-12-25, 14 of 14 went in clean (8 from the buttons, 6 from the PC), all in the same time, because nobody turned the shaft between them. On 2026-12-24 7 of 10 needed a second push. So: in 2HI, transmission in Neutral, turn the rear yoke about an eighth of a turn before each 4LO, until one needs a push, then do the hand check above. `tools/tc_rig/watch4lo.py` turns the lamps off at that moment;
+      - one full 30 s refusal while watching the lamps;
       - front axle amps, seconds and engaged signal (Stage 8, after KEY from Stage 3).
     - [ ] Bench proof rig first ("can we speak its language"). Owner, 2026-12-16: finished boards only, no interface chips.
       - Parts: genuine Arduino Uno R3, a pre-assembled screw shield, a BTS7960 IBT-2 driver, and a 12→8 V step-down module with a display.
@@ -525,7 +526,12 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
         - **Four detents show in the sweeps**, repeating within a few counts: about **+120, -294, -784, -1211**. The motor speeds up into each one and slows climbing out, and the free play there is 23 to 33 counts.
         - The spacing (414, 490, 427) fits GM's 2HI, 4HI, N, 4LO windows at about 4.3 counts per degree, **in either order**: only the check by hand tells which end is 2HI.
         - Log and map: `can-captures/tc-rig`, `rig-20261224-152551.log` and `map-20261224-153513.csv` in the owner's home folder.
-      - [ ] The motor's amps: no DC clamp meter yet (owner, 2026-12-24). Needed to size the real controller's bridge.
+      - [x] **The motor's amps, 2026-12-25** (owner's Fluke 88V with an i410 clamp, 1 mV per amp, on one motor wire; two directions each):
+        - gentle, 35 % power, end to end: 5.1 and 5.7 A at most;
+        - full power, 2HI to 4LO and back in 0.8 s: **7.8 and 9.1 A** at most (100 ms reading). GM says 0 to 12 A;
+        - the instant it starts (PEAK reading): **18.2 and 17.6 A**. About 0.7 Ω in all, so a jam can't pull much more on this supply; 20 to 22 A at 14.5 V.
+        - The clamp plugs into COM and VΩ with the dial on mV DC, not into the mA socket.
+        - The motor ran faster than on 2026-12-24 (top speed 2,420 against 2,260 at full power): the 12 V side was higher. Battery volts not read yet.
       - [x] **The four positions, steps 6.6 and 6.7, 2026-12-24,** each driven to by the PC, first try, 1 count off centre, and confirmed at the yokes by the owner:
 
         | Range | Count | GM's angle, from our count | GM's window |
