@@ -2645,8 +2645,9 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 
 6. **One box, two leads** (owner, same evening): "all the things our bench rig does but in one nice neat package ... with one lead to the switch and another to the main harness".
    - Switch lead: 9 wires, to the 1998 switch plug. Main lead: 18 wires, 8 of them at a new plug on the engine harness (X115 broke on 2026-12-15 and is no longer made) and 2 teed off GM's network at X115A.
-   - The switch's 12 V is a small protected output of the module, and its backlight is the truck's own dimmer wire, straight through the box on a small fuse. Both were missing from the first pin plan; the owner's question about the backlight found them. This amends ADR-040, which left the backlight to the cab zone's LED boards.
+   - The switch's 12 V is a small protected output of the module, and its backlight is the truck's own dimmer wire, straight through the box on a self-resetting protector. Both were missing from the first pin plan; the owner's question about the backlight found them. This amends ADR-040, which left the backlight to the cab zone's LED boards.
    - The future lockers, pencilled in on this module, need another home.
+7. **All solid state** (owner, same evening): "make sure everything in this module is solid state". No relay, no moving part, no blow fuse in the box. One fuse stays at the battery end of the feed, to protect the wire.
 
 **What it gives up:** a second core that checks the first. In its place: the supply chip's watchdog; a motor driver that any reset switches off in hardware; a hardware timer that lets the motor run only within about a minute of a button press; and the case's own detent.
 
