@@ -475,24 +475,24 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
   - [ ] TCCM (ADR-040; spec `transfer-case-controller.md`): 30 A-class H-bridge (DRV8876-Q1 not adequate; GM's 2016 data list shows the motor at typically 0–12 A), 8 V encoder counting and homing, front axle, OBS buttons and lamps. AUTO is dropped (2026-12-20), so nothing is sized for it.
     - [x] **Processor: NXP S32K142, 64 pins** (ADR-060, 2026-12-24), picked on the owner's criteria: quality manufacturer, temperature range, does this module's functions. Supply chip UJA1169A. **Build spec: silverado-platform `specs/tccm-module.md`**; pins, wires and checker: `hardware/tccm/`. Audited the same evening: `hardware/tccm/audit-2026-12-24.md`.
     - [x] **One box, two leads** (owner, 2026-12-24): everything the bench rig does, the backlight included. Wire list `hardware/tccm/leads.csv`.
-    - [x] OWNER: "a couple other things" for the module: asked again 2026-12-24, nothing added. 9 pins are spare.
-    - [ ] Pick the two connectors and the fuse once the motor's amps are known. One is the new 8-way plug for the capped transfer case and axle wires. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with the build spec.
+    - [x] OWNER: "a couple other things" for the module: asked again 2026-12-24, nothing added. 8 pins are spare.
+    - [ ] Pick the two connectors. The motor's amps are known, and the fuse is the truck's own T-CASE fuse, 20 A (2026-12-25). One is the new 8-way plug for the capped transfer case and axle wires. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with the build spec.
     - [x] **Five choices, decided 2026-12-24 as recommended:** the range message on GM's network (after BT-9 4WD steps 1 to 3), one chime, a way out of 4LO if that network dies: yes. 2-Low: not now. Lockers: no.
     - [ ] Chime: find a sounder rated −40 to +125 °C. If there is none, the exception needs the owner's OK. The box needs a vent for the sound.
     - [ ] Truck, not module: synthetic oil in the front axle. GM's own cure for a 4HI that won't go in when it's cold (GM SI 1823461).
     - [x] **Go-ahead** (owner, 2026-12-24): "we will work on the remaining tests tomorrow and then get to work on laying out the pcb".
-    - [ ] **The board, after the bench tests:** schematic in EasyEDA, built by script like the gateway; netlist checked against `mcu_pins.csv` and `leads.csv`; audit; placement and routing; design-rule check. Ordering waits for the one combined order unless the owner says otherwise.
+    - [ ] **The board** (nothing on the bench holds it any more, 2026-12-25)**:** schematic in EasyEDA, built by script like the gateway; netlist checked against `mcu_pins.csv` and `leads.csv`; audit; placement and routing; design-rule check. Ordering waits for the one combined order unless the owner says otherwise.
     - [ ] Before the schematic is final: NXP's S32K1xx reference manual with its pin sheet (needs the owner's OK to download); an Arm (SWD) programmer.
-    - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** What the board still needs:
+    - [ ] **Next bench day (owner: "We will do the rest of that testing tomorrow", said 2026-12-24).** Since 2026-12-25 this is for the program, not the board:
       - [x] **the fixed bench program is loaded (2026-12-25)**; position and settings kept. It now stops and stops trusting the position when a shift gives no encoder pulses. Before, repeated presses with a loose encoder wire moved the case blind while the 2HI lamp stayed on (audit, 2026-12-24; 205 simulator checks pass);
       - **after a 4LO shift that needed a second push, turn the input by hand: does it drop in?** A spring lets the motor reach 4LO with the teeth still blocked, so the encoder alone doesn't prove it;
       - **twist the front yoke against the rear one while it shifts from 4HI back to 2HI:** does it hang, and come free when you let go? GM's pictures say only a spring pulls that collar out. If so, the encoder can't prove 2HI either;
       - [x] **motor amps and stall current (2026-12-25):** 9.1 A while shifting, 18.2 A at the start. The ohms check isn't needed any more;
       - battery volts while the case shifts: today's motor ran faster than yesterday's;
-      - encoder current: meter on mA in series with its 8 V wire. Switch: the same in wire A with one lamp lit, then in wire J (backlight). They size the switch output and the self-resetting protector on the backlight wire (no fuses in the box);
+      - [x] **the small currents and the dimmer reading aren't needed** (owner, 2026-12-25: "we can just match the stock circuits"): GM's drawings give the sizes (build spec section 6), and a brown park lamp wire replaces the dimmer reading;
       - **4LO with the shaft turned:** 2026-12-25, 14 of 14 went in clean (8 from the buttons, 6 from the PC), all in the same time, because nobody turned the shaft between them. On 2026-12-24 7 of 10 needed a second push. So: in 2HI, transmission in Neutral, turn the rear yoke about an eighth of a turn before each 4LO, until one needs a push, then do the hand check above. `tools/tc_rig/watch4lo.py` turns the lamps off at that moment;
       - one full 30 s refusal while watching the lamps;
-      - front axle amps, seconds and engaged signal (Stage 8, after KEY from Stage 3).
+      - front axle: seconds to engage, and the engaged signal (Stage 8, after KEY from Stage 3). Its amps come from the truck's own 4WD fuse, not through this module.
     - [ ] Bench proof rig first ("can we speak its language"). Owner, 2026-12-16: finished boards only, no interface chips.
       - Parts: genuine Arduino Uno R3, a pre-assembled screw shield, a BTS7960 IBT-2 driver, and a 12→8 V step-down module with a display.
         - The driver is a 2-pack from amazon.ca. The Cytron MD30C wasn't on amazon.ca.
