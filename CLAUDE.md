@@ -111,7 +111,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-060).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-061).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
@@ -174,4 +174,5 @@ Every Silverado build follows the governing principles in silverado-platform `CL
   - Next: Fans and sensors, Inputs, Comms and Connectors pages, then MCU pin allocation and a four-way audit.
 - Transfer case module (ADR-060, 2026-12-24): NXP S32K142 (64 pins), all solid state, one box with two leads.
   - Build spec silverado-platform `specs/tccm-module.md`; pins, wires, checker and audit in `hardware/tccm/`. Approved by the owner.
-  - Next: the remaining bench tests (motor amps first), then its schematic and PCB. The owner put it ahead of the other boards.
+  - Next: its schematic and PCB. The owner put it ahead of the other boards. Nothing on the bench holds it any more.
+- 4WD switch board (ADR-061, 2026-12-26): our own board, first piece of the addressable cab lighting. Drawn in KiCad by script, order files ready: silverado-platform `hardware/switch4wd/board/README.md`. The order is the owner's.

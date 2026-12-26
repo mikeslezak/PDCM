@@ -2639,20 +2639,20 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 
 **Decision.**
 1. **NXP S32K142, 64 pins, FS32K142HAT0MLHT.** Automotive (AEC-Q100, −40 to +125 °C), C$13.33, 839 at DigiKey.ca on 2026-12-24.
-2. **Why it fits:** 50 signals on 58 pins, checked pin by pin; two CAN controllers (ours, and GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
+2. **Why it fits:** 50 signals on 58 pins (48 since the switch became our own board, ADR-061), checked pin by pin; two CAN controllers (ours, and GM's); its own EEPROM for the position; the rig's whole program takes about 6 % of its flash.
 3. **Why not smaller:** the next size down has one CAN controller, and like for like (64 pins, 125 °C) it costs the same.
 4. **Supply chip: NXP UJA1169A** (5 V, watchdog, key wake, fail output, one CAN transceiver) instead of the TLF35584.
 5. **It works alone.** It hears Neutral and speed from GM's network itself, so it needs no other board. It may send one message there, the range (ADR-029, amended 2026-12-24).
 
 6. **One box, two leads** (owner, same evening): "all the things our bench rig does but in one nice neat package ... with one lead to the switch and another to the main harness".
-   - Switch lead: 9 wires, to the 1998 switch plug. Main lead: 19 wires, 8 of them at a new plug on the engine harness (X115 broke on 2026-12-15 and is no longer made) and 2 teed off GM's network at X115A.
-   - The switch's 12 V is a small protected output of the module, and its backlight is the truck's own dimmer wire, straight through the box on a self-resetting protector. Both were missing from the first pin plan; the owner's question about the backlight found them. This amends ADR-040, which left the backlight to the cab zone's LED boards.
+   - Switch lead: 9 wires (7 since ADR-061), to the 1998 switch plug. Main lead: 19 wires, 8 of them at a new plug on the engine harness (X115 broke on 2026-12-15 and is no longer made) and 2 teed off GM's network at X115A.
+   - The switch's 12 V is a small protected output of the module, and its backlight is the truck's own dimmer wire, straight through the box on a self-resetting protector (replaced by addressable lights, ADR-061). Both were missing from the first pin plan; the owner's question about the backlight found them. This amends ADR-040, which left the backlight to the cab zone's LED boards.
    - The future lockers, pencilled in on this module, need another home.
 7. **All solid state** (owner, same evening): "make sure everything in this module is solid state". No relay, no moving part, no blow fuse in the box. One fuse stays at the battery end of the feed, to protect the wire: the truck's own T-CASE fuse, 20 A.
 8. **Sizes from GM's own circuits** (owner, 2026-12-25: "we can just match the stock circuits"). Claude had asked for four more readings; GM's drawings settle all of them (build spec section 6). So no bench test holds the board any more: what is left on the bench is for the program.
    - One wire is added, the brown park lamp feed. With it the lamps can't mistake a dash dimmed all the way down for "lights off", which the gray dimmer wire alone may not tell apart.
 
-**What it gives up:** a second core that checks the first. In its place: the supply chip's watchdog; a motor driver that any reset switches off in hardware; a hardware timer that lets the motor run only within about a minute of a button press; and the case's own detent.
+**What it gives up:** a second core that checks the first. In its place: the supply chip's watchdog; a motor driver that any reset switches off in hardware; a hardware timer that lets the motor run only within 80 s of a button press; and the case's own detent.
 
 **Audited the same evening** (owner: "with a fine toothed comb ... elegance and functionality ... the best we can design"): two independent reviews, simulator runs and data sheets. What changed:
 - **Motor driver:** two Infineon BTN9990LV half-bridges, the automotive version of the bench rig's driver. Confirmed 2026-12-25: 9.1 A at most while shifting, 18.2 A for the instant it starts; the chip trips at 75 A or more.
@@ -2667,3 +2667,28 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - **Decided by the owner the same night** ("This looks good. I think your recommendation are solid."): the module sends its one range message on GM's network after its bench test (ADR-029, amended); one chime when Park may not hold the truck; a way out of 4LO if GM's network dies; 2-Low not now; no lockers. The schematic and PCB have the go, after the remaining bench tests.
 
 **Build from:** silverado-platform `specs/tccm-module.md`. Audit: `hardware/tccm/audit-2026-12-24.md`. Pins and wires: `hardware/tccm/`.
+
+---
+
+## ADR-061: The 4WD Switch Is Our Own Board, the First Piece of the Addressable Cab Lighting
+
+**Date**: 2026-12-26 (owner's decisions 2026-12-25)
+**Status**: Accepted and drawn. Not ordered; nothing measured on hardware yet.
+**Amends**: ADR-060 (switch lead, lamps, backlight, how a press is read).
+
+**Context.** The owner: "I think if we just make a custom 4x4 switch pcb with high end parts, then we can have the switch be the first in the truck to run the upgraded lighting package." "Run an audit to make sure this is the best way to do this." Then: "just build the damn board." On the weighting: spares are our own boards, so fitting a stock switch counts for nothing; failures are weighed by how likely they are; no single switch type for the whole truck.
+
+**Decision.**
+1. **No processor in the switch.** Four independent reviews; Claude's own idea of a "smart" switch lost. A spare is plug and go.
+2. **Buttons with two opposite contacts** (RAFI MICON 5 SAFETY), each on its own wire to the module. A press counts only when both contacts change; the wire carries a share of the 12 V (0.38 at rest, 0.55 pressed), so a broken contact, a cut wire and a chafed wire each show as what they are.
+3. **Six addressable lights** (OSIRE E3731i, ADR-036), one under each window and one under each name, run by the module over a twisted pair with a transceiver at each end: the same link as the cab zone's LED ports. Dark means "I don't know", never a wrong range.
+4. **Same outline, buttons and plug as the aftermarket three-button switch.** The truck's original stays closed until the engine swap; if its inside differs, a second version brings the factory look.
+5. **Hole J of the plug stays open, and the light half has its own fuse** (independent review of the finished board, 2026-12-26). In the truck's old switch plug J is the live dash light feed, so a ground there would have shorted it if somebody ever plugged our switch in. The switch belongs on our own module only.
+6. **In the module:** three lamp outputs, three lamp readings and the backlight protector go; a second transceiver and a reading of the switch's feed come. 48 signals, 10 pins free. Switch lead 7 wires. A 4-way service plug is added.
+7. **The computer as a backup** (owner: "hook up the computer to switch the range in a pinch"): the computer picks the range, a push button in the service cable starts the motor's timer. So the case still never moves without a finger on a button.
+
+**Gaps in the 2026-12-24 plan that the audit found, now fixed in the build spec:** the motor's timer is 80 s, with no new push after 60 s; a press counts when you let go or after 1 s; the wanted light blinks while a 10 s hold counts; the park lamp wire wakes the module, so the names light with the rest of the dash; the names keep a faint glow; every flash starts lit; 2HI and 4LO have the same colour of wire and get marked.
+
+**Tools.** Drawn in KiCad 10, from one Python file, because EasyEDA was logged out on the PC; EasyEDA can import it. The module's board can go either way. Ordered in a snap-off frame, because JLC's better assembly line (240 °C, not 255) takes boards from 70 x 70 mm.
+
+**Build from:** silverado-platform `hardware/switch4wd/board/README.md`: order files, assembly, tests, limits for the software. Why: `hardware/switch4wd/audit-2026-12-25.md`.

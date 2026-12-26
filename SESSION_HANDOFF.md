@@ -4,7 +4,32 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-24): the donor transfer case shifts from the 1998 buttons, on the bench
+## Latest (2026-12-26): the 4WD switch is our own board, drawn and ready to order (ADR-061)
+
+**What the owner decided, 2026-12-25:**
+- The transfer case module's sizes come from GM's stock circuits, no more readings ("we can just match the stock circuits"). A brown park lamp wire was added so the lights can't mistake a dimmed dash for "lights off".
+- "Make a custom 4x4 switch pcb with high end parts", the first piece of the addressable cab lighting. Audited first (four independent reviews); Claude's own "smart switch" idea lost.
+- The first board fits the aftermarket three-button housing; the truck's original switch stays closed until the engine swap.
+- "just build the damn board": the go. No more measuring asked of them.
+
+**What exists now** (silverado-platform `hardware/switch4wd/board/`):
+- Schematic and board in KiCad, both from one file (`design.py`); own router; checks with planted mistakes; order files for JLC with every part in stock there except the lights, which JLC orders in; printed light inserts in two heights and button pads in three.
+- `order/switch4wd-owner-sheet.pdf`: the owner's five pages. The order is theirs.
+- The transfer case module's plan follows it: 48 signals, 7 switch wires, a second transceiver, a 4-way service plug, 80 s motor timer, and the audit's other gaps closed.
+
+**Slips worth remembering:**
+- Claude changed the approved five lights to six during layout and didn't say so; the owner noticed in the picture and asked. Say it when something approved changes.
+- The windows of the cover were assumed to sit over the old lights. The photo of the board in its base settled it: the base is 89.6 mm long and the board sits off-centre in it.
+- The first resistor choice isn't sold in small numbers anywhere. Look up stock before fixing a part number.
+- An independent reviewer found what Claude's own checks could not: hole J was ground, and in the truck's old plug J is the live dash light feed. Always have a finished board read by somebody who didn't draw it, before it is ordered.
+
+**Next:**
+1. The owner orders the switch (sheet, or README section 1).
+2. The transfer case module's own schematic and board. Before the schematic is final: NXP's reference manual (download needs the owner's OK), a sounder rated -40 to +125 C, the two plugs, a programmer.
+3. A small program that lights the six LEDs before the module exists.
+4. Bench, for the program only: 4LO with the shaft turned between shifts, front yoke twist back to 2HI, one 30 s refusal, battery volts, front axle seconds. The case was left in 4LO at +118; whether MOTOR POWER is off hasn't been confirmed.
+
+## Earlier (2026-12-24): the donor transfer case shifts from the 1998 buttons, on the bench
 
 **Bench day** (owner at the bench, Claude driving the Uno from the PC). Stages 4 to 7 of the bench manual passed, apart from the shift motor's amps (no DC clamp meter yet).
 - **It works end to end:** 1998 4WD switch, relay board, Uno, motor driver, the donor NQF case, and back to the switch's lamps. 56 shifts from the buttons, 56 good. All four ranges were confirmed at the yokes by hand.
