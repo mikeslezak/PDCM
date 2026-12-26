@@ -476,10 +476,11 @@ The build document is the 2016 engine harness manual (silverado-platform `harnes
     - [x] **Processor: NXP S32K142, 64 pins** (ADR-060, 2026-12-24), picked on the owner's criteria: quality manufacturer, temperature range, does this module's functions. Supply chip UJA1169A. **Build spec: silverado-platform `specs/tccm-module.md`**; pins, wires and checker: `hardware/tccm/`. Audited the same evening: `hardware/tccm/audit-2026-12-24.md`.
     - [x] **One box, two leads** (owner, 2026-12-24): everything the bench rig does, the backlight included. Wire list `hardware/tccm/leads.csv`.
     - [x] OWNER: "a couple other things" for the module: asked again 2026-12-24, nothing added. 8 pins are spare.
-    - [ ] **The 4WD switch gets our own board** (owner, 2026-12-25): the first piece of the new cab lighting, in the factory housing. Audited the same day: silverado-platform `hardware/switch4wd/audit-2026-12-25.md`.
+    - [ ] **The 4WD switch gets our own board** (owner, 2026-12-25): the first piece of the new cab lighting, first in the aftermarket housing, later in the factory one. Audited the same day: silverado-platform `hardware/switch4wd/audit-2026-12-25.md`.
       - Result: no processor in the switch. Buttons with two opposite contacts, each on its own wire to the module; addressable LEDs run by the module over two wires.
       - [ ] OWNER: OK the design. Then update the module's spec, pins and wires (lamp outputs go, light link comes) and close the gaps in audit section 5.
-      - [ ] OWNER: open the truck's original switch: photos and caliper readings as for the aftermarket ones, plus the depth under the caps.
+      - The truck's original switch stays closed until the swap (owner, 2026-12-25). If its inside differs, the board and the light insert get a second version then.
+      - [ ] OWNER, on the open aftermarket three-button switch: clay check of the room under the caps; five-pin row outside to outside, one pin's width and thickness; button top and LED tip to the back of the board.
     - [ ] Pick the two connectors. The motor's amps are known, and the fuse is the truck's own T-CASE fuse, 20 A (2026-12-25). One is the new 8-way plug for the capped transfer case and axle wires. Then bring the wire register (`module_interfaces.csv`, `disposition.csv`, `bulkheads.csv`) in line with the build spec.
     - [x] **Five choices, decided 2026-12-24 as recommended:** the range message on GM's network (after BT-9 4WD steps 1 to 3), one chime, a way out of 4LO if that network dies: yes. 2-Low: not now. Lockers: no.
     - [ ] Chime: find a sounder rated −40 to +125 °C. If there is none, the exception needs the owner's OK. The box needs a vent for the sound.
