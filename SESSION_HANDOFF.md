@@ -4,29 +4,31 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-27, night): module and switch are in the PCBWay cart, plugs at Mouser and DigiKey (ADR-062, ADR-063)
+## Latest (2026-12-27): the module has two plugs now, new order files are in the carts (ADR-062)
 
 **Where the order stands:**
-- **PCBWay** (the owner's account, "Under Review" first, then "Awaiting Payment"): one finished module (five bare boards US$114.47, assembly US$88.00), its tray and cover (US$20.25), two finished switch boards (US$106.26 and US$29.00), one set of printed switch parts (US$7.47). US$365.45 plus parts and shipping. The switch board's lines still carry its older notes; a short message to PCBWay is drafted and waits for the owner's word.
-- **Mouser**, 33 lines, C$270.83, and **DigiKey**, 14 lines, C$133.36 (guest cart, web ID on the page): plugs, terminals, seals, splices, the axle plug and the MCU-LINK programmer, with spares. What each part is for: silverado-platform `hardware/tccm/harness-parts.csv`. Not in any cart: five M3 x 16 screws and nuts, two M3 x 6, wire, heat shrink, a second old switch for the second switch board.
+- **PCBWay** (entered 2026-12-27, being checked for 1 to 2 days, then "Awaiting Payment"): the module as one finished board (US$114.47 for five bare ones, US$88.00 for assembling one), tray with four brass inserts and cover (US$20.16); from the day before two finished switch boards (US$135.26) and their printed parts (US$7.47). Together US$365.36 before parts and shipping. If they ask about the snap-off holes of the switch board: yes, wider is fine.
+- **Mouser** (C$179.48, 37 lines, all in stock, free shipping): can be ordered. DigiKey is empty: what was left there would have cost shipping.
 - Nothing is paid. Claude fills carts and never pays.
 
-**What the owner decided:**
-- "I want you to get everything into a cart ... I want to be able to open the tabs that have carts and click order once you're done." PCBWay instead of JLC, and "see if pcb way cab assemble both boards 100% completely": the module yes; the switch all but the seven pins of its plug, which come out of the old switch.
-- "I only want one complete board for each and only one of each 3d printed component"; then, because two switch boards cost US$29 to assemble and one US$88: "Two switch boards is fine".
-- "Are there off the shelf sockets for the other two plugs we can just solder on?" Yes: Molex 34691-0160 and -0080. The case is a plain box now. This replaces "the female side of the connectors has to be printed right into the case".
-- Plugs out of the edge, not the face. Mounting like OEM interior modules: "screws, adhesives, zip ties, push fasteners"; also for our other interior modules.
-- No service plug on the outside; a USB-C inside, reached with the cover off. A computer shifts it like a scan tool, without a button.
-- The material of the printed case: the owner doubted the nylon and asked for an audit. Result: plain nylon stays (SLS PA12, dyed black); PCBWay's glass-filled one is not stronger (`hardware/tccm/reviews/material-audit.md`).
-- **One plug for battery and motor** ("The bought plug is just fine"): GM's plug from the 1998 Auto 4WD trucks.
-- "Put in the wire. If we can't get it from the CAN we will have the wire as a backup": the transmission's Park/Neutral wire (1786) on MAIN 9. The same idea for road speed on SWITCH 6.
-- Three temperature exceptions accepted: laptop port +85, sockets of MAIN and SWITCH +105, bench LED +100 °C.
-- **All sound belongs to the HMI** (ADR-063): no sounder in any module, no audio on the gateway, no RCAs. **The HMI is built from scratch, not on the Jetson.**
+**What the owner decided on 2026-12-27:**
+- **Two plugs instead of three:** "could we drop one of the other plugs? So we would have power plus other wires running through that one plug and then one more plug for whatever's left". TRUCK is a Molex 14-way hybrid with four big contacts, DASH the 16-way. "Yes go ahead."
+- "I want the lid to be held on with screws but no nuts": four M3 screws into brass inserts in blind holes; PCBWay sets them.
+- They asked whether motor current beside the small wires disturbs them. Answer: a little, and it is dealt with (ADR-062 item 2); the bench test for it is in the TODO.
+- "Two switch boards is fine", "Are there off the shelf sockets for the other two plugs we can just solder on?" (yes, both are on the board), "Your 3d rendering of the connectors looks way off" (Molex's own models are in the pictures now).
+- **No plugs between two pieces of harness** until it is laid out in the truck. Claude's 8-way plug for the firewall is out of the cart and the papers.
+- **Fewer spares:** C$338 at Mouser "seems insanely high". Two or three of each plug now, everything in one cart.
+- **The park lamp wire is out:** "it seems off to me. Isn't this just running off our lighting system design?" The switch's brightness comes from our own lighting system; until that exists from the dash dimmer alone (build spec, section 3).
+- "Run more reviewers so it more thoroughly reviewed ... Like 6": seven read the two-plug version from scratch, each one part of it, and six of them the corrected one. All: it can be paid. What they found and what became of it: `hardware/tccm/reviews/v7-summary.md`.
+- They would like exactly one board, not five ("if the single finished one doesn't work it doesn't make sense to have four"), and asked for PCBWay against JLC. Result: five bare boards is the least at both, the four spare ones cost about US$10; PCBWay builds one finished module for about US$300 to 330, JLC two for about US$380, without both Molex sockets, a week faster. Recommended: PCBWay, unless they say otherwise. Later series: ask JLC again.
+
+**Decided the day before, still in force:** plugs out of the edge, not the face. Mounting like OEM interior modules. No service plug outside, a USB-C inside; a computer shifts it like a scan tool, without a button. Plain nylon (`hardware/tccm/reviews/material-audit.md`). The Park/Neutral wire and the road speed wire as backups for the network. Three temperature exceptions: laptop port +85, sockets +105, bench LED +100 °C. All sound belongs to the HMI (ADR-063), and the HMI is built from scratch, not on the Jetson.
 
 **What exists now** (silverado-platform `hardware/tccm/board/`, start with its README):
 - Everything comes from `design.py` (board) and `case.py` (case): schematic, placement, routing, order files for PCBWay and JLC, print files, pictures, the owner's sheet (`order/tccm-owner-sheet.pdf`).
-- 90 x 72 mm with a tongue of 48 x 10 mm under MAIN and SWITCH, 4 layers, 246 parts, all fitted by PCBWay; case 120 x 96 x 23 mm, 31 high over MAIN and SWITCH.
-- eight independent reviews, the last one of this very version: "the order can be paid: yes" (`hardware/tccm/reviews/`).
+- 90 x 72 mm with a tongue of 64 x 10 mm under the sockets, 4 layers, 245 parts, all fitted by PCBWay; case 120 x 96 x 23 mm, 31 high over the plugs.
+- seven independent reviews of the two-plug version and a second look by six: it can be paid (`hardware/tccm/reviews/`).
+- The wire register (harness manual) names the new plugs and holes; its builder fails if it and `hardware/tccm/leads.csv` disagree.
 
 **Slips worth remembering:**
 - Answers written between tool calls never reached the owner ("You never actually answered any of my previous questions"). Start the long job in the background and end the turn with the answer.
@@ -40,11 +42,18 @@
 - GM's pages for this truck are the "Selectable 4WD" ones (GM SI 186090, 186111), not 466334.
 - A check with loose limits hides mistakes: "lock 4.0 to 5.0 mm wide" passed a lock that would never have latched.
 - KiCad quietly renames copper that touches a pad, so a short can pass its rule check. `gen_pcb.py` compares every track with what was ordered.
+- Claude had put in a wire to the truck's park lamps, though the switch belongs to our own lighting system. The owner saw it at once. Before adding a wire to the old truck, ask which of our own systems will know the same thing.
+- "Finds every crossed wire", "nothing breaks", "no single one": three such sentences in the papers were wrong, and a reviewer proved it by trying all exchanges on paper. Write what was tried, not "every".
+- Black solder mask costs the strips between fine pins (PCBWay: 0.22 mm in black, 0.19 in green). Pick the colour after the pitch.
+- Claude wrote its own choice of a connector down as a decision, in five papers and a cart. A new plug is the owner's decision.
+- A reviewer's numbers belong to the thing he read: his voltage limits fit the module, and on the bench rig, with other resistors, they would have stopped every blocked shift. Check against the logs first.
+- PCBWay's first assembly line costs US$29, every later one US$88: don't enter a line again for a small change.
 
 **Next:**
-1. PCBWay's review: answer their questions (parts), then the owner pays.
-2. The module's first program, for the README's test steps, then the scan-tool part, then the shift logic with its simulator tests. Needs NXP's reference manual (the owner's own login); the programmer is in the DigiKey cart.
-3. The bench items below are still open. The case was left in 4LO at +118; whether MOTOR POWER is off hasn't been confirmed.
+1. The owner orders Mouser and, once PCBWay has checked the files, pays there.
+2. Load the bench program on the Uno before the next bench day (TODO).
+3. The module's first program: NXP's reference manual needs the owner's login; rules in the board's README, section 6. The programmer is in the Mouser cart.
+4. When the board arrives: README section 3, steps 1 to 9 need no program.
 
 ## Earlier (2026-12-26): the 4WD switch is our own board, drawn and ready to order (ADR-061)
 

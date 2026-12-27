@@ -173,9 +173,10 @@ Every Silverado build follows the governing principles in silverado-platform `CL
   - EasyEDA project "Silverado PBM Rev A": 10 pages drawn and netlist-verified (Power, Load power, ECM interface, Outputs P1–P16, X tier 1–4, Always-on: 1,043 parts, 0 mismatches, 2026-12-08).
   - Next: Fans and sensors, Inputs, Comms and Connectors pages, then MCU pin allocation and a four-way audit.
 - Transfer case module (ADR-060, ADR-062, 2026-12-26): NXP S32K142 (64 pins), all solid state. **Board and printed case are drawn, checked and reviewed, and in the owner's PCBWay cart (one finished module):** silverado-platform `hardware/tccm/board/README.md`. Paying is the owner's.
-  - 90 x 72 mm with a tongue under two sockets, 4 layers; plain printed case. Three plugs out of the front edge, all with bought sockets on the board: POWER (GM's 4-way, battery and motor in one), MAIN and SWITCH (Molex). USB-C inside; a computer may shift it like a scan tool.
-  - What it does: silverado-platform `specs/tccm-module.md`. Pins, wires, junction plug, parts bought, checker, audit, reviews: `hardware/tccm/`.
-  - Next: its first program (needs NXP's reference manual; the programmer is in the DigiKey cart).
+  - 90 x 72 mm with a tongue under the sockets, 4 layers; plain printed case, cover on four screws in brass inserts. Two plugs out of the front edge (Molex Stac64, owner 2026-12-27): TRUCK (battery, motor, transfer case, axle, ECM) and DASH (switch, key, dimmer, networks). USB-C inside; a computer may shift it like a scan tool.
+  - What it does: silverado-platform `specs/tccm-module.md`. Pins, wires, parts in the cart, checker, audit, reviews: `hardware/tccm/`.
+  - Bought are only plugs that go straight onto a part. No bulkhead or other harness-to-harness plug until the harness is laid out in the truck (owner, 2026-12-27); a new connector is the owner's decision.
+  - Next: its first program (needs NXP's reference manual; the programmer is in the Mouser cart).
 - 4WD switch board (ADR-061, 2026-12-26): our own board, first piece of the addressable cab lighting. Drawn in KiCad by script; two finished boards are in the owner's PCBWay cart: silverado-platform `hardware/switch4wd/board/README.md`.
 - Head unit / HMI (owner, 2026-12-26): built from scratch, not on the Jetson. It owns the truck's whole audio: music, hands-free calls, chimes, volume (ADR-063). No sounders in modules, no RCAs; one optical line to JL's VXi-HUB and three JL amps.
 - Board orders go to PCBWay since 2026-12-26: they buy the parts by the makers' numbers, solder everything and print the cases. One finished board first, until it works.
