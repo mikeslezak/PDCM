@@ -4,7 +4,49 @@
 > Claude reads this at the start of every session to pick up where we left off.
 > **Do not edit manually** unless you want to steer the next session in a specific direction.
 
-## Latest (2026-12-26): the 4WD switch is our own board, drawn and ready to order (ADR-061)
+## Latest (2026-12-27, night): module and switch are in the PCBWay cart, plugs at Mouser and DigiKey (ADR-062, ADR-063)
+
+**Where the order stands:**
+- **PCBWay** (the owner's account, "Under Review" first, then "Awaiting Payment"): one finished module (five bare boards US$114.47, assembly US$88.00), its tray and cover (US$20.25), two finished switch boards (US$106.26 and US$29.00), one set of printed switch parts (US$7.47). US$365.45 plus parts and shipping. The switch board's lines still carry its older notes; a short message to PCBWay is drafted and waits for the owner's word.
+- **Mouser**, 33 lines, C$270.83, and **DigiKey**, 14 lines, C$133.36 (guest cart, web ID on the page): plugs, terminals, seals, splices, the axle plug and the MCU-LINK programmer, with spares. What each part is for: silverado-platform `hardware/tccm/harness-parts.csv`. Not in any cart: five M3 x 16 screws and nuts, two M3 x 6, wire, heat shrink, a second old switch for the second switch board.
+- Nothing is paid. Claude fills carts and never pays.
+
+**What the owner decided:**
+- "I want you to get everything into a cart ... I want to be able to open the tabs that have carts and click order once you're done." PCBWay instead of JLC, and "see if pcb way cab assemble both boards 100% completely": the module yes; the switch all but the seven pins of its plug, which come out of the old switch.
+- "I only want one complete board for each and only one of each 3d printed component"; then, because two switch boards cost US$29 to assemble and one US$88: "Two switch boards is fine".
+- "Are there off the shelf sockets for the other two plugs we can just solder on?" Yes: Molex 34691-0160 and -0080. The case is a plain box now. This replaces "the female side of the connectors has to be printed right into the case".
+- Plugs out of the edge, not the face. Mounting like OEM interior modules: "screws, adhesives, zip ties, push fasteners"; also for our other interior modules.
+- No service plug on the outside; a USB-C inside, reached with the cover off. A computer shifts it like a scan tool, without a button.
+- The material of the printed case: the owner doubted the nylon and asked for an audit. Result: plain nylon stays (SLS PA12, dyed black); PCBWay's glass-filled one is not stronger (`hardware/tccm/reviews/material-audit.md`).
+- **One plug for battery and motor** ("The bought plug is just fine"): GM's plug from the 1998 Auto 4WD trucks.
+- "Put in the wire. If we can't get it from the CAN we will have the wire as a backup": the transmission's Park/Neutral wire (1786) on MAIN 9. The same idea for road speed on SWITCH 6.
+- Three temperature exceptions accepted: laptop port +85, sockets of MAIN and SWITCH +105, bench LED +100 °C.
+- **All sound belongs to the HMI** (ADR-063): no sounder in any module, no audio on the gateway, no RCAs. **The HMI is built from scratch, not on the Jetson.**
+
+**What exists now** (silverado-platform `hardware/tccm/board/`, start with its README):
+- Everything comes from `design.py` (board) and `case.py` (case): schematic, placement, routing, order files for PCBWay and JLC, print files, pictures, the owner's sheet (`order/tccm-owner-sheet.pdf`).
+- 90 x 72 mm with a tongue of 48 x 10 mm under MAIN and SWITCH, 4 layers, 246 parts, all fitted by PCBWay; case 120 x 96 x 23 mm, 31 high over MAIN and SWITCH.
+- eight independent reviews, the last one of this very version: "the order can be paid: yes" (`hardware/tccm/reviews/`).
+
+**Slips worth remembering:**
+- Answers written between tool calls never reached the owner ("You never actually answered any of my previous questions"). Start the long job in the background and end the turn with the answer.
+- Claude told the owner that the printed locks "have to bend without breaking" and picked the plastic for that. The part that bends is on Molex's plug; ours was a fixed catch. The owner doubted it, and the doubt led to the better design. Look at the drawing before giving a reason.
+- A screw's hole was measured, its head never: the front screw of the cover wouldn't have gone past the raised part (last independent check). Rulers have to follow the whole thing on its way in.
+- Printing the sockets was built and reviewed three times before anybody asked whether the maker sells them. Ask that first.
+- The pictures showed the bought sockets as plain boxes, and the owner called them "way off". With Molex's own 3D models in their place the test found that the sockets' feet stood on the tray's front wall, and the independent check then found that they had only 1.7 mm of board under them. The board has a tongue under them now. Use the maker's model from the start, in pictures and in the fit check; a stand-in shows only what one already knows.
+- The first speed input let only slow signals through (100 kohm in the harness with 10 nF at the plug). The independent check found it on the evening of the order.
+- Claude added a push button as a safety idea without asking whether it was wanted. A safety feature that gets in the way of what the owner wants to do needs a word before it goes in.
+- Claude told the owner that mixing up the two power plugs "does nothing". An independent reviewer showed that it would have run the motor. Don't promise a protection before somebody else has tried to break it.
+- GM's pages for this truck are the "Selectable 4WD" ones (GM SI 186090, 186111), not 466334.
+- A check with loose limits hides mistakes: "lock 4.0 to 5.0 mm wide" passed a lock that would never have latched.
+- KiCad quietly renames copper that touches a pad, so a short can pass its rule check. `gen_pcb.py` compares every track with what was ordered.
+
+**Next:**
+1. PCBWay's review: answer their questions (parts), then the owner pays.
+2. The module's first program, for the README's test steps, then the scan-tool part, then the shift logic with its simulator tests. Needs NXP's reference manual (the owner's own login); the programmer is in the DigiKey cart.
+3. The bench items below are still open. The case was left in 4LO at +118; whether MOTOR POWER is off hasn't been confirmed.
+
+## Earlier (2026-12-26): the 4WD switch is our own board, drawn and ready to order (ADR-061)
 
 **What the owner decided, 2026-12-25:**
 - The transfer case module's sizes come from GM's stock circuits, no more readings ("we can just match the stock circuits"). A brown park lamp wire was added so the lights can't mistake a dimmed dash for "lights off".

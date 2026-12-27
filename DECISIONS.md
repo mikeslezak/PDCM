@@ -2662,7 +2662,7 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 - **TC_EN is dropped** (ADR-040): the key wire does the same job, and later the gatekeeper feeds that wire.
 - **No brake or Accessory rule:** the module has no such wires, and GM asked for neither on this case.
 - **The case first, then the front axle, every time.** A cam pushes the 4HI collar directly, so the encoder proves it is in. Only a spring pulls it out, so 2HI is proven by the axle's own switch, and 4LO and Neutral by shaft speeds.
-- **The buttons are the only way in.** The hardware motor timer needs a finger on a button, so no screen or network message can ask for a shift.
+- *(Changed 2026-12-26, ADR-062: a computer may shift it too, like a scan tool.)* **The buttons are the only way in.** The hardware motor timer needs a finger on a button, so no screen or network message can ask for a shift.
 - **Functions** were picked from a study of the best factory systems (audit section 4). Nothing on the list needs a bigger chip or another wire.
 - **Decided by the owner the same night** ("This looks good. I think your recommendation are solid."): the module sends its one range message on GM's network after its bench test (ADR-029, amended); one chime when Park may not hold the truck; a way out of 4LO if GM's network dies; 2-Low not now; no lockers. The schematic and PCB have the go, after the remaining bench tests.
 
@@ -2673,7 +2673,7 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 ## ADR-061: The 4WD Switch Is Our Own Board, the First Piece of the Addressable Cab Lighting
 
 **Date**: 2026-12-26 (owner's decisions 2026-12-25)
-**Status**: Accepted and drawn. Not ordered; nothing measured on hardware yet.
+**Status**: Accepted and drawn. In the owner's PCBWay cart since 2026-12-26, not paid; nothing measured on hardware yet. Items 6 and 7 (service cable with a push button) replaced by ADR-062.
 **Amends**: ADR-060 (switch lead, lamps, backlight, how a press is read).
 
 **Context.** The owner: "I think if we just make a custom 4x4 switch pcb with high end parts, then we can have the switch be the first in the truck to run the upgraded lighting package." "Run an audit to make sure this is the best way to do this." Then: "just build the damn board." On the weighting: spares are our own boards, so fitting a stock switch counts for nothing; failures are weighed by how likely they are; no single switch type for the whole truck.
@@ -2692,3 +2692,59 @@ Either one drops cruise. Without the frame P0703 sets (no MIL, cruise off); if t
 **Tools.** Drawn in KiCad 10, from one Python file, because EasyEDA was logged out on the PC; EasyEDA can import it. The module's board can go either way. Ordered in a snap-off frame, because JLC's better assembly line (240 °C, not 255) takes boards from 70 x 70 mm.
 
 **Build from:** silverado-platform `hardware/switch4wd/board/README.md`: order files, assembly, tests, limits for the software. Why: `hardware/switch4wd/audit-2026-12-25.md`.
+
+---
+## ADR-062: The Transfer Case Module's Board and Case: Plugs Out of the Edge, One Power Plug, Bought Sockets, USB-C Inside
+
+**Date**: 2026-12-26, sockets and case finished 2026-12-27
+**Status**: Accepted and drawn. In the owner's PCBWay cart, not paid; nothing measured on hardware yet.
+**Amends**: ADR-060 (plugs, case, how a laptop gets in, "the buttons are the only way in"), ADR-061 items 6 and 7 (no service plug, no push button).
+
+**Context.** The owner: "Yes keep going on the module." "You have to build a case for the module too so JLC can print it out." A first version had the plugs standing on the lid: "The plugs should be facing the other way (out of the edge, not the face)." On mounting: "Screws, adhesives, zip ties, push fasteners. These are all commonly used by oem for interior module mounting, that should suffice for more of our interior stuff." On the service plug: "is there a cleaner way to do it like a usb-c that you need to open the case to access? ... Can we hide it in the case to make the case cleaner?" On the power plugs: "Are we able to have a four pin plug the both the battery feed and motor wires run through?" Then, with the order: "I want you to get everything into a cart, whether it is in pcb way, wherever we can get the case printed", "I only want one complete board for each and only one of each 3d printed component".
+
+**Decision.**
+1. **A plain box, two printed parts** (plain black nylon: SLS PA12, dyed): a tray and a cover, 120 x 96 x 23 mm with the flanges, 31 high over the two signal plugs. Five M3 screws, three through the board and two beside the plugs.
+2. **All three sockets are the plug makers' own, soldered to the board.** First the owner wanted "the female side of the connectors ... printed right into the case". The printed locks came out at 60 to 90 N by calculation, where the makers ask 110. The owner doubted the plastic ("I don't think the locks are actually that brittle with a harder material") and then asked the better question: "Are there off the shelf sockets for the other two plugs we can just solder on?" There are: **Molex 34691-0160 (MAIN) and 34691-0080 (SWITCH)**, 30 % glass-filled, C$4 and C$3 each, for the same harness plugs 34729-0160 and -0080. Molex leaves a slot behind the shroud for the wall of a case; our cover's front wall drops into it, so a push at either plug, and a pull at MAIN, goes into the case instead of the solder joints.
+   - The first pictures showed the sockets as plain boxes. The owner: "Your 3d rendering of the connectors looks way off", and then "You can download them" for Molex's own 3D models. Laid into the case, the real sockets showed what the boxes had hidden: each has two feet, 11.4 mm long, of which the board gave only 1.7 a place to stand; the rest would have landed on the tray's front wall. So the board now has a tongue of 48 x 10 mm under the two sockets, as Molex's drawing shows it ("flush mounting"), without copper, and the tray reaches forward with it. The sockets stand level by themselves, and somebody leaning on a plug leans on the board. `check_fit.py` holds the makers' models against print files and board on every build.
+3. **POWER: battery feed, ground and both motor wires in one four-way plug,** Aptiv 12052856, GM's own plug on the 1998 module of the trucks with the Auto 4WD button, in GM's order (A and B the motor, C ground, D battery). This push-button truck has a 32-way plug instead, so the plug is bought new. Nothing can be exchanged any more. Its socket is Aptiv's own, 12110440 (owner: "The bought plug is just fine"); round it the case stays open.
+   - It replaces two like 2-way plugs, BATTERY and MOTOR. They could be mixed up, their parts were only good to +100 °C (Yazaki) and +85 °C (Keystone's tabs), and a review showed that mixing them up would have latched the first input stage and run the motor.
+4. **The battery comes in through an ideal diode** (LM74700-Q1 and one N-channel transistor): current gets in, never out. Battery or jump leads reversed: nothing.
+5. **Mounting like a factory interior module:** holes for trim screws or push fasteners, slots for zip ties, a flat underside for tape. No bolts, no separate bracket. This is the rule for our interior modules from now on.
+6. **No service plug outside; a USB-C port inside,** at the back edge, on the laptop's own 5 V behind an automotive isolator, so the motor's current can't find a second ground through a laptop on a charger. The laptop's copper stands on its own island, 1 mm from everything else on all four layers. Our own network runs through MAIN, so once a computer sits on that network the box stays shut.
+7. **A computer can do everything, like a scan tool.** Claude had put a push button beside the port, so that no shift could start without a finger. The owner: "Why do we need the push button. The computer should be able to call the range and shift without an additional button push when the computer is hooked up", "just like how a scan tool can call all these functions in newer vehicles. It makes diagnostics easier." The button is gone. The hardware timer stays, against a hung program: a computer's request opens it through a small charge pump that needs 10 kHz for about 10 ms, so a stuck pin does nothing. Build spec, section 10.
+8. **Neutral has two witnesses.** The module learned lever position and road speed only over GM's network, and those messages haven't been seen live from this ECM and transmission computer yet. Asked for blind spots before the order, Claude proposed the transmission's own Park/Neutral wire (1786, 0 V in Park and Neutral, about 12 V in gear) on MAIN's last free hole. The owner: "Put in the wire. If we can't get it from the CAN we will have the wire as a backup." It is tapped at the ECM through 100 kohm in the splice, so no short on our wire can let the engine crank in gear.
+9. **Road speed can come by wire too,** on SWITCH hole 6, as the same kind of backup: GM's papers don't agree whether the speed on its network comes from the case or from the transmission's own shaft, and only the first proves 4LO and a standstill in Neutral. The source is the ECM's own speed output, X1-50, or the sensor behind the case. The wire goes in only if the bench shows that it is needed.
+10. **The motor's current runs through the box,** as in GM's own modules (1998: relays inside it, GM SI 1594216; 2011: transistors, GM SI 1912756).
+11. **Programs over USB-C or our network, never over GM's:** two copies in memory, only with the truck stopped, only complete and signed ones.
+12. **No sounder in it** (ADR-063).
+13. **PCBWay builds it completely:** board, every part, all the soldering, the printed case. One finished module first (owner: "only order one of each until we are sure they actually work"). JLC's files stay in the folder.
+
+**Between cab harness and engine harness:** one 8-way plug, Aptiv GT 280 sealed, 15326654 (cab) and 15326655 (engine). It is the plug of the transfer case motor, wired the same way, so on the bench the module's lead also plugs straight onto the case.
+
+**Outside the -40 to +125 °C rule (ADR-014), accepted by the owner ("Yes that's okay"):** the sockets of MAIN and SWITCH (to +105, tin because the plugs' terminals are tin), the bench LED (to +100), the laptop port (to +85, used only with the cover off). All of them sit in the cab.
+
+**Reviews.** Eight, by readers who had not drawn it (silverado-platform `hardware/tccm/reviews/`): electronics and case twice each, the whole 4WD circuit, the changes of the last evening, the material of the print (the owner doubted the nylon; it stays, PCBWay's glass-filled one is not stronger), and on 2026-12-27 a last check of the final version from scratch: "the order can be paid: yes". What would have hurt, all dealt with: two like power plugs that could be exchanged, a printed lock that would never have latched, a speed input that went deaf above 76 km/h, a cover screw whose head could not go in, two sockets with almost no board to stand on.
+
+**Tools.** Everything comes out of Python and Node scripts in one folder: schematic, placement (simulated annealing), routing (the gateway's router), case (Blender, headless), order files. Each has a check that plants mistakes and has to find them. KiCad's own checks have the last word.
+
+**Build from:** silverado-platform `hardware/tccm/board/README.md`: order, assembly, tests, harness parts, rules for the program.
+
+---
+
+## ADR-063: The HMI Owns the Truck's Audio: Music, Calls, Chimes, Volume; No Sounders in the Modules
+
+**Date**: 2026-12-26
+**Status**: Accepted (owner). Built with the HMI; its parts are open.
+**Amends**: ADR-060 (the transfer case module had its own sounder), zone-controller.md 3.1 (the cab zone had a chime output).
+
+**Context.** The transfer case module was drawn with a small ceramic sounder. The owner: "the Chime should not come from this module, it should come from a central module like the gateway so it can be used for other chimes too." Then: "We could probably just use the stereo speakers and route a bridge for chimes since the stereo runs over toslink." Then, closing it: the chime "is part of a bigger function that will have to go through the HMI and that's hands free calling and other features that will need to interact with the music and the audio volume and other things." GM does the same: on these trucks the chimes come out of the radio, asked for over the data line (GM 1670462). The HMI itself is built from scratch: "we are not using the jetson for the head unit". The amplifiers are JL Audio's VXi series: one VX800/8i for the speakers, two VX600/1i for the two subs, behind JL's VXi-HUB (the owner has all of it).
+
+**Decision.**
+1. **One place for all sound: the HMI.** It mixes music, hands-free calls, chimes and later features, turns the music down for them, and owns the volume. No other board has audio parts, the gateway neither.
+2. **No module has a sounder of its own.** A module that needs a sound asks for it with one message: which sound, how often, how urgent. The most urgent one plays.
+3. **One digital line out:** optical, to JL's hub, which repeats it for the three amplifiers unaltered and in step. No RCAs (owner: "I'm not running any RCA's"). The hub gets its power from the amplifiers, so the HMI has to switch them on before a call or a chime.
+4. **Until the HMI exists there is no sound.** The transfer case module's lights carry the warning alone: 2HI and 4LO take turns while the case is in Neutral.
+
+**Consequences.** The transfer case module loses the sounder, four parts, one processor pin and the vent in its case. The cab zone's chime output becomes a spare. The HMI is built without the Jetson (platform ARCHITECTURE E5), so where the raw log and the AI decoding run is open again (D7, E1).
+
+**To settle in the HMI's design:** warnings such as low oil pressure, or a transfer case in Neutral while the lever is in Park, should also sound while the HMI's big computer starts or hangs; a small audio processor with its own control would do it. **To measure:** how fast the amplifiers wake, and whether they mute when the signal restarts. Their optical input takes up to 24 bit / 192 kHz.

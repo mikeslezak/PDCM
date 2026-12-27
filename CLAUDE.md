@@ -111,7 +111,7 @@ firmware/
 - PDCM is a passive executor — never make engine decisions.
 - Brake switches on DIRECT GPIO — never behind SPI/I2C.
 - Brake state at 50ms rate — safety-critical path for BOP.
-- Document decisions in DECISIONS.md (ADR-001 through ADR-061).
+- Document decisions in DECISIONS.md (ADR-001 through ADR-063).
 
 ## Environment
 - Firmware: C++ (bare-metal, NXP RTD SDK)
@@ -172,7 +172,10 @@ Every Silverado build follows the governing principles in silverado-platform `CL
   - Tiers: X (TPS12112-Q1 + external FETs), P (BTS70020-1ESP), A (TPS2HCS10A-Q1, always-on with a µA low-power mode).
   - EasyEDA project "Silverado PBM Rev A": 10 pages drawn and netlist-verified (Power, Load power, ECM interface, Outputs P1–P16, X tier 1–4, Always-on: 1,043 parts, 0 mismatches, 2026-12-08).
   - Next: Fans and sensors, Inputs, Comms and Connectors pages, then MCU pin allocation and a four-way audit.
-- Transfer case module (ADR-060, 2026-12-24): NXP S32K142 (64 pins), all solid state, one box with two leads.
-  - Build spec silverado-platform `specs/tccm-module.md`; pins, wires, checker and audit in `hardware/tccm/`. Approved by the owner.
-  - Next: its schematic and PCB. The owner put it ahead of the other boards. Nothing on the bench holds it any more.
-- 4WD switch board (ADR-061, 2026-12-26): our own board, first piece of the addressable cab lighting. Drawn in KiCad by script, order files ready: silverado-platform `hardware/switch4wd/board/README.md`. The order is the owner's.
+- Transfer case module (ADR-060, ADR-062, 2026-12-26): NXP S32K142 (64 pins), all solid state. **Board and printed case are drawn, checked and reviewed, and in the owner's PCBWay cart (one finished module):** silverado-platform `hardware/tccm/board/README.md`. Paying is the owner's.
+  - 90 x 72 mm with a tongue under two sockets, 4 layers; plain printed case. Three plugs out of the front edge, all with bought sockets on the board: POWER (GM's 4-way, battery and motor in one), MAIN and SWITCH (Molex). USB-C inside; a computer may shift it like a scan tool.
+  - What it does: silverado-platform `specs/tccm-module.md`. Pins, wires, junction plug, parts bought, checker, audit, reviews: `hardware/tccm/`.
+  - Next: its first program (needs NXP's reference manual; the programmer is in the DigiKey cart).
+- 4WD switch board (ADR-061, 2026-12-26): our own board, first piece of the addressable cab lighting. Drawn in KiCad by script; two finished boards are in the owner's PCBWay cart: silverado-platform `hardware/switch4wd/board/README.md`.
+- Head unit / HMI (owner, 2026-12-26): built from scratch, not on the Jetson. It owns the truck's whole audio: music, hands-free calls, chimes, volume (ADR-063). No sounders in modules, no RCAs; one optical line to JL's VXi-HUB and three JL amps.
+- Board orders go to PCBWay since 2026-12-26: they buy the parts by the makers' numbers, solder everything and print the cases. One finished board first, until it works.
